@@ -28,10 +28,14 @@
       <div class="hbk-filter-pills">
         <a href="/collections" class="hbk-pill active">CATALOG</a>
         <a href="/collections/new-arrivals" class="hbk-pill">NEW ARRIVALS</a>
-        <a href="/collections/all" class="hbk-pill">ALL DROPS</a>
-        <a href="/collections/hoodies" class="hbk-pill">HOODIES</a>
-        <a href="/collections/t-shirts" class="hbk-pill">TEES</a>
-        <a href="/collections/heartbreakkids" class="hbk-pill">SWEATSUITS</a>
+        <a href="/collections/hoodie-1" class="hbk-pill">HOODIES</a>
+        <a href="/collections/t-shirts" class="hbk-pill">SHIRTS</a>
+        <a href="/collections/tees" class="hbk-pill">SWEATSUITS</a>
+        <a href="/collections/heartbreakkids" class="hbk-pill">SHORTS</a>
+        <a href="/collections/crewnecks" class="hbk-pill">CREWNECKS</a>
+        <a href="/collections/joggers" class="hbk-pill">JOGGERS</a>
+        <a href="/collections/sweatpants" class="hbk-pill">SWEATPANTS</a>
+        <a href="/collections/tracksuit" class="hbk-pill">TRACKSUIT</a>
         <a href="/collections/kids" class="hbk-pill">KIDS</a>
         <a href="/collections/hbk-accessories" class="hbk-pill">ACCESSORIES</a>
       </div>
@@ -41,11 +45,17 @@
         <select id="HbkCategorySort" class="hbk-sort-select" onchange="if(this.value) location = this.value;">
           <option value="/collections" selected>Full Catalog Grid</option>
           <option value="/collections/new-arrivals">New Arrivals</option>
-          <option value="/collections/all">All Products Archive</option>
-          <option value="/collections/hoodies">Hoodies &amp; Fleece</option>
-          <option value="/collections/t-shirts">Graphic Tees</option>
-          <option value="/collections/heartbreakkids">Sweatsuits &amp; Sets</option>
-          <option value="/collections/kids">Kids Club</option>
+          <option value="/collections/hoodie-1">Hoodies</option>
+          <option value="/collections/exlusive-monster-hoodies">Exclusive Monster Hoodies</option>
+          <option value="/collections/t-shirts">Shirts</option>
+          <option value="/collections/tees">Sweatsuits</option>
+          <option value="/collections/heartbreakkids">Shorts</option>
+          <option value="/collections/crewnecks">Crewnecks</option>
+          <option value="/collections/joggers">Joggers</option>
+          <option value="/collections/sweatpants">Sweatpants</option>
+          <option value="/collections/tracksuit">Tracksuit</option>
+          <option value="/collections/kids">Kids</option>
+          <option value="/collections/hbk-accessories">Accessories</option>
         </select>
       </div>
     </div>
@@ -120,9 +130,6 @@
         <div class="hbk-collections-grid" style="--col-desktop: {{ section.settings.columns_desktop | default: 4 }};">
           {% assign rendered_count = 0 %}
           {% for collection in sorted_collections %}
-            {% if collection.handle == 'frontpage' %}
-              {% continue %}
-            {% endif %}
             {% if section.settings.filter_empty and collection.all_products_count == 0 %}
               {% continue %}
             {% endif %}
@@ -142,11 +149,11 @@
                   >
                 {% else %}
                   {%- case collection.handle -%}
-                    {%- when 'hoodies' -%}
+                    {%- when 'hoodie-1', 'exlusive-monster-hoodies', 'frontpage' -%}
                       {%- assign fallback_img = 'https://heartbreakkidsli.com/cdn/shop/files/SliderP_7c2ce295-02a4-40e9-a12c-270e279dc7da_1400x.jpg' -%}
-                    {%- when 't-shirts' -%}
+                    {%- when 't-shirts', 'heartbreakkids' -%}
                       {%- assign fallback_img = 'https://heartbreakkidsli.com/cdn/shop/files/SliderN_1400x.jpg' -%}
-                    {%- when 'heartbreakkids' -%}
+                    {%- when 'tees', 'tracksuit', 'joggers', 'sweatpants' -%}
                       {%- assign fallback_img = 'https://heartbreakkidsli.com/cdn/shop/products/e7f11446064cb6f346846fb6f6f2ab57_1024x1024.jpg?v=1662843917' -%}
                     {%- when 'kids' -%}
                       {%- assign fallback_img = 'https://heartbreakkidsli.com/cdn/shop/files/IMG_8604_1024x1024.jpg?v=1689280000' -%}
@@ -178,62 +185,74 @@
 
           {% if rendered_count == 0 %}
             <!-- Signature Fallback Cards (Ensures page never renders blank) -->
-            <a href="/collections/hoodies" class="hbk-col-card">
+            <a href="/collections/hoodie-1" class="hbk-col-card">
               <div class="hbk-col-card__img-wrap">
-                <img src="https://heartbreakkidsli.com/cdn/shop/files/SliderP_7c2ce295-02a4-40e9-a12c-270e279dc7da_1400x.jpg" alt="Hoodies & Fleece" class="hbk-col-card__img" loading="lazy">
+                <img src="https://heartbreakkidsli.com/cdn/shop/files/SliderP_7c2ce295-02a4-40e9-a12c-270e279dc7da_1400x.jpg" alt="Hoodies" class="hbk-col-card__img" loading="lazy">
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
                 <span class="hbk-col-card__badge">MOST POPULAR</span>
-                <h3 class="hbk-col-card__title">HOODIES & FLEECE</h3>
+                <h3 class="hbk-col-card__title">HOODIES</h3>
                 <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
 
             <a href="/collections/t-shirts" class="hbk-col-card">
               <div class="hbk-col-card__img-wrap">
-                <img src="https://heartbreakkidsli.com/cdn/shop/files/SliderN_1400x.jpg" alt="Graphic Tees" class="hbk-col-card__img" loading="lazy">
+                <img src="https://heartbreakkidsli.com/cdn/shop/files/SliderN_1400x.jpg" alt="Shirts" class="hbk-col-card__img" loading="lazy">
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
                 <span class="hbk-col-card__badge">STAPLES</span>
-                <h3 class="hbk-col-card__title">GRAPHIC TEES</h3>
+                <h3 class="hbk-col-card__title">SHIRTS</h3>
+                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
+              </div>
+            </a>
+
+            <a href="/collections/tees" class="hbk-col-card">
+              <div class="hbk-col-card__img-wrap">
+                <img src="https://heartbreakkidsli.com/cdn/shop/products/e7f11446064cb6f346846fb6f6f2ab57_1024x1024.jpg?v=1662843917" alt="Sweatsuits" class="hbk-col-card__img" loading="lazy">
+                <div class="hbk-col-card__overlay"></div>
+              </div>
+              <div class="hbk-col-card__content">
+                <span class="hbk-col-card__badge">FULL SETS</span>
+                <h3 class="hbk-col-card__title">SWEATSUITS</h3>
                 <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
 
             <a href="/collections/heartbreakkids" class="hbk-col-card">
               <div class="hbk-col-card__img-wrap">
-                <img src="https://heartbreakkidsli.com/cdn/shop/products/e7f11446064cb6f346846fb6f6f2ab57_1024x1024.jpg?v=1662843917" alt="Sweatsuits & Sets" class="hbk-col-card__img" loading="lazy">
+                <img src="https://heartbreakkidsli.com/cdn/shop/files/SliderN_1400x.jpg" alt="Shorts" class="hbk-col-card__img" loading="lazy">
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">FULL SETS</span>
-                <h3 class="hbk-col-card__title">SWEATSUITS & SETS</h3>
+                <span class="hbk-col-card__badge">ESSENTIALS</span>
+                <h3 class="hbk-col-card__title">SHORTS</h3>
                 <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
 
             <a href="/collections/kids" class="hbk-col-card">
               <div class="hbk-col-card__img-wrap">
-                <img src="https://heartbreakkidsli.com/cdn/shop/files/IMG_8604_1024x1024.jpg?v=1689280000" alt="HBK Kids Club" class="hbk-col-card__img" loading="lazy">
+                <img src="https://heartbreakkidsli.com/cdn/shop/files/IMG_8604_1024x1024.jpg?v=1689280000" alt="Kids" class="hbk-col-card__img" loading="lazy">
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
                 <span class="hbk-col-card__badge">YOUTH DROP</span>
-                <h3 class="hbk-col-card__title">HBK KIDS CLUB</h3>
+                <h3 class="hbk-col-card__title">KIDS</h3>
                 <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
 
             <a href="/collections/hbk-accessories" class="hbk-col-card">
               <div class="hbk-col-card__img-wrap">
-                <img src="https://heartbreakkidsli.com/cdn/shop/files/SliderP_7c2ce295-02a4-40e9-a12c-270e279dc7da_1400x.jpg" alt="Accessories & Vault" class="hbk-col-card__img" loading="lazy">
+                <img src="https://heartbreakkidsli.com/cdn/shop/files/SliderP_7c2ce295-02a4-40e9-a12c-270e279dc7da_1400x.jpg" alt="Accessories" class="hbk-col-card__img" loading="lazy">
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
                 <span class="hbk-col-card__badge">LIMITED VAULT</span>
-                <h3 class="hbk-col-card__title">ACCESSORIES & VAULT</h3>
+                <h3 class="hbk-col-card__title">ACCESSORIES</h3>
                 <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
