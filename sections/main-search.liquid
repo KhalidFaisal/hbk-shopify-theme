@@ -1,0 +1,125 @@
+{% comment %}
+  Main Search Section
+  Renders full paginated search results at /search?q=... using Shopify's native search.results object.
+{% endcomment %}
+
+<section class="hbk-section hbk-collection-page hbk-search-page" id="HbkMainSearch">
+  <div class="hbk-container">
+    <!-- Search Banner Header -->
+    <div class="hbk-collection-banner">
+      <div class="hbk-section-tag">SEARCH // HBK CATALOG</div>
+      <h1 class="hbk-collection-banner__title">
+        {% if search.performed %}
+          RESULTS FOR &ldquo;{{ search.terms | escape }}&rdquo;
+        {% else %}
+          SEARCH HBK DROPS
+        {% endif %}
+      </h1>
+      {% if search.performed %}
+        <div class="hbk-collection-banner__count">
+          {{ search.results_count }} {{ search.results_count | pluralize: 'RESULT', 'RESULTS' }} FOUND
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Full-Page Search Form -->
+    <form action="{{ routes.search_url }}" method="get" role="search" class="hbk-search-page__form">
+      <input type="hidden" name="type" value="product">
+      <div class="hbk-search-page__input-wrap">
+        {% render 'icon-search' %}
+        <input
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="Search hoodies, shirts, sweatsuits, shorts, kids..."
+          class="hbk-search-page__input"
+          aria-label="Search products"
+          autocomplete="off"
+        >
+        <button type="submit" class="hbk-btn hbk-btn--primary">
+          SEARCH &rarr;
+        </button>
+      </div>
+    </form>
+
+    {% if search.performed %}
+      {% paginate search.results by section.settings.products_per_page %}
+        {% if search.results_count > 0 %}
+          <div class="hbk-products-grid">
+            {% for item in search.results %}
+              {% if item.object_type == 'product' %}
+                {% render 'product-card', product: item %}
+              {% else %}
+                <a href="{{ item.url }}" class="hbk-card hbk-search-page__generic-card">
+                  <div class="hbk-card__content">
+                    <div class="hbk-card__category">{{ item.object_type | upcase }}</div>
+                    <h3 class="hbk-card__title">{{ item.title | escape }}</h3>
+                    {% if item.content != blank %}
+                      <p class="hbk-search-page__excerpt">{{ item.content | strip_html | truncate: 110 }}</p>
+                    {% endif %}
+                  </div>
+                </a>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <!-- Pagination -->
+          {% render 'pagination', paginate: paginate %}
+        {% else %}
+          <div class="hbk-no-products">
+            <div class="hbk-no-products__icon">
+              {% render 'icon-search' %}
+            </div>
+            <h3>NO MATCHES FOR &ldquo;{{ search.terms | escape }}&rdquo;</h3>
+            <p>Try a different keyword or browse our latest HBK drops below.</p>
+            <div class="hbk-search-modal__quick-tags" style="justify-content: center; margin: 0 0 24px;">
+              <span>POPULAR:</span>
+              <a href="{{ routes.search_url }}?type=product&q=monster">Monster</a>
+              <a href="{{ routes.search_url }}?type=product&q=graffiti">Graffiti</a>
+              <a href="{{ routes.search_url }}?type=product&q=hoodie">Hoodie</a>
+              <a href="{{ routes.search_url }}?type=product&q=sweatsuit">Sweatsuit</a>
+              <a href="{{ routes.search_url }}?type=product&q=kids">Kids</a>
+            </div>
+            <div class="hbk-no-products__actions">
+              <a href="/collections/new-arrivals" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS</a>
+              <a href="/collections" class="hbk-btn hbk-btn--outline">BROWSE FULL CATALOG</a>
+            </div>
+          </div>
+        {% endif %}
+      {% endpaginate %}
+    {% else %}
+      <div class="hbk-no-products">
+        <h3>WHAT ARE YOU LOOKING FOR?</h3>
+        <p>Type a keyword above and press Enter, or jump into a popular search:</p>
+        <div class="hbk-search-modal__quick-tags" style="justify-content: center; margin: 0 0 24px;">
+          <a href="{{ routes.search_url }}?type=product&q=monster">Monster</a>
+          <a href="{{ routes.search_url }}?type=product&q=graffiti">Graffiti</a>
+          <a href="{{ routes.search_url }}?type=product&q=hoodie">Hoodies</a>
+          <a href="{{ routes.search_url }}?type=product&q=sweatsuit">Sweatsuits</a>
+          <a href="{{ routes.search_url }}?type=product&q=shorts">Shorts</a>
+          <a href="{{ routes.search_url }}?type=product&q=kids">Kids</a>
+        </div>
+        <div class="hbk-no-products__actions">
+          <a href="/collections" class="hbk-btn hbk-btn--outline">EXPLORE CATALOG &rarr;</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Search Results",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 36,
+      "step": 4,
+      "default": 16,
+      "label": "Results per page"
+    }
+  ]
+}
+{% endschema %}

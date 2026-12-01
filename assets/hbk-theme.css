@@ -2613,6 +2613,221 @@ button {
   color: #FFFFFF;
 }
 
+.hbk-search-clear {
+  color: var(--hbk-text-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.hbk-search-clear:hover {
+  color: #ffffff;
+}
+
+.hbk-search-submit-hint {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--hbk-text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hbk-border);
+  border-radius: 4px;
+  padding: 5px 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.hbk-search-submit-hint:hover {
+  background: var(--hbk-red);
+  border-color: var(--hbk-red);
+  color: #ffffff;
+}
+
+/* Live Predictive Search Results */
+.hbk-predictive {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hbk-border);
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+.hbk-predictive__status,
+.hbk-predictive__empty {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--hbk-text-muted);
+  font-size: 0.92rem;
+}
+
+.hbk-predictive__empty p {
+  margin-bottom: 14px;
+}
+
+.hbk-predictive__group {
+  margin-bottom: 18px;
+}
+
+.hbk-predictive__label {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--hbk-text-dim);
+  margin-bottom: 10px;
+}
+
+.hbk-predictive__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hbk-predictive__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .hbk-predictive__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .hbk-predictive__grid {
+    grid-template-columns: 1fr;
+  }
+  .hbk-search-submit-hint {
+    display: none;
+  }
+}
+
+.hbk-predictive__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background: var(--hbk-bg);
+  border: 1px solid var(--hbk-border);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.hbk-predictive__item:hover {
+  border-color: rgba(255, 42, 77, 0.5);
+  transform: translateY(-2px);
+}
+
+.hbk-predictive__thumb {
+  width: 56px;
+  height: 68px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #141418;
+  flex-shrink: 0;
+}
+
+.hbk-predictive__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hbk-predictive__info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hbk-predictive__title {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--hbk-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+.hbk-predictive__price {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--hbk-lime);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hbk-predictive__compare {
+  color: var(--hbk-text-dim);
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+.hbk-predictive__footer {
+  margin-top: 14px;
+}
+
+/* Full Search Results Page Bar */
+.hbk-search-page__form {
+  max-width: 720px;
+  margin: 0 auto 44px;
+}
+
+.hbk-search-page__input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--hbk-surface);
+  border: 1px solid var(--hbk-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 8px 8px 18px;
+}
+
+.hbk-search-page__input-wrap:focus-within {
+  border-color: var(--hbk-red);
+  box-shadow: 0 0 0 3px rgba(255, 42, 77, 0.14);
+}
+
+.hbk-search-page__input {
+  flex: 1 1 auto;
+  background: transparent;
+  border: none;
+  color: var(--hbk-text);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  outline: none;
+  min-width: 0;
+}
+
+.hbk-search-page__excerpt {
+  font-size: 0.85rem;
+  color: var(--hbk-text-muted);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .hbk-search-page__input-wrap {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+  .hbk-search-page__input-wrap .hbk-btn {
+    width: 100%;
+  }
+}
+
 /* ==========================================================================
    PRODUCT DETAIL PAGE (PDP)
    ========================================================================== */

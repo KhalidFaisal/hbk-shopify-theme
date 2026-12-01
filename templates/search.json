@@ -1,7 +1,7 @@
 {
   "sections": {
     "main": {
-      "type": "collection-grid",
+      "type": "main-search",
       "settings": {
         "products_per_page": 16
       }

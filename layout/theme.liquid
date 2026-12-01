@@ -55,38 +55,45 @@
   <!-- Mobile Bottom Navigation Dock -->
   {% section 'mobile-dock' %}
 
-  <!-- Search Modal Overlay -->
-  <div class="hbk-search-modal" id="HbkSearchModal" aria-hidden="true" role="dialog">
+  <!-- Search Modal Overlay (Live Predictive Search + Full Enter Search) -->
+  <div class="hbk-search-modal" id="HbkSearchModal" aria-hidden="true" role="dialog" aria-label="Search store">
     <div class="hbk-search-modal__overlay js-toggle-search"></div>
     <div class="hbk-search-modal__panel">
       <div class="hbk-container">
         <div class="hbk-search-modal__header">
-          <form action="/search" method="get" class="hbk-search-modal__form">
+          <form action="{{ routes.search_url }}" method="get" class="hbk-search-modal__form" id="HbkSearchForm">
             <input type="hidden" name="type" value="product">
             <div class="hbk-search-input-wrap">
               {% render 'icon-search' %}
               <input 
                 type="search" 
                 name="q" 
+                id="HbkLiveSearchInput"
                 class="hbk-search-input" 
-                placeholder="Search hoodies, tees, sweatsuits..." 
+                placeholder="Search hoodies, shirts, sweatsuits, kids..." 
                 autocomplete="off"
-                autofocus
+                aria-label="Search products"
               >
+              <button type="button" class="hbk-search-clear" id="HbkSearchClear" aria-label="Clear search" hidden>&times;</button>
+              <button type="submit" class="hbk-search-submit-hint" aria-label="Submit full search">ENTER &crarr;</button>
             </div>
           </form>
           <button type="button" class="hbk-icon-btn js-toggle-search" aria-label="Close search">
             {% render 'icon-close' %}
           </button>
         </div>
-        <div class="hbk-search-modal__quick-tags">
+
+        <div class="hbk-search-modal__quick-tags" id="HbkSearchQuickTags">
           <span>POPULAR SEARCHES:</span>
-          <a href="/search?q=monster">Monster</a>
-          <a href="/search?q=graffiti">Graffiti</a>
-          <a href="/search?q=hoodie">Hoodies</a>
-          <a href="/search?q=sweatsuit">Sweatsuits</a>
-          <a href="/search?q=pink">Pink</a>
+          <a href="{{ routes.search_url }}?type=product&q=monster">Monster</a>
+          <a href="{{ routes.search_url }}?type=product&q=graffiti">Graffiti</a>
+          <a href="{{ routes.search_url }}?type=product&q=hoodie">Hoodies</a>
+          <a href="{{ routes.search_url }}?type=product&q=sweatsuit">Sweatsuits</a>
+          <a href="{{ routes.search_url }}?type=product&q=kids">Kids</a>
         </div>
+
+        <!-- Live Predictive Search Results Container -->
+        <div class="hbk-predictive" id="HbkPredictiveResults" hidden aria-live="polite"></div>
       </div>
     </div>
   </div>

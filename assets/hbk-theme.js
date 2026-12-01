@@ -480,9 +480,147 @@
     });
   }
 
+  // --- Live Predictive Search (As You Type + Enter For Full Page) ---
+  function initPredictiveSearch() {
+    const input = document.getElementById('HbkLiveSearchInput');
+    const resultsEl = document.getElementById('HbkPredictiveResults');
+    const quickTags = document.getElementById('HbkSearchQuickTags');
+    const clearBtn = document.getElementById('HbkSearchClear');
+    if (!input || !resultsEl) return;
+
+    let debounceTimer = null;
+    let activeController = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatPriceStr(val) {
+      if (val === undefined || val === null || val === '') return '';
+      const num = parseFloat(val);
+      if (Number.isNaN(num)) return escapeHtml(val);
+      return CONFIG.currencySymbol + num.toFixed(2);
+    }
+
+    function resetResults() {
+      resultsEl.hidden = true;
+      resultsEl.innerHTML = '';
+      if (quickTags) quickTags.hidden = false;
+      if (clearBtn) clearBtn.hidden = true;
+    }
+
+    async function runSearch(query) {
+      if (activeController) activeController.abort();
+      activeController = new AbortController();
+
+      resultsEl.hidden = false;
+      if (quickTags) quickTags.hidden = true;
+      resultsEl.innerHTML = '<div class="hbk-predictive__status">Searching HBK archive...</div>';
+
+      try {
+        const url = `/search/suggest.json?q=${encodeURIComponent(query)}&resources[type]=product,collection&resources[limit]=6&resources[options][unavailable_products]=last`;
+        const res = await fetch(url, { signal: activeController.signal });
+        if (!res.ok) throw new Error('Search request failed');
+        const data = await res.json();
+        const resources = data?.resources?.results || {};
+        const products = resources.products || [];
+        const collections = resources.collections || [];
+
+        if (products.length === 0 && collections.length === 0) {
+          resultsEl.innerHTML = `
+            <div class="hbk-predictive__empty">
+              <p>No live matches found for <strong>"${escapeHtml(query)}"</strong>.</p>
+              <a href="/search?type=product&q=${encodeURIComponent(query)}" class="hbk-btn hbk-btn--outline hbk-btn--sm">
+                SEARCH FULL CATALOG &rarr;
+              </a>
+            </div>
+          `;
+          return;
+        }
+
+        let html = '';
+
+        if (collections.length > 0) {
+          html += '<div class="hbk-predictive__group"><div class="hbk-predictive__label">COLLECTIONS</div><div class="hbk-predictive__pills">';
+          collections.forEach(c => {
+            html += `<a href="${escapeHtml(c.url)}" class="hbk-pill">${escapeHtml(c.title)}</a>`;
+          });
+          html += '</div></div>';
+        }
+
+        if (products.length > 0) {
+          html += '<div class="hbk-predictive__group"><div class="hbk-predictive__label">PRODUCTS</div><div class="hbk-predictive__grid">';
+          products.forEach(p => {
+            const img = p.featured_image?.url || p.image || '';
+            const price = formatPriceStr(p.price);
+            const compare = (p.compare_at_price_max && parseFloat(p.compare_at_price_max) > parseFloat(p.price))
+              ? `<span class="hbk-predictive__compare">${formatPriceStr(p.compare_at_price_max)}</span>`
+              : '';
+            html += `
+              <a href="${escapeHtml(p.url)}" class="hbk-predictive__item">
+                <div class="hbk-predictive__thumb">
+                  ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" loading="lazy">` : ''}
+                </div>
+                <div class="hbk-predictive__info">
+                  <div class="hbk-predictive__title">${escapeHtml(p.title)}</div>
+                  <div class="hbk-predictive__price">${price} ${compare}</div>
+                </div>
+              </a>
+            `;
+          });
+          html += '</div></div>';
+        }
+
+        html += `
+          <div class="hbk-predictive__footer">
+            <a href="/search?type=product&q=${encodeURIComponent(query)}" class="hbk-btn hbk-btn--primary hbk-btn--full">
+              VIEW ALL RESULTS FOR &ldquo;${escapeHtml(query)}&rdquo; &rarr;
+            </a>
+          </div>
+        `;
+
+        resultsEl.innerHTML = html;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        resultsEl.innerHTML = `
+          <div class="hbk-predictive__empty">
+            <a href="/search?type=product&q=${encodeURIComponent(query)}" class="hbk-btn hbk-btn--primary hbk-btn--sm">
+              PRESS ENTER TO SEARCH &ldquo;${escapeHtml(query)}&rdquo; &rarr;
+            </a>
+          </div>
+        `;
+      }
+    }
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim();
+      if (clearBtn) clearBtn.hidden = q.length === 0;
+      clearTimeout(debounceTimer);
+      if (q.length < 1) {
+        if (activeController) activeController.abort();
+        resetResults();
+        return;
+      }
+      debounceTimer = setTimeout(() => runSearch(q), 180);
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        resetResults();
+        input.focus();
+      });
+    }
+  }
+
   // --- Initialize on DOM Ready ---
   document.addEventListener('DOMContentLoaded', () => {
     initEvents();
+    initPredictiveSearch();
     initCountdown();
     CartDrawer.refresh();
     enforceAntiCollision();
