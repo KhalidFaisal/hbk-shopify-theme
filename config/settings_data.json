@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "current": {
     "brand_name": "HEART BREAK KIDS",
@@ -17,6 +26,13 @@
     "social_instagram_url": "https://instagram.com/heartbreakkidsapparel",
     "social_tiktok_url": "https://www.tiktok.com/@heartbreakkids",
     "social_facebook_url": "https://web.facebook.com/people/Heartbreakkidsliapparel/61557323437335/",
-    "social_pinterest_url": "https://www.pinterest.com/heartbreakkidsli/"
+    "social_pinterest_url": "https://www.pinterest.com/heartbreakkidsli/",
+    "blocks": {
+      "yoast-seo-metatags": {
+        "type": "shopify://apps/yoast-seo-seo-for-everyone/blocks/metatags/7c777011-bc88-4743-a24e-64336e1e5b46",
+        "disabled": false,
+        "settings": {}
+      }
+    }
   }
 }

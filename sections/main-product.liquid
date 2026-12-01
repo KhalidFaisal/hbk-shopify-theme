@@ -8,9 +8,6 @@
 {% endcomment %}
 
 {%- assign current_variant = product.selected_or_first_available_variant -%}
-{%- assign size_chart_page = section.settings.size_chart_page | default: pages['size-chart'] -%}
-{%- assign free_ship_amt = settings.free_shipping_threshold | default: 75 -%}
-{%- assign currency_sym = cart.currency.symbol | default: '$' -%}
 
 <section class="hbk-section hbk-pdp" id="HbkProductDetail" data-product-id="{{ product.id }}">
   <div class="hbk-container">
@@ -50,7 +47,7 @@
           {% if product.type != blank %}
             <span class="hbk-tag hbk-tag--drop">{{ product.type | upcase }}</span>
           {% else %}
-            <span class="hbk-tag hbk-tag--drop">{{ shop.name | upcase | escape }}</span>
+            <span class="hbk-tag hbk-tag--drop">HBK APPAREL</span>
           {% endif %}
           {% if current_variant.sku != blank %}
             <span class="hbk-pdp__sku" id="HbkPdpSku">SKU: {{ current_variant.sku }}</span>
@@ -199,45 +196,43 @@
           ]
         </script>
 
-        <!-- Trust Features (Editable Cards with Crisp SVG Icons) -->
-        {% if section.settings.show_trust_badges %}
-          <div class="hbk-pdp__trust-grid">
-            <div class="hbk-trust-item">
-              <span class="hbk-trust-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="1" y="3" width="15" height="13"></rect>
-                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-                  <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                  <circle cx="18.5" cy="18.5" r="2.5"></circle>
-                </svg>
-              </span>
-              <strong class="hbk-trust-title">{{ section.settings.trust_1_title | default: 'Fast US Dispatch' | escape }}</strong>
-              <span class="hbk-trust-sub">{{ section.settings.trust_1_sub | default: 'Ships in 2–4 Days' | escape }}</span>
-            </div>
-
-            <div class="hbk-trust-item">
-              <span class="hbk-trust-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="1 4 1 10 7 10"></polyline>
-                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                </svg>
-              </span>
-              <strong class="hbk-trust-title">{{ section.settings.trust_2_title | default: '14-Day Returns' | escape }}</strong>
-              <span class="hbk-trust-sub">{{ section.settings.trust_2_sub | default: 'Hassle-Free Policy' | escape }}</span>
-            </div>
-
-            <div class="hbk-trust-item">
-              <span class="hbk-trust-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                  <polyline points="9 12 11 14 15 10"></polyline>
-                </svg>
-              </span>
-              <strong class="hbk-trust-title">{{ section.settings.trust_3_title | default: '100% Authentic' | escape }}</strong>
-              <span class="hbk-trust-sub">{{ section.settings.trust_3_sub | default: settings.brand_location | default: 'Long Island Original' | escape }}</span>
-            </div>
+        <!-- Trust Features (Formatted Cards with Crisp SVG Icons) -->
+        <div class="hbk-pdp__trust-grid">
+          <div class="hbk-trust-item">
+            <span class="hbk-trust-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+            </span>
+            <strong class="hbk-trust-title">Fast US Dispatch</strong>
+            <span class="hbk-trust-sub">Ships in 2&ndash;4 Days</span>
           </div>
-        {% endif %}
+
+          <div class="hbk-trust-item">
+            <span class="hbk-trust-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+            </span>
+            <strong class="hbk-trust-title">14-Day Returns</strong>
+            <span class="hbk-trust-sub">Hassle-Free Policy</span>
+          </div>
+
+          <div class="hbk-trust-item">
+            <span class="hbk-trust-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+            </span>
+            <strong class="hbk-trust-title">100% Authentic</strong>
+            <span class="hbk-trust-sub">Long Island Original</span>
+          </div>
+        </div>
 
         <!-- Collapsible Details Accordions -->
         <div class="hbk-accordions">
@@ -257,9 +252,9 @@
               <span class="hbk-accordion__icon">+</span>
             </summary>
             <div class="hbk-accordion__body">
-              {% if size_chart_page != blank and size_chart_page.content != blank %}
+              {% if pages['size-chart'] != blank and pages['size-chart'].content != blank %}
                 <div class="hbk-page__rte">
-                  {{ size_chart_page.content }}
+                  {{ pages['size-chart'].content }}
                 </div>
               {% else %}
                 <p>Standard streetwear fit. For an oversized look, we recommend sizing up one size.</p>
@@ -288,24 +283,8 @@
               <span class="hbk-accordion__icon">+</span>
             </summary>
             <div class="hbk-accordion__body">
-              {% if section.settings.shipping_note != blank %}
-                <p>{{ section.settings.shipping_note | escape }}</p>
-              {% else %}
-                <p>Free standard US shipping on all orders over {{ currency_sym }}{{ free_ship_amt }}. Orders dispatch within 24&ndash;48 business hours.</p>
-              {% endif %}
-              {% if shop.shipping_policy != blank or shop.refund_policy != blank %}
-                <p>
-                  Need full policy details? View our
-                  {% if shop.shipping_policy != blank %}
-                    <a href="{{ shop.shipping_policy.url }}" class="hbk-inline-link">{{ shop.shipping_policy.title }}</a>{% if shop.refund_policy != blank %} and {% endif %}
-                  {% endif %}
-                  {% if shop.refund_policy != blank %}
-                    <a href="{{ shop.refund_policy.url }}" class="hbk-inline-link">{{ shop.refund_policy.title }}</a>
-                  {% endif %}.
-                </p>
-              {% else %}
-                <p>Need full policy details? View our <a href="/policies/shipping-policy" class="hbk-inline-link">Shipping Policy</a> and <a href="/policies/refund-policy" class="hbk-inline-link">Refund Policy</a>.</p>
-              {% endif %}
+              <p>Free standard US shipping on all orders over $75. Orders ship from our New York facility within 24-48 business hours.</p>
+              <p>Need full policy details? View our <a href="/policies/shipping-policy" class="hbk-inline-link">Shipping Policy</a> and <a href="/policies/refund-policy" class="hbk-inline-link">Refund Policy</a>.</p>
             </div>
           </details>
         </div>
@@ -319,16 +298,16 @@
     <div class="hbk-modal__dialog">
       <div class="hbk-modal__header">
         <div>
-          <div class="hbk-section-tag" style="margin-bottom: 4px;">FIT GUIDE // SIZING</div>
-          <h2 class="hbk-modal__title" id="HbkSizeChartTitle">{{ size_chart_page.title | default: 'SIZE CHART' | escape }}</h2>
+          <div class="hbk-section-tag" style="margin-bottom: 4px;">FIT GUIDE // HBK SIZING</div>
+          <h2 class="hbk-modal__title" id="HbkSizeChartTitle">{{ pages['size-chart'].title | default: 'SIZE CHART' }}</h2>
         </div>
         <button type="button" class="hbk-icon-btn js-close-size-chart" aria-label="Close size chart">
           {% render 'icon-close' %}
         </button>
       </div>
       <div class="hbk-modal__body hbk-page__rte">
-        {% if size_chart_page != blank and size_chart_page.content != blank %}
-          {{ size_chart_page.content }}
+        {% if pages['size-chart'] != blank and pages['size-chart'].content != blank %}
+          {{ pages['size-chart'].content }}
         {% else %}
           <p>Standard streetwear fit. For an oversized look, we recommend sizing up one size.</p>
           <table class="hbk-size-table">
@@ -352,63 +331,6 @@
 {% schema %}
 {
   "name": "Main Product",
-  "settings": [
-    {
-      "type": "page",
-      "id": "size_chart_page",
-      "label": "Size Chart Page (defaults to /pages/size-chart)"
-    },
-    {
-      "type": "textarea",
-      "id": "shipping_note",
-      "label": "Custom Shipping & Returns Summary (leave blank to auto-use Free Shipping Threshold)"
-    },
-    {
-      "type": "header",
-      "content": "Trust Badges"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_trust_badges",
-      "label": "Show Trust Badges",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "trust_1_title",
-      "label": "Badge 1 Title",
-      "default": "Fast US Dispatch"
-    },
-    {
-      "type": "text",
-      "id": "trust_1_sub",
-      "label": "Badge 1 Subtitle",
-      "default": "Ships in 2–4 Days"
-    },
-    {
-      "type": "text",
-      "id": "trust_2_title",
-      "label": "Badge 2 Title",
-      "default": "14-Day Returns"
-    },
-    {
-      "type": "text",
-      "id": "trust_2_sub",
-      "label": "Badge 2 Subtitle",
-      "default": "Hassle-Free Policy"
-    },
-    {
-      "type": "text",
-      "id": "trust_3_title",
-      "label": "Badge 3 Title",
-      "default": "100% Authentic"
-    },
-    {
-      "type": "text",
-      "id": "trust_3_sub",
-      "label": "Badge 3 Subtitle",
-      "default": "Long Island Original"
-    }
-  ]
+  "settings": []
 }
 {% endschema %}
