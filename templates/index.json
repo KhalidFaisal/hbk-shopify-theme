@@ -12,38 +12,86 @@
     "hero": {
       "type": "hero-banner",
       "settings": {
+        "image": "shopify://shop_images/SliderP_7c2ce295-02a4-40e9-a12c-270e279dc7da.jpg",
+        "badge_text": "LIMITED EDITION DROP // LIVE NOW",
         "heading": "HBK MONSTER COLLECTION",
         "subheading": "Born in Long Island. Driven by raw street hustle and iconic graphic energy.",
         "button_text": "SHOP NEW ARRIVALS",
-        "button_link": "/collections/new-arrivals"
+        "button_link": "/collections/new-arrivals",
+        "secondary_button_text": "ABOUT US",
+        "secondary_button_link": "",
+        "show_countdown": true,
+        "countdown_label": "NEXT VAULT DROP CLOSES IN:",
+        "countdown_end_date": "",
+        "countdown_hours": 48
       }
     },
     "ticker": {
       "type": "drop-ticker",
-      "settings": {}
+      "settings": {
+        "text_1": "LONG ISLAND ORIGINALS",
+        "text_2": "LIMITED RUN DROPS",
+        "text_3": "AUTHENTIC STREETWEAR",
+        "text_4": ""
+      }
     },
     "collections": {
       "type": "featured-collections",
-      "settings": {}
+      "settings": {
+        "tag": "CURATED CATEGORIES",
+        "title": "EXPLORE THE ARCHIVE",
+        "subtitle": "Shop iconic silhouettes and signature graphics across all collections.",
+        "max_collections": 4
+      }
     },
     "products": {
       "type": "product-grid",
       "settings": {
+        "tag": "LATEST ARRIVALS",
         "title": "FEATURED DROPS",
-        "products_to_show": 12
+        "collection": "",
+        "products_to_show": 12,
+        "show_filter_tabs": true,
+        "view_all_text": "VIEW FULL CATALOG",
+        "view_all_link": ""
       }
     },
     "promo": {
       "type": "promo-banner",
-      "settings": {}
+      "settings": {
+        "tag": "EXCLUSIVE PROMO",
+        "heading": "GET 25% OFF YOUR NEXT DROP",
+        "description": "",
+        "promo_code": "",
+        "button_text": "SHOP NOW",
+        "button_link": ""
+      }
     },
     "story": {
       "type": "brand-story",
-      "settings": {}
+      "settings": {
+        "tag": "OUR ORIGINS // LONG ISLAND, NY",
+        "heading": "MORE THAN A BRAND. IT’S A MOVEMENT.",
+        "body": "",
+        "badge_title": "AUTHENTIC HBK",
+        "badge_subtitle": "LONG ISLAND ORIGINAL",
+        "stat_1_num": "2017",
+        "stat_1_label": "ESTABLISHED IN NY",
+        "stat_2_num": "50K+",
+        "stat_2_label": "PIECES SHIPPED",
+        "stat_3_num": "100%",
+        "stat_3_label": "INDEPENDENT HUSTLE"
+      }
     },
     "lookbook": {
       "type": "instagram-lookbook",
-      "settings": {}
+      "settings": {
+        "tag": "COMMUNITY & LOOKBOOK",
+        "title": "JOIN THE #HBKLI MOVEMENT",
+        "subtitle": "Tag @heartbreakkidsapparel or #HBKLI on Instagram & TikTok to get featured.",
+        "button_text": "FOLLOW @HEARTBREAKKIDSAPPAREL",
+        "button_url": ""
+      }
     }
   },
   "order": [
