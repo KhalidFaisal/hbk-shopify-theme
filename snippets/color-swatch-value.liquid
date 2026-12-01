@@ -1,0 +1,60 @@
+{%- comment -%}
+  Resolves a Shopify color option value (or native value.swatch.color) to a CSS color/gradient.
+  Usage:
+    {%- capture swatch_color -%}{% render 'color-swatch-value', value: value %}{%- endcapture -%}
+    {%- assign swatch_color = swatch_color | strip -%}
+{%- endcomment -%}
+{%- if value.swatch.color != blank -%}
+  {{- value.swatch.color -}}
+{%- else -%}
+  {%- assign c = value | downcase | strip -%}
+  {%- case c -%}
+    {%- when 'black', 'jet black', 'matte black', 'onyx', 'obsidian' -%}#18181B
+    {%- when 'white', 'off white', 'off-white', 'pure white', 'snow', 'chalk' -%}#F8F8FA
+    {%- when 'cream', 'ivory', 'bone', 'ecru', 'natural', 'oatmeal', 'sail' -%}#EDE4D3
+    {%- when 'beige', 'sand', 'tan', 'khaki', 'taupe', 'stone' -%}#D2B48C
+    {%- when 'brown', 'chocolate', 'mocha', 'espresso', 'coffee', 'chestnut' -%}#6B3F26
+    {%- when 'grey', 'gray', 'heather grey', 'heather gray', 'ash', 'ash grey', 'light grey', 'light gray' -%}#9CA3AF
+    {%- when 'charcoal', 'dark grey', 'dark gray', 'slate', 'graphite', 'smoke' -%}#4B5563
+    {%- when 'silver', 'metallic silver' -%}#C0C4CC
+    {%- when 'pink', 'bubblegum', 'bubblegum pink' -%}#FF69B4
+    {%- when 'hot pink', 'neon pink', 'fuchsia', 'magenta', 'berry' -%}#FF1493
+    {%- when 'light pink', 'baby pink', 'blush', 'pastel pink', 'rose', 'dusty pink' -%}#F9A8D4
+    {%- when 'red', 'crimson', 'scarlet', 'cherry', 'varsity red', 'true red' -%}#EF233C
+    {%- when 'dark red', 'burgundy', 'maroon', 'wine', 'oxblood', 'garnet' -%}#881337
+    {%- when 'orange', 'tangerine', 'safety orange', 'burnt orange', 'rust' -%}#F97316
+    {%- when 'coral', 'salmon', 'peach' -%}#FB7185
+    {%- when 'yellow', 'sunshine', 'lemon', 'canary', 'mustard' -%}#FACC15
+    {%- when 'gold', 'metallic gold' -%}#EAB308
+    {%- when 'lime', 'neon green', 'volt', 'acid green' -%}#A3E635
+    {%- when 'green', 'kelly green', 'emerald', 'grass green' -%}#22C55E
+    {%- when 'forest', 'forest green', 'dark green', 'hunter green', 'pine' -%}#15803D
+    {%- when 'olive', 'army', 'army green', 'moss', 'sage', 'camo', 'camouflage' -%}#6B7A3B
+    {%- when 'mint', 'seafoam' -%}#34D399
+    {%- when 'teal', 'turquoise', 'aqua', 'cyan', 'ice blue', 'electric blue' -%}#06B6D4
+    {%- when 'light blue', 'baby blue', 'sky blue', 'carolina blue', 'powder blue', 'university blue' -%}#60A5FA
+    {%- when 'blue', 'cobalt', 'cobalt blue', 'royal', 'royal blue' -%}#2563EB
+    {%- when 'navy', 'navy blue', 'dark blue', 'midnight', 'midnight blue' -%}#1E3A8A
+    {%- when 'purple', 'violet', 'royal purple', 'grape', 'plum', 'eggplant' -%}#9333EA
+    {%- when 'lavender', 'lilac', 'light purple', 'periwinkle' -%}#C084FC
+    {%- when 'multi', 'multicolor', 'multi-color', 'rainbow', 'tie dye', 'tie-dye' -%}linear-gradient(135deg, #FF2A4D, #FACC15, #22C55E, #2563EB, #A855F7)
+    {%- else -%}
+      {%- if c contains 'pink' -%}#FF69B4
+      {%- elsif c contains 'red' -%}#EF233C
+      {%- elsif c contains 'navy' -%}#1E3A8A
+      {%- elsif c contains 'baby blue' or c contains 'sky' or c contains 'light blue' -%}#60A5FA
+      {%- elsif c contains 'blue' -%}#2563EB
+      {%- elsif c contains 'lime' or c contains 'neon' -%}#A3E635
+      {%- elsif c contains 'olive' or c contains 'camo' -%}#6B7A3B
+      {%- elsif c contains 'green' -%}#22C55E
+      {%- elsif c contains 'purple' or c contains 'violet' -%}#9333EA
+      {%- elsif c contains 'yellow' or c contains 'gold' -%}#FACC15
+      {%- elsif c contains 'orange' -%}#F97316
+      {%- elsif c contains 'brown' -%}#6B3F26
+      {%- elsif c contains 'grey' or c contains 'gray' -%}#9CA3AF
+      {%- elsif c contains 'white' or c contains 'cream' -%}#F8F8FA
+      {%- elsif c contains 'black' -%}#18181B
+      {%- else -%}{{ c | remove: ' ' }}
+      {%- endif -%}
+  {%- endcase -%}
+{%- endif -%}

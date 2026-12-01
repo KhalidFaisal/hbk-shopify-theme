@@ -102,10 +102,26 @@
             <div class="hbk-pdp__options" id="HbkProductOptions">
               {% for option in product.options_with_values %}
                 {%- assign option_name_lower = option.name | downcase -%}
+                {%- assign is_color_option = false -%}
+                {%- if option_name_lower contains 'color' or option_name_lower contains 'colour' -%}
+                  {%- assign is_color_option = true -%}
+                {%- endif -%}
+                {%- if is_color_option -%}
+                  {%- capture selected_swatch_color -%}{% render 'color-swatch-value', value: option.selected_value %}{%- endcapture -%}
+                  {%- assign selected_swatch_color = selected_swatch_color | strip -%}
+                {%- endif -%}
                 <div class="hbk-pdp__option-block" data-option-group="{{ option.position }}">
                   <div class="hbk-flex-between" style="margin-bottom: 10px;">
-                    <label class="hbk-option-label" style="margin-bottom: 0;">
-                      {{ option.name | upcase }}:
+                    <label class="hbk-option-label" style="margin-bottom: 0; display: inline-flex; align-items: center; gap: 7px;">
+                      <span>{{ option.name | upcase }}:</span>
+                      {% if is_color_option %}
+                        <span
+                          class="hbk-selected-color-dot"
+                          data-selected-swatch="{{ option.position }}"
+                          style="background: {{ selected_swatch_color }};"
+                          aria-hidden="true"
+                        ></span>
+                      {% endif %}
                       <span class="hbk-selected-opt-val" data-selected-label="{{ option.position }}">{{ option.selected_value }}</span>
                     </label>
                     {% if option_name_lower contains 'size' %}
@@ -121,17 +137,45 @@
                       </button>
                     {% endif %}
                   </div>
-                  <div class="hbk-size-pills">
+                  <div class="hbk-size-pills{% if is_color_option %} hbk-color-pills{% endif %}">
                     {% for value in option.values %}
-                      <button
-                        type="button"
-                        class="hbk-size-pill js-variant-option {% if option.selected_value == value %}selected{% endif %}"
-                        data-option-position="{{ option.position }}"
-                        data-option-value="{{ value | escape }}"
-                        aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
-                      >
-                        {{ value }}
-                      </button>
+                      {% if is_color_option %}
+                        {%- capture swatch_color -%}{% render 'color-swatch-value', value: value %}{%- endcapture -%}
+                        {%- assign swatch_color = swatch_color | strip -%}
+                        {%- assign swatch_ring = swatch_color -%}
+                        {%- assign val_lower = value | downcase | strip -%}
+                        {%- if val_lower == 'black' or val_lower contains 'jet black' or val_lower == 'onyx' or swatch_color == '#18181B' -%}
+                          {%- assign swatch_ring = '#E5E7EB' -%}
+                        {%- elsif swatch_color contains 'gradient' -%}
+                          {%- assign swatch_ring = '#FF69B4' -%}
+                        {%- endif -%}
+                        <button
+                          type="button"
+                          class="hbk-size-pill hbk-color-pill js-variant-option {% if option.selected_value == value %}selected{% endif %}"
+                          data-option-position="{{ option.position }}"
+                          data-option-value="{{ value | escape }}"
+                          data-swatch-color="{{ swatch_color | escape }}"
+                          style="--swatch-color: {{ swatch_color }}; --swatch-ring: {{ swatch_ring }};"
+                          aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                        >
+                          <span
+                            class="hbk-color-pill__swatch"
+                            style="{% if value.swatch.image %}background-image: url('{{ value.swatch.image | image_url: width: 48 }}'); background-size: cover; background-position: center;{% else %}background: {{ swatch_color }};{% endif %}"
+                            aria-hidden="true"
+                          ></span>
+                          <span class="hbk-color-pill__name">{{ value }}</span>
+                        </button>
+                      {% else %}
+                        <button
+                          type="button"
+                          class="hbk-size-pill js-variant-option {% if option.selected_value == value %}selected{% endif %}"
+                          data-option-position="{{ option.position }}"
+                          data-option-value="{{ value | escape }}"
+                          aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                        >
+                          {{ value }}
+                        </button>
+                      {% endif %}
                     {% endfor %}
                   </div>
                 </div>

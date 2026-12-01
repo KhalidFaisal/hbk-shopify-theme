@@ -169,11 +169,13 @@
         {% assign has_colors = true %}
         <div class="hbk-card__swatches">
           {% for value in option.values limit: 5 %}
-            {% assign color_slug = value | downcase | replace: ' ', '-' %}
-            <span 
-              class="hbk-swatch-dot hbk-swatch-dot--{{ color_slug }}" 
-              title="{{ value }}"
-              style="background-color: {{ color_slug }};"
+            {%- capture card_swatch -%}{% render 'color-swatch-value', value: value %}{%- endcapture -%}
+            {%- assign card_swatch = card_swatch | strip -%}
+            {%- assign color_slug = value | downcase | replace: ' ', '-' -%}
+            <span
+              class="hbk-swatch-dot hbk-swatch-dot--{{ color_slug }}"
+              title="{{ value | escape }}"
+              style="{% if value.swatch.image %}background-image: url('{{ value.swatch.image | image_url: width: 32 }}'); background-size: cover;{% else %}background: {{ card_swatch }};{% endif %}"
             ></span>
           {% endfor %}
         </div>

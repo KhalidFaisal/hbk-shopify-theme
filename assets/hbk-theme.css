@@ -2526,6 +2526,44 @@ button {
   transform: translateY(-2px);
 }
 
+/* Authentic Platform Brand Accents on Hover */
+.hbk-social-link--instagram:hover,
+.hbk-social-link[aria-label="Instagram"]:hover {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 0 18px rgba(214, 36, 159, 0.55);
+}
+
+.hbk-social-link--tiktok:hover,
+.hbk-social-link[aria-label="TikTok"]:hover {
+  background: #010101;
+  border-color: #25F4EE;
+  color: #FFFFFF;
+  box-shadow: -2px -2px 12px rgba(37, 244, 238, 0.55), 2px 2px 12px rgba(254, 44, 85, 0.55);
+}
+
+.hbk-social-link--tiktok:hover svg,
+.hbk-social-link[aria-label="TikTok"]:hover svg {
+  filter: drop-shadow(-1.5px -1px 0 #25F4EE) drop-shadow(1.5px 1px 0 #FE2C55);
+}
+
+.hbk-social-link--facebook:hover,
+.hbk-social-link[aria-label="Facebook"]:hover {
+  background: #1877F2;
+  border-color: #1877F2;
+  color: #FFFFFF;
+  box-shadow: 0 0 18px rgba(24, 119, 242, 0.55);
+}
+
+.hbk-social-link--pinterest:hover,
+.hbk-social-link[aria-label="Pinterest"]:hover {
+  background: #E60023;
+  border-color: #E60023;
+  color: #FFFFFF;
+  box-shadow: 0 0 18px rgba(230, 0, 35, 0.55);
+}
+
 .hbk-social-link:hover svg {
   transform: scale(1.12);
 }
@@ -3107,6 +3145,58 @@ button {
   border-color: var(--hbk-red);
   color: #FFFFFF;
   transform: translateY(-2px);
+}
+
+/* Product Page Color Select Pills (Actual Color Accent + Swatch Dot) */
+.hbk-selected-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+  flex-shrink: 0;
+}
+
+.hbk-color-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px 9px 10px;
+  border-width: 1.5px;
+}
+
+.hbk-color-pill__swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.hbk-color-pill:hover {
+  background: #1D1D23;
+  background: color-mix(in srgb, var(--swatch-ring, var(--swatch-color, #FF2A4D)) 22%, #16161A);
+  border-color: var(--swatch-ring, var(--swatch-color, var(--hbk-red)));
+  color: #FFFFFF;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--swatch-ring, var(--swatch-color, #FF2A4D)) 40%, transparent);
+}
+
+.hbk-color-pill.selected {
+  background: #202027;
+  background: color-mix(in srgb, var(--swatch-ring, var(--swatch-color, #FF2A4D)) 28%, #141418);
+  border-color: var(--swatch-ring, var(--swatch-color, var(--hbk-red)));
+  color: #FFFFFF;
+  box-shadow: 0 0 0 1px var(--swatch-ring, var(--swatch-color, var(--hbk-red))),
+              0 0 16px color-mix(in srgb, var(--swatch-ring, var(--swatch-color, #FF2A4D)) 45%, transparent);
+}
+
+.hbk-color-pill:hover .hbk-color-pill__swatch,
+.hbk-color-pill.selected .hbk-color-pill__swatch {
+  transform: scale(1.1);
+  border-color: #FFFFFF;
 }
 
 .hbk-size-pill.sold-out {

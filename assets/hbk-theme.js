@@ -875,6 +875,11 @@
       const labelEl = optionsWrap.querySelector(`[data-selected-label="${pos}"]`);
       if (labelEl) labelEl.textContent = val;
 
+      const swatchDot = optionsWrap.querySelector(`[data-selected-swatch="${pos}"]`);
+      if (swatchDot && btn.dataset.swatchColor) {
+        swatchDot.style.background = btn.dataset.swatchColor;
+      }
+
       const selected = getSelectedOptions();
       const matched = findMatchingVariant(selected);
       updateOptionAvailability(selected);
