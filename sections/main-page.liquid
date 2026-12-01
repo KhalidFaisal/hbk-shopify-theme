@@ -292,13 +292,11 @@
 
     {%- else -%}
       <!-- SHOPIFY PAGE CONTENT (/pages/events, /pages/contact-information, and all standard Shopify pages) -->
-      <div class="hbk-page__card hbk-page__rte hbk-page__card--centered">
-        {% if page.content != blank %}
+      {% if page.content != blank %}
+        <div class="hbk-page__card hbk-page__rte hbk-page__card--centered">
           {{ page.content }}
-        {% else %}
-          <p>No content has been added to this page yet. Add content in Shopify Admin &rarr; Online Store &rarr; Pages.</p>
-        {% endif %}
-      </div>
+        </div>
+      {% endif %}
     {%- endif -%}
   </div>
 </section>
