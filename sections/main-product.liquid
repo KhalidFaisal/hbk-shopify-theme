@@ -109,7 +109,16 @@
                       <span class="hbk-selected-opt-val" data-selected-label="{{ option.position }}">{{ option.selected_value }}</span>
                     </label>
                     {% if option_name_lower contains 'size' %}
-                      <a href="/pages/size-chart" class="hbk-size-guide-trigger">SIZE CHART &rarr;</a>
+                      <button type="button" class="hbk-size-guide-trigger js-open-size-chart" aria-haspopup="dialog" aria-controls="HbkSizeChartModal">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
+                          <path d="m14.5 12.5 2-2"></path>
+                          <path d="m11.5 9.5 2-2"></path>
+                          <path d="m8.5 6.5 2-2"></path>
+                          <path d="m17.5 15.5 2-2"></path>
+                        </svg>
+                        <span>SIZE CHART</span>
+                      </button>
                     {% endif %}
                   </div>
                   <div class="hbk-size-pills">
@@ -187,19 +196,41 @@
           ]
         </script>
 
-        <!-- Trust Features -->
+        <!-- Trust Features (Formatted Cards with Crisp SVG Icons) -->
         <div class="hbk-pdp__trust-grid">
           <div class="hbk-trust-item">
-            <span class="hbk-trust-icon">⚡</span>
-            <span>Fast US Dispatch (2-4 Days)</span>
+            <span class="hbk-trust-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+            </span>
+            <strong class="hbk-trust-title">Fast US Dispatch</strong>
+            <span class="hbk-trust-sub">Ships in 2&ndash;4 Days</span>
           </div>
+
           <div class="hbk-trust-item">
-            <span class="hbk-trust-icon">🔄</span>
-            <span>14-Day Hassle-Free Returns</span>
+            <span class="hbk-trust-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+            </span>
+            <strong class="hbk-trust-title">14-Day Returns</strong>
+            <span class="hbk-trust-sub">Hassle-Free Policy</span>
           </div>
+
           <div class="hbk-trust-item">
-            <span class="hbk-trust-icon">🔥</span>
-            <span>100% Authentic Long Island Original</span>
+            <span class="hbk-trust-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+            </span>
+            <strong class="hbk-trust-title">100% Authentic</strong>
+            <span class="hbk-trust-sub">Long Island Original</span>
           </div>
         </div>
 
@@ -241,7 +272,7 @@
                 </table>
               {% endif %}
               <p style="margin-top: 14px; margin-bottom: 0;">
-                <a href="/pages/size-chart" class="hbk-inline-link">View Full Size Chart &rarr;</a>
+                <button type="button" class="hbk-inline-link js-open-size-chart" style="padding: 0;">Open Full Size Chart Popup &rarr;</button>
               </p>
             </div>
           </details>
@@ -257,6 +288,41 @@
             </div>
           </details>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Size Chart Popup Modal -->
+  <div class="hbk-modal" id="HbkSizeChartModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="HbkSizeChartTitle">
+    <div class="hbk-modal__overlay js-close-size-chart"></div>
+    <div class="hbk-modal__dialog">
+      <div class="hbk-modal__header">
+        <div>
+          <div class="hbk-section-tag" style="margin-bottom: 4px;">FIT GUIDE // HBK SIZING</div>
+          <h2 class="hbk-modal__title" id="HbkSizeChartTitle">{{ pages['size-chart'].title | default: 'SIZE CHART' }}</h2>
+        </div>
+        <button type="button" class="hbk-icon-btn js-close-size-chart" aria-label="Close size chart">
+          {% render 'icon-close' %}
+        </button>
+      </div>
+      <div class="hbk-modal__body hbk-page__rte">
+        {% if pages['size-chart'] != blank and pages['size-chart'].content != blank %}
+          {{ pages['size-chart'].content }}
+        {% else %}
+          <p>Standard streetwear fit. For an oversized look, we recommend sizing up one size.</p>
+          <table class="hbk-size-table">
+            <thead>
+              <tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>S</td><td>38 - 40</td><td>27</td></tr>
+              <tr><td>M</td><td>40 - 42</td><td>28</td></tr>
+              <tr><td>L</td><td>42 - 44</td><td>29</td></tr>
+              <tr><td>XL</td><td>44 - 46</td><td>30</td></tr>
+              <tr><td>XXL</td><td>46 - 48</td><td>31</td></tr>
+            </tbody>
+          </table>
+        {% endif %}
       </div>
     </div>
   </div>

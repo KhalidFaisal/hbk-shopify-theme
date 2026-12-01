@@ -283,6 +283,27 @@
         }
       }
 
+      // 3b. Open / Close Size Chart Popup Modal
+      if (e.target.closest('.js-open-size-chart')) {
+        e.preventDefault();
+        const modal = document.getElementById('HbkSizeChartModal');
+        if (modal) {
+          modal.classList.add('active');
+          modal.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+
+      if (e.target.closest('.js-close-size-chart')) {
+        e.preventDefault();
+        const modal = document.getElementById('HbkSizeChartModal');
+        if (modal) {
+          modal.classList.remove('active');
+          modal.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+        }
+      }
+
       // 4. Quick Add Size Button
       const quickAddBtn = e.target.closest('.js-quick-add');
       if (quickAddBtn) {
@@ -442,6 +463,12 @@
         CartDrawer.close();
         DOM.mobileDrawer?.classList.remove('active');
         DOM.searchModal?.classList.remove('active');
+        const sizeModal = document.getElementById('HbkSizeChartModal');
+        if (sizeModal && sizeModal.classList.contains('active')) {
+          sizeModal.classList.remove('active');
+          sizeModal.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+        }
       }
     });
   }

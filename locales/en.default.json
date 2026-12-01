@@ -4,7 +4,7 @@
     "close": "Close",
     "cart": "Cart",
     "menu": "Menu",
-    "free_shipping_unlocked": "🎉 Congratulations! You have unlocked FREE Express Shipping!",
+    "free_shipping_unlocked": "Congratulations! You have unlocked FREE Express Shipping!",
     "free_shipping_needed": "Add {{ amount }} more to unlock FREE Express Shipping!"
   },
   "products": {
