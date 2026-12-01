@@ -73,21 +73,22 @@
           {% endif %}
         </div>
       {% else %}
+        {%- assign size_option = nil -%}
         {%- assign size_opt_index = 0 -%}
         {%- for opt in product.options_with_values -%}
           {%- assign opt_lower = opt.name | downcase -%}
           {%- if opt_lower contains 'size' -%}
+            {%- assign size_option = opt -%}
             {%- assign size_opt_index = opt.position -%}
             {%- break -%}
           {%- endif -%}
         {%- endfor -%}
 
         <div class="hbk-card__quick-title">
-          {% if size_opt_index > 0 %}QUICK ADD SIZE:{% else %}QUICK ADD:{% endif %}
+          {% if size_option %}QUICK ADD SIZE:{% else %}QUICK ADD:{% endif %}
         </div>
         <div class="hbk-card__sizes">
-          {% if size_opt_index > 0 %}
-            {%- assign size_option = product.options_with_values[size_opt_index | minus: 1] -%}
+          {% if size_option %}
             {%- for size_val in size_option.values limit: 8 -%}
               {%- assign matched_variant = nil -%}
               {%- for v in product.variants -%}
