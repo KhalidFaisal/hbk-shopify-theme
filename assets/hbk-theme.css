@@ -1116,6 +1116,7 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 15%;
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1721,25 +1722,26 @@ button {
 }
 
 /* ==========================================================================
-   INSTAGRAM / UGC LOOKBOOK
+   INSTAGRAM / UGC LOOKBOOK (ACTUAL POST CARDS)
    ========================================================================== */
 .hbk-ugc__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
   width: 100%;
 }
 
 @media (max-width: 992px) {
   .hbk-ugc__grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
   }
 }
 
 @media (max-width: 600px) {
   .hbk-ugc__grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
   .hbk-ugc .hbk-section-header .hbk-btn {
     width: 100%;
@@ -1749,59 +1751,143 @@ button {
   }
 }
 
-.hbk-ugc__card {
-  position: relative;
+.hbk-ugc__post {
+  display: flex;
+  flex-direction: column;
+  background: var(--hbk-surface);
+  border: 1px solid var(--hbk-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  aspect-ratio: 1/1;
-  border: 1px solid var(--hbk-border);
+  transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+}
+
+.hbk-ugc__post:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 42, 77, 0.45);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+}
+
+.hbk-ugc__media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #0f0f12;
 }
 
 .hbk-ugc__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--transition-smooth);
+  object-position: center 20%;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.hbk-ugc__card:hover .hbk-ugc__img {
-  transform: scale(1.08);
+.hbk-ugc__post:hover .hbk-ugc__img {
+  transform: scale(1.06);
 }
 
-.hbk-ugc__overlay {
+.hbk-ugc__ig-badge {
   position: absolute;
-  inset: 0;
-  background: rgba(12, 12, 14, 0.85);
-  backdrop-filter: blur(4px);
-  padding: 20px;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(12, 12, 14, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.hbk-ugc__post:hover .hbk-ugc__ig-badge {
+  background: var(--hbk-red);
+  border-color: var(--hbk-red);
+}
+
+.hbk-ugc__meta {
+  padding: 16px 18px 18px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  opacity: 0;
-  transition: opacity var(--transition-smooth);
+  flex: 1 1 auto;
+  gap: 8px;
 }
 
-.hbk-ugc__card:hover .hbk-ugc__overlay {
-  opacity: 1;
+.hbk-ugc__meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .hbk-ugc__handle {
   font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 0.95rem;
-  color: var(--hbk-lime);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--hbk-text);
+  text-decoration: none;
+}
+
+.hbk-ugc__handle:hover {
+  color: var(--hbk-red);
+}
+
+.hbk-ugc__likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--hbk-text-muted);
+  white-space: nowrap;
+}
+
+.hbk-ugc__likes svg {
+  width: 14px;
+  height: 14px;
+  color: var(--hbk-red);
+  fill: var(--hbk-red);
 }
 
 .hbk-ugc__caption {
-  font-size: 0.85rem;
-  color: #FFFFFF;
-  margin: 6px 0 12px;
+  font-size: 0.86rem;
+  color: var(--hbk-text-muted);
+  line-height: 1.5;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.hbk-ugc__link {
+.hbk-ugc__product-tag {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--hbk-border);
   font-family: var(--font-heading);
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--hbk-text-dim);
+  text-decoration: none;
+  display: block;
+}
+
+.hbk-ugc__product-tag span {
+  color: var(--hbk-lime);
+}
+
+.hbk-ugc__product-tag:hover {
+  color: #ffffff;
+}
+
+.hbk-ugc__product-tag:hover span {
   color: var(--hbk-red);
 }
 
