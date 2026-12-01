@@ -8,7 +8,7 @@
 {% assign featured_media = product.featured_media %}
 {% assign hover_media = product.media[1] | default: featured_media %}
 
-<div class="hbk-card" data-product-id="{{ product.id }}" data-handle="{{ product.handle }}">
+<div class="hbk-card" data-product-id="{{ product.id }}" data-handle="{{ product.handle }}" data-product-type="{{ product.type | downcase | escape }}">
   <!-- Media Wrapper -->
   <div class="hbk-card__media-wrap">
     <!-- Badges -->
@@ -47,7 +47,7 @@
           >
         {% endif %}
       {% else %}
-        <div class="hbk-card__placeholder">HBK APPAREL</div>
+        <div class="hbk-card__placeholder">{{ shop.name | upcase | escape }}</div>
       {% endif %}
     </a>
 

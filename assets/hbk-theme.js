@@ -6,10 +6,22 @@
 (function () {
   'use strict';
 
-  // --- Configuration ---
+  // --- Dynamic Configuration (hydrated from window.HBK_CONFIG in layout/theme.liquid) ---
+  const RAW_CFG = window.HBK_CONFIG || {};
   const CONFIG = {
-    freeShippingThresholdCents: 7500, // $75.00
-    currencySymbol: '$'
+    shopName: RAW_CFG.shopName || 'Store',
+    freeShippingThresholdCents: Number(RAW_CFG.freeShippingThresholdCents) || 7500,
+    currencySymbol: RAW_CFG.currencySymbol || '$',
+    promoCode: RAW_CFG.promoCode || '',
+    routes: Object.assign({
+      root: '/',
+      cart: '/cart',
+      cartAdd: '/cart/add',
+      cartChange: '/cart/change',
+      search: '/search',
+      predictiveSearch: '/search/suggest',
+      allProducts: '/collections/all'
+    }, RAW_CFG.routes || {})
   };
 
   // --- DOM Elements Cache ---
@@ -61,7 +73,7 @@
     // Fetch current cart from Shopify Cart API
     async refresh() {
       try {
-        const response = await fetch('/cart.js');
+        const response = await fetch(`${CONFIG.routes.cart}.js`);
         if (!response.ok) return;
         const cart = await response.json();
         this.renderCart(cart);
@@ -73,7 +85,7 @@
     // Add item via AJAX
     async addItem(variantId, quantity = 1, extraData = {}) {
       try {
-        const response = await fetch('/cart/add.js', {
+        const response = await fetch(`${CONFIG.routes.cartAdd}.js`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: variantId, quantity: quantity })
@@ -118,7 +130,7 @@
     // Core Shopify /cart/change.js updater
     async setLineQuantity(lineKey, quantity) {
       try {
-        const response = await fetch('/cart/change.js', {
+        const response = await fetch(`${CONFIG.routes.cartChange}.js`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: lineKey, quantity: quantity })
@@ -138,7 +150,7 @@
     // Update Shipping Meter
     updateShippingMeter(totalCents) {
       if (!DOM.shippingFill || !DOM.shippingText) return;
-      const limit = CONFIG.freeShippingThresholdCents;
+      const limit = Number(DOM.shippingMeter?.dataset?.threshold) || CONFIG.freeShippingThresholdCents;
       const percentage = Math.min(100, Math.round((totalCents / limit) * 100));
 
       DOM.shippingFill.style.width = `${percentage}%`;
@@ -179,11 +191,11 @@
         DOM.cartItemsContainer.innerHTML = `
           <div class="hbk-cart-empty">
             <div class="hbk-cart-empty__icon">
-              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#FF2A4D" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path></svg>
+              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="var(--hbk-red, #FF2A4D)" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path></svg>
             </div>
             <h4 class="hbk-cart-empty__title">YOUR STASH IS EMPTY</h4>
-            <p class="hbk-cart-empty__desc">Don't miss the latest Season 2026 limited monster drops.</p>
-            <a href="/collections/all" class="hbk-btn hbk-btn--primary js-toggle-cart">
+            <p class="hbk-cart-empty__desc">Don't miss our latest limited streetwear drops.</p>
+            <a href="${CONFIG.routes.allProducts}" class="hbk-btn hbk-btn--primary js-toggle-cart">
               EXPLORE NEW DROPS &rarr;
             </a>
           </div>
@@ -196,13 +208,13 @@
         itemsHtml += `
           <div class="hbk-cart-item" data-line="${index + 1}" data-key="${item.key}">
             <div class="hbk-cart-item__media">
-              <img src="${item.image}" alt="${item.title}" width="80" height="100">
+              ${item.image ? `<img src="${item.image}" alt="${item.title}" width="80" height="100">` : ''}
             </div>
             <div class="hbk-cart-item__details">
               <h4 class="hbk-cart-item__title">
-                <a href="${item.url}">${item.product_title || item.title}</a>
+                <a href="${item.url || '#'}">${item.product_title || item.title}</a>
               </h4>
-              ${item.variant_title ? `<div class="hbk-cart-item__variant">${item.variant_title}</div>` : ''}
+              ${item.variant_title && item.variant_title !== 'Default Title' ? `<div class="hbk-cart-item__variant">${item.variant_title}</div>` : ''}
               <div class="hbk-cart-item__price">${formatMoney(item.final_line_price || item.price * item.quantity)}</div>
               <div class="hbk-cart-item__actions">
                 <div class="hbk-qty-stepper">
@@ -224,7 +236,8 @@
     // Local simulation fallback for interactive previewing
     localCart: { items: [], total_price: 0, item_count: 0 },
     simulateLocalAdd(productData, quantity) {
-      const priceCents = Math.round(parseFloat((productData.price || '$35.00').replace(/[^0-9.]/g, '')) * 100);
+      const parsed = parseFloat((productData.price || '0').replace(/[^0-9.]/g, ''));
+      const priceCents = Number.isNaN(parsed) ? 0 : Math.round(parsed * 100);
       const existing = this.localCart.items.find(i => i.product_title === productData.productTitle && i.variant_title === productData.variantTitle);
       
       if (existing) {
@@ -232,11 +245,11 @@
       } else {
         this.localCart.items.push({
           key: 'item_' + Date.now(),
-          product_title: productData.productTitle || 'HBK Monster Hoodie',
-          variant_title: productData.variantTitle || 'Size L',
+          product_title: productData.productTitle || CONFIG.shopName,
+          variant_title: productData.variantTitle || '',
           price: priceCents,
           quantity: quantity,
-          image: productData.img || 'https://heartbreakkidsli.com/cdn/shop/files/SliderP_7c2ce295-02a4-40e9-a12c-270e279dc7da_1400x.jpg'
+          image: productData.img || ''
         });
       }
 
@@ -324,10 +337,11 @@
       const quickAddBtn = e.target.closest('.js-quick-add');
       if (quickAddBtn) {
         e.preventDefault();
-        const variantId = quickAddBtn.dataset.variantId || 'sample_var';
-        const productTitle = quickAddBtn.dataset.productTitle || 'HBK Monster Item';
+        const variantId = quickAddBtn.dataset.variantId;
+        if (!variantId) return;
+        const productTitle = quickAddBtn.dataset.productTitle || CONFIG.shopName;
         const variantTitle = quickAddBtn.dataset.variantTitle || quickAddBtn.textContent.trim();
-        const price = quickAddBtn.dataset.price || '$35.00';
+        const price = quickAddBtn.dataset.price || '';
         const img = quickAddBtn.dataset.img || '';
 
         // Add subtle animation
@@ -365,8 +379,8 @@
         upsellBtn.textContent = 'ADDED';
         upsellBtn.disabled = true;
         CartDrawer.addItem(variantId, 1, {
-          productTitle: upsellBtn.dataset.productTitle || 'HBK Drop',
-          variantTitle: upsellBtn.dataset.variantTitle || 'Default',
+          productTitle: upsellBtn.dataset.productTitle || CONFIG.shopName,
+          variantTitle: upsellBtn.dataset.variantTitle || '',
           price: upsellBtn.dataset.price || '',
           img: upsellBtn.dataset.img || ''
         }).finally(() => {
@@ -380,12 +394,13 @@
       // 8. 1-Click Copy Promo Code
       const copyBtn = e.target.closest('.js-copy-code');
       if (copyBtn) {
-        const code = copyBtn.dataset.code || 'HBK25';
+        const code = copyBtn.dataset.code || CONFIG.promoCode;
+        if (!code) return;
         navigator.clipboard?.writeText(code).then(() => {
           const textEl = copyBtn.querySelector('.js-copy-text');
           if (textEl) {
             const original = textEl.textContent;
-            textEl.textContent = 'COPIED TO CLIPBOARD! ✓';
+            textEl.textContent = 'COPIED TO CLIPBOARD!';
             setTimeout(() => textEl.textContent = original, 2500);
           }
         });
@@ -420,23 +435,25 @@
         }
       }
 
-      // 11. Homepage Filter Tabs
+      // 11. Homepage Dynamic Product Type Filter Tabs
       const tabBtn = e.target.closest('.hbk-tab-btn');
       if (tabBtn) {
-        const filter = tabBtn.dataset.filter;
+        const filter = (tabBtn.dataset.filter || 'all').toLowerCase();
         const parent = tabBtn.closest('.hbk-filter-tabs');
         if (parent) {
           parent.querySelectorAll('.hbk-tab-btn').forEach(b => b.classList.remove('active'));
           tabBtn.classList.add('active');
         }
 
-        const cards = document.querySelectorAll('.hbk-card');
+        const scope = tabBtn.closest('.hbk-section') || document;
+        const cards = scope.querySelectorAll('.hbk-card');
         cards.forEach(card => {
           if (filter === 'all') {
             card.style.display = '';
           } else {
+            const pType = (card.dataset.productType || '').toLowerCase();
             const text = (card.innerText || '').toLowerCase();
-            if (text.includes(filter)) {
+            if (pType === filter || text.includes(filter)) {
               card.style.display = '';
             } else {
               card.style.display = 'none';
@@ -457,8 +474,8 @@
         const variantId = document.getElementById('HbkVariantId')?.value;
         if (!variantId) return;
         const qty = parseInt(document.getElementById('HbkPdpQty')?.value || '1', 10);
-        const title = document.querySelector('.hbk-pdp__title')?.textContent || 'HBK Drop';
-        const price = document.getElementById('HbkPdpPrice')?.textContent || '$35.00';
+        const title = document.querySelector('.hbk-pdp__title')?.textContent || CONFIG.shopName;
+        const price = document.getElementById('HbkPdpPrice')?.textContent || '';
         const img = document.getElementById('HbkMainProductImg')?.src || '';
         const selectedOpts = Array.from(document.querySelectorAll('#HbkProductOptions .js-variant-option.selected'))
           .map(b => b.dataset.optionValue)
@@ -466,7 +483,7 @@
 
         CartDrawer.addItem(variantId, qty, {
           productTitle: title,
-          variantTitle: selectedOpts || 'Standard',
+          variantTitle: selectedOpts || '',
           price,
           img
         });
@@ -500,25 +517,39 @@
     });
   }
 
-  // --- Drop Countdown Timer ---
+  // --- Dynamic Drop Countdown Timer (reads data-end-date ISO or data-hours from Hero Banner settings) ---
   function initCountdown() {
+    const timerEl = DOM.countdownTimer;
     const hoursEl = document.getElementById('TimerHours');
     const minsEl = document.getElementById('TimerMins');
     const secsEl = document.getElementById('TimerSecs');
-    if (!hoursEl || !minsEl || !secsEl) return;
+    if (!timerEl || !hoursEl || !minsEl || !secsEl) return;
 
-    let totalSeconds = 47 * 3600 + 58 * 60 + 45;
+    const endDateRaw = timerEl.dataset.endDate;
+    const configuredHours = parseInt(timerEl.dataset.hours || '48', 10);
+    let totalSeconds = (Number.isNaN(configuredHours) ? 48 : configuredHours) * 3600;
 
-    setInterval(() => {
-      if (totalSeconds <= 0) return;
-      totalSeconds--;
-      const h = Math.floor(totalSeconds / 3600);
-      const m = Math.floor((totalSeconds % 3600) / 60);
-      const s = totalSeconds % 60;
+    if (endDateRaw) {
+      const targetTs = Date.parse(endDateRaw);
+      if (!Number.isNaN(targetTs)) {
+        totalSeconds = Math.max(0, Math.floor((targetTs - Date.now()) / 1000));
+      }
+    }
 
+    function renderTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
       hoursEl.textContent = String(h).padStart(2, '0');
       minsEl.textContent = String(m).padStart(2, '0');
       secsEl.textContent = String(s).padStart(2, '0');
+    }
+
+    renderTime(totalSeconds);
+    setInterval(() => {
+      if (totalSeconds <= 0) return;
+      totalSeconds--;
+      renderTime(totalSeconds);
     }, 1000);
   }
 
@@ -585,10 +616,11 @@
 
       resultsEl.hidden = false;
       if (quickTags) quickTags.hidden = true;
-      resultsEl.innerHTML = '<div class="hbk-predictive__status">Searching HBK archive...</div>';
+      resultsEl.innerHTML = '<div class="hbk-predictive__status">Searching catalog...</div>';
 
       try {
-        const url = `/search/suggest.json?q=${encodeURIComponent(query)}&resources[type]=product,collection&resources[limit]=6&resources[options][unavailable_products]=last`;
+        const searchBase = CONFIG.routes.search;
+        const url = `${CONFIG.routes.predictiveSearch}.json?q=${encodeURIComponent(query)}&resources[type]=product,collection&resources[limit]=6&resources[options][unavailable_products]=last`;
         const res = await fetch(url, { signal: activeController.signal });
         if (!res.ok) throw new Error('Search request failed');
         const data = await res.json();
@@ -600,7 +632,7 @@
           resultsEl.innerHTML = `
             <div class="hbk-predictive__empty">
               <p>No live matches found for <strong>"${escapeHtml(query)}"</strong>.</p>
-              <a href="/search?type=product&q=${encodeURIComponent(query)}" class="hbk-btn hbk-btn--outline hbk-btn--sm">
+              <a href="${searchBase}?type=product&q=${encodeURIComponent(query)}" class="hbk-btn hbk-btn--outline hbk-btn--sm">
                 SEARCH FULL CATALOG &rarr;
               </a>
             </div>
@@ -643,7 +675,7 @@
 
         html += `
           <div class="hbk-predictive__footer">
-            <a href="/search?type=product&q=${encodeURIComponent(query)}" class="hbk-btn hbk-btn--primary hbk-btn--full">
+            <a href="${searchBase}?type=product&q=${encodeURIComponent(query)}" class="hbk-btn hbk-btn--primary hbk-btn--full">
               VIEW ALL RESULTS FOR &ldquo;${escapeHtml(query)}&rdquo; &rarr;
             </a>
           </div>
@@ -654,7 +686,7 @@
         if (err.name === 'AbortError') return;
         resultsEl.innerHTML = `
           <div class="hbk-predictive__empty">
-            <a href="/search?type=product&q=${encodeURIComponent(query)}" class="hbk-btn hbk-btn--primary hbk-btn--sm">
+            <a href="${CONFIG.routes.search}?type=product&q=${encodeURIComponent(query)}" class="hbk-btn hbk-btn--primary hbk-btn--sm">
               PRESS ENTER TO SEARCH &ldquo;${escapeHtml(query)}&rdquo; &rarr;
             </a>
           </div>

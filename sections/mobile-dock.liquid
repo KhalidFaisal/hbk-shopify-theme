@@ -1,13 +1,12 @@
 {% comment %}
   Mobile Dock Navigation Section
-  Replaces the clunky center floating menu button with an app-style bottom dock.
-  Includes anti-collision CSS to prevent third-party widgets from overlapping navigation.
+  Uses dynamic Shopify routes and respects cart drawer / customer account settings.
 {% endcomment %}
 
 <nav class="hbk-mobile-dock" id="HbkMobileDock" aria-label="Mobile Bottom Navigation">
   <div class="hbk-mobile-dock__inner">
     <!-- Home -->
-    <a href="/" class="hbk-dock-item {% if request.path == '/' %}active{% endif %}" aria-label="Home">
+    <a href="{{ routes.root_url }}" class="hbk-dock-item {% if request.path == routes.root_url %}active{% endif %}" aria-label="Home">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
         <polyline points="9 22 9 12 15 12 15 22"></polyline>
@@ -16,7 +15,7 @@
     </a>
 
     <!-- Catalog -->
-    <a href="/collections" class="hbk-dock-item {% if request.path contains '/collections' %}active{% endif %}" aria-label="Catalog">
+    <a href="{{ routes.collections_url }}" class="hbk-dock-item {% if request.path contains '/collections' %}active{% endif %}" aria-label="Catalog">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="3" y="3" width="7" height="7"></rect>
         <rect x="14" y="3" width="7" height="7"></rect>
@@ -32,20 +31,32 @@
       <span>SEARCH</span>
     </button>
 
-    <!-- Cart Drawer Trigger -->
-    <button type="button" class="hbk-dock-item hbk-dock-item--cart js-toggle-cart" aria-label="Open Cart">
-      <div class="hbk-dock-cart-wrap">
-        {% render 'icon-cart' %}
-        <span class="hbk-dock-badge" id="HbkDockCartCount">{{ cart.item_count | default: 0 }}</span>
-      </div>
-      <span>STASH</span>
-    </button>
+    <!-- Cart Trigger -->
+    {% if settings.enable_cart_drawer != false %}
+      <button type="button" class="hbk-dock-item hbk-dock-item--cart js-toggle-cart" aria-label="Open Cart">
+        <div class="hbk-dock-cart-wrap">
+          {% render 'icon-cart' %}
+          <span class="hbk-dock-badge" id="HbkDockCartCount">{{ cart.item_count | default: 0 }}</span>
+        </div>
+        <span>STASH</span>
+      </button>
+    {% else %}
+      <a href="{{ routes.cart_url }}" class="hbk-dock-item hbk-dock-item--cart" aria-label="Cart">
+        <div class="hbk-dock-cart-wrap">
+          {% render 'icon-cart' %}
+          <span class="hbk-dock-badge" id="HbkDockCartCount">{{ cart.item_count | default: 0 }}</span>
+        </div>
+        <span>STASH</span>
+      </a>
+    {% endif %}
 
     <!-- Account -->
-    <a href="/account" class="hbk-dock-item" aria-label="Customer Account">
-      {% render 'icon-user' %}
-      <span>ACCOUNT</span>
-    </a>
+    {% if shop.customer_accounts_enabled %}
+      <a href="{{ routes.account_url }}" class="hbk-dock-item" aria-label="Customer Account">
+        {% render 'icon-user' %}
+        <span>ACCOUNT</span>
+      </a>
+    {% endif %}
   </div>
 </nav>
 

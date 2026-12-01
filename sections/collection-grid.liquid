@@ -1,48 +1,57 @@
 {% comment %}
   Collection Grid Section (Single Collection / Category Page)
-  Renders at /collections/<handle> (e.g., /collections/all, /collections/hoodies, etc.)
-  Solves the critical issue of products missing titles and prices.
+  100% Dynamic: pulls filter pills from Shopify menu or live collections,
+  and renders Shopify's native collection.sort_options dynamically.
 {% endcomment %}
+
+{%- assign filter_menu = linklists[section.settings.filter_menu] -%}
+{%- assign current_sort = collection.sort_by | default: collection.default_sort_by -%}
 
 <section class="hbk-section hbk-collection-page" id="HbkCollectionGrid">
   <div class="hbk-container">
     <!-- Collection Banner Header -->
     <div class="hbk-collection-banner">
-      <div class="hbk-section-tag">ARCHIVE // DROP CATALOG</div>
-      <h1 class="hbk-collection-banner__title">{{ collection.title | default: 'ALL HBK DROPS' }}</h1>
+      <div class="hbk-section-tag">{{ section.settings.tag | default: 'ARCHIVE // DROP CATALOG' | escape }}</div>
+      <h1 class="hbk-collection-banner__title">{{ collection.title | default: 'ALL DROPS' | escape }}</h1>
       {% if collection.description != blank %}
         <div class="hbk-collection-banner__desc">{{ collection.description }}</div>
       {% endif %}
-      <div class="hbk-collection-banner__count">{{ collection.products_count | default: 0 }} ITEMS AVAILABLE</div>
+      <div class="hbk-collection-banner__count">{{ collection.products_count | default: 0 }} {{ collection.products_count | pluralize: 'ITEM', 'ITEMS' }} AVAILABLE</div>
     </div>
 
-    <!-- Toolbar: Filter Pills & Sort Dropdown -->
+    <!-- Toolbar: Dynamic Collection Filter Pills & Native Shopify Sort Dropdown -->
     <div class="hbk-collection-toolbar">
       <div class="hbk-filter-pills">
         <a href="/collections" class="hbk-pill">CATALOG</a>
-        <a href="/collections/new-arrivals" class="hbk-pill {% if collection.handle == 'new-arrivals' %}active{% endif %}">NEW ARRIVALS</a>
-        <a href="/collections/hoodie-1" class="hbk-pill {% if collection.handle == 'hoodie-1' %}active{% endif %}">HOODIES</a>
-        <a href="/collections/t-shirts" class="hbk-pill {% if collection.handle == 't-shirts' %}active{% endif %}">SHIRTS</a>
-        <a href="/collections/tees" class="hbk-pill {% if collection.handle == 'tees' %}active{% endif %}">SWEATSUITS</a>
-        <a href="/collections/heartbreakkids" class="hbk-pill {% if collection.handle == 'heartbreakkids' %}active{% endif %}">SHORTS</a>
-        <a href="/collections/crewnecks" class="hbk-pill {% if collection.handle == 'crewnecks' %}active{% endif %}">CREWNECKS</a>
-        <a href="/collections/joggers" class="hbk-pill {% if collection.handle == 'joggers' %}active{% endif %}">JOGGERS</a>
-        <a href="/collections/sweatpants" class="hbk-pill {% if collection.handle == 'sweatpants' %}active{% endif %}">SWEATPANTS</a>
-        <a href="/collections/tracksuit" class="hbk-pill {% if collection.handle == 'tracksuit' %}active{% endif %}">TRACKSUIT</a>
-        <a href="/collections/kids" class="hbk-pill {% if collection.handle == 'kids' %}active{% endif %}">KIDS</a>
-        <a href="/collections/hbk-accessories" class="hbk-pill {% if collection.handle == 'hbk-accessories' %}active{% endif %}">ACCESSORIES</a>
+        {% if filter_menu != blank and filter_menu.links.size > 0 %}
+          {% for link in filter_menu.links %}
+            <a href="{{ link.url }}" class="hbk-pill {% if link.active or request.path == link.url %}active{% endif %}">
+              {{ link.title | upcase | escape }}
+            </a>
+          {% endfor %}
+        {% else %}
+          {% for col in collections limit: 12 %}
+            {% if col.all_products_count > 0 %}
+              <a href="{{ col.url }}" class="hbk-pill {% if collection.handle == col.handle %}active{% endif %}">
+                {{ col.title | upcase | escape }}
+              </a>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
       </div>
 
-      <div class="hbk-sort-wrap">
-        <label for="HbkSortBy" class="hbk-sort-label">SORT:</label>
-        <select id="HbkSortBy" class="hbk-sort-select" onchange="location = this.value;">
-          <option value="?sort_by=manual">Featured Drops</option>
-          <option value="?sort_by=best-selling">Best Sellers</option>
-          <option value="?sort_by=price-ascending">Price: Low to High</option>
-          <option value="?sort_by=price-descending">Price: High to Low</option>
-          <option value="?sort_by=created-descending">Latest Drops</option>
-        </select>
-      </div>
+      {% if collection.sort_options.size > 0 %}
+        <div class="hbk-sort-wrap">
+          <label for="HbkSortBy" class="hbk-sort-label">SORT:</label>
+          <select id="HbkSortBy" class="hbk-sort-select" onchange="var u = new URL(window.location.href); u.searchParams.set('sort_by', this.value); window.location.href = u.toString();">
+            {% for option in collection.sort_options %}
+              <option value="{{ option.value | escape }}" {% if option.value == current_sort %}selected{% endif %}>
+                {{ option.name | escape }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
     </div>
 
     {% paginate collection.products by section.settings.products_per_page %}
@@ -61,7 +70,7 @@
             <h3>NO PRODUCTS FOUND</h3>
             <p>Check back soon or explore our other collections and drops.</p>
             <div class="hbk-no-products__actions">
-              <a href="/collections/all" class="hbk-btn hbk-btn--primary">VIEW ALL DROPS</a>
+              <a href="{{ routes.all_products_collection_url }}" class="hbk-btn hbk-btn--primary">VIEW ALL DROPS</a>
               <a href="/collections" class="hbk-btn hbk-btn--outline">BROWSE ALL CATEGORIES</a>
             </div>
           </div>
@@ -78,6 +87,17 @@
 {
   "name": "Collection Grid",
   "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Section Tag",
+      "default": "ARCHIVE // DROP CATALOG"
+    },
+    {
+      "type": "link_list",
+      "id": "filter_menu",
+      "label": "Filter Pills Menu (optional; auto-lists store collections if blank)"
+    },
     {
       "type": "range",
       "id": "products_per_page",

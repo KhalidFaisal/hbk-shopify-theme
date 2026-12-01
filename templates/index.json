@@ -20,7 +20,7 @@
     "products": {
       "type": "product-grid",
       "settings": {
-        "title": "SEASON 2026 DROPS",
+        "title": "FEATURED DROPS",
         "products_to_show": 12
       }
     },

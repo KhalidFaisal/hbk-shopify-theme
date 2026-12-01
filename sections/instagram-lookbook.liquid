@@ -1,26 +1,34 @@
 {% comment %}
   Instagram & Community Lookbook Section (#HBKLI)
-  Showcases actual @heartbreakkidsapparel Instagram posts with real imagery, handles, likes, captions, and product tags.
+  Editable via Theme Editor blocks; falls back to curated @heartbreakkidsapparel posts.
 {% endcomment %}
+
+{%- assign ig_url = section.settings.button_url | default: settings.social_instagram_url | default: 'https://instagram.com/heartbreakkidsapparel' -%}
 
 <section class="hbk-section hbk-ugc" id="HbkUgc">
   <div class="hbk-container">
     <div class="hbk-section-header hbk-flex-between">
       <div>
-        <div class="hbk-section-tag">COMMUNITY &amp; LOOKBOOK</div>
-        <h2 class="hbk-section-title">JOIN THE #HBKLI MOVEMENT</h2>
-        <p class="hbk-section-sub">Tag @heartbreakkidsapparel or #HBKLI on Instagram &amp; TikTok to get featured.</p>
+        {% if section.settings.tag != blank %}
+          <div class="hbk-section-tag">{{ section.settings.tag | escape }}</div>
+        {% endif %}
+        <h2 class="hbk-section-title">{{ section.settings.title | default: 'JOIN THE #HBKLI MOVEMENT' | escape }}</h2>
+        {% if section.settings.subtitle != blank %}
+          <p class="hbk-section-sub">{{ section.settings.subtitle | escape }}</p>
+        {% endif %}
       </div>
-      <a href="{{ settings.social_instagram_url | default: 'https://instagram.com/heartbreakkidsapparel' }}" target="_blank" rel="noopener" class="hbk-btn hbk-btn--outline">
-        FOLLOW @HEARTBREAKKIDSAPPAREL
-      </a>
+      {% if section.settings.button_text != blank and ig_url != blank %}
+        <a href="{{ ig_url }}" target="_blank" rel="noopener" class="hbk-btn hbk-btn--outline">
+          {{ section.settings.button_text | escape }}
+        </a>
+      {% endif %}
     </div>
 
     <div class="hbk-ugc__grid">
       {% if section.blocks.size > 0 %}
         {% for block in section.blocks %}
           <article class="hbk-ugc__post" {{ block.shopify_attributes }}>
-            <a href="{{ block.settings.post_url | default: 'https://instagram.com/heartbreakkidsapparel' }}" target="_blank" rel="noopener" class="hbk-ugc__media">
+            <a href="{{ block.settings.post_url | default: ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__media">
               {% if block.settings.image != blank %}
                 <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.handle | escape }}" class="hbk-ugc__img" loading="lazy" width="900" height="1125">
               {% endif %}
@@ -28,7 +36,7 @@
             </a>
             <div class="hbk-ugc__meta">
               <div class="hbk-ugc__meta-top">
-                <a href="{{ block.settings.post_url | default: 'https://instagram.com/heartbreakkidsapparel' }}" target="_blank" rel="noopener" class="hbk-ugc__handle">@{{ block.settings.handle | remove: '@' | escape }}</a>
+                <a href="{{ block.settings.post_url | default: ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__handle">@{{ block.settings.handle | remove: '@' | escape }}</a>
                 {% if block.settings.likes != blank %}
                   <span class="hbk-ugc__likes">
                     {% render 'icon-heart' %}
@@ -48,6 +56,10 @@
           </article>
         {% endfor %}
       {% else %}
+        {%- assign p_crew = all_products['bubble-print-crewneck'] -%}
+        {%- assign p_hoodie = all_products['hbk-hoodie-2'] -%}
+        {%- assign p_sweat = all_products['hbk-sweatsuit-4'] -%}
+        {%- assign c_new = collections['new-arrivals'] -%}
         <!-- Post 1: @Tyfinesseybx2._ -->
         <article class="hbk-ugc__post">
           <a href="https://www.instagram.com/p/CGI_OZwn5ne/?igsh=MXA0MTUxa2E0aXc2NA==" target="_blank" rel="noopener" class="hbk-ugc__media">
@@ -65,18 +77,24 @@
               <span class="hbk-ugc__likes">{% render 'icon-heart' %} 101 likes</span>
             </div>
             <p class="hbk-ugc__caption">still sick and we in a pandemic, dont worry bout us stop that hating get us out ya group chats cause we ina banddemic #malemodel #highbridgethelabel</p>
-            <a href="/products/bubble-print-crewneck" class="hbk-ugc__product-tag">
-              Pictured &mdash; <span>Bubble Print Crewneck</span> &rarr;
-            </a>
+            {% if p_crew != blank %}
+              <a href="{{ p_crew.url }}" class="hbk-ugc__product-tag">
+                Pictured &mdash; <span>{{ p_crew.title | escape }}</span> &rarr;
+              </a>
+            {% else %}
+              <a href="{{ routes.all_products_collection_url }}" class="hbk-ugc__product-tag">
+                Shop &mdash; <span>All Products</span> &rarr;
+              </a>
+            {% endif %}
           </div>
         </article>
 
         <!-- Post 2: @greyjahhh -->
         <article class="hbk-ugc__post">
-          <a href="https://instagram.com/heartbreakkidsapparel" target="_blank" rel="noopener" class="hbk-ugc__media">
+          <a href="{{ ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__media">
             <img
               src="https://heartbreakkidsli.com/cdn/shop/files/IMG_0800_f32566bd-e325-4946-99b6-14c73f17e153_900x.jpg?v=1613602767"
-              alt="@greyjahhh in Heart Break Kids Apparel"
+              alt="@greyjahhh in {{ shop.name | escape }}"
               class="hbk-ugc__img"
               loading="lazy"
             >
@@ -84,12 +102,12 @@
           </a>
           <div class="hbk-ugc__meta">
             <div class="hbk-ugc__meta-top">
-              <a href="https://instagram.com/heartbreakkidsapparel" target="_blank" rel="noopener" class="hbk-ugc__handle">@greyjahhh</a>
+              <a href="{{ ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__handle">@greyjahhh</a>
               <span class="hbk-ugc__likes">{% render 'icon-heart' %} 19,321 likes</span>
             </div>
             <p class="hbk-ugc__caption">stay in style #hbkli</p>
-            <a href="/collections/new-arrivals" class="hbk-ugc__product-tag">
-              Explore &mdash; <span>New Arrivals</span> &rarr;
+            <a href="{{ c_new.url | default: routes.all_products_collection_url }}" class="hbk-ugc__product-tag">
+              Explore &mdash; <span>{{ c_new.title | default: 'New Arrivals' | escape }}</span> &rarr;
             </a>
           </div>
         </article>
@@ -111,9 +129,15 @@
               <span class="hbk-ugc__likes">{% render 'icon-heart' %} 2,348 likes</span>
             </div>
             <p class="hbk-ugc__caption">Makkin like A don Ballin Like Lebron 🤫🤟🏾 Shoutout to @matteosphotography_ for the shoot</p>
-            <a href="/products/hbk-hoodie-2" class="hbk-ugc__product-tag">
-              Pictured &mdash; <span>HBK Hoodie</span> &rarr;
-            </a>
+            {% if p_hoodie != blank %}
+              <a href="{{ p_hoodie.url }}" class="hbk-ugc__product-tag">
+                Pictured &mdash; <span>{{ p_hoodie.title | escape }}</span> &rarr;
+              </a>
+            {% else %}
+              <a href="{{ collections['hoodie-1'].url | default: routes.all_products_collection_url }}" class="hbk-ugc__product-tag">
+                Explore &mdash; <span>Hoodies</span> &rarr;
+              </a>
+            {% endif %}
           </div>
         </article>
 
@@ -134,9 +158,15 @@
               <span class="hbk-ugc__likes">{% render 'icon-heart' %} 16,000 likes</span>
             </div>
             <p class="hbk-ugc__caption">HeartBreakKid... 💔 @heartbreakkidsapparel @heartbreakkidsli</p>
-            <a href="/products/hbk-sweatsuit-4" class="hbk-ugc__product-tag">
-              Pictured &mdash; <span>HBK Sweatsuit</span> &rarr;
-            </a>
+            {% if p_sweat != blank %}
+              <a href="{{ p_sweat.url }}" class="hbk-ugc__product-tag">
+                Pictured &mdash; <span>{{ p_sweat.title | escape }}</span> &rarr;
+              </a>
+            {% else %}
+              <a href="{{ collections['tees'].url | default: routes.all_products_collection_url }}" class="hbk-ugc__product-tag">
+                Explore &mdash; <span>Sweatsuits</span> &rarr;
+              </a>
+            {% endif %}
           </div>
         </article>
 
@@ -145,7 +175,7 @@
           <a href="https://www.instagram.com/p/C4ba0E_vf01/?igsh=YzN6ZzM0YWQya2V4" target="_blank" rel="noopener" class="hbk-ugc__media">
             <img
               src="https://heartbreakkidsli.com/cdn/shop/files/47E2C290-4CA5-4B98-8316-D01D577C12B7_900x.jpg?v=1709939718"
-              alt="@Iamdhayes_ in HBK Apparel"
+              alt="@Iamdhayes_ in {{ shop.name | escape }}"
               class="hbk-ugc__img"
               loading="lazy"
             >
@@ -168,7 +198,7 @@
           <a href="https://www.instagram.com/p/CxW9s0_L6Ou/?igsh=MXBlZWc5NTR6Nm5lNw==" target="_blank" rel="noopener" class="hbk-ugc__media">
             <img
               src="https://heartbreakkidsli.com/cdn/shop/files/IMG_2781_900x.jpg?v=1710459062"
-              alt="@Shiyy.dott in HBK Apparel"
+              alt="@Shiyy.dott in {{ shop.name | escape }}"
               class="hbk-ugc__img"
               loading="lazy"
             >
@@ -193,7 +223,37 @@
 {% schema %}
 {
   "name": "Instagram Lookbook",
-  "settings": [],
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Eyebrow Tag",
+      "default": "COMMUNITY & LOOKBOOK"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "JOIN THE #HBKLI MOVEMENT"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subheading",
+      "default": "Tag @heartbreakkidsapparel or #HBKLI on Instagram & TikTok to get featured."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Follow Button Label",
+      "default": "FOLLOW @HEARTBREAKKIDSAPPAREL"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Follow Button URL (defaults to Theme Settings Instagram URL)"
+    }
+  ],
   "blocks": [
     {
       "type": "post",

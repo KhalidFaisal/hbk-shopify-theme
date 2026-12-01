@@ -1,105 +1,151 @@
 {% comment %}
   Footer Section
+  100% Dynamic: pulls brand info, newsletter form, social links, Shopify menus,
+  Shopify legal policies (shop.policies), and official enabled payment icons.
 {% endcomment %}
+
+{%- assign brand_title = settings.brand_name | default: shop.name -%}
+{%- assign brand_sub = settings.brand_location -%}
+{%- assign shop_menu = linklists[section.settings.shop_menu] -%}
+{%- assign support_menu = linklists[section.settings.support_menu] -%}
 
 <footer class="hbk-footer" id="HbkFooter">
   <div class="hbk-container">
-    <!-- Top Newsletter Row -->
-    <div class="hbk-footer__newsletter-box">
-      <div class="hbk-footer__newsletter-info">
-        <span class="hbk-tag hbk-tag--lime">VIP ACCESS</span>
-        <h3 class="hbk-footer__newsletter-title">UNLOCK 15% OFF YOUR NEXT DROP</h3>
-        <p class="hbk-footer__newsletter-sub">Get secret drop dates, early restock alerts, and exclusive private discounts.</p>
-      </div>
-
-      <form action="/contact#contact_form" method="post" class="hbk-newsletter-form">
-        <input type="hidden" name="form_type" value="customer">
-        <input type="hidden" name="utf8" value="✓">
-        <input type="hidden" name="contact[tags]" value="newsletter">
-        <div class="hbk-newsletter-form__field">
-          <input 
-            type="email" 
-            name="contact[email]" 
-            class="hbk-newsletter-input" 
-            placeholder="Enter your email address..." 
-            required 
-            aria-label="Email Address"
-          >
-          <button type="submit" class="hbk-btn hbk-btn--primary">
-            SUBSCRIBE &rarr;
-          </button>
+    <!-- Top Newsletter Row (Only Newsletter Form in Theme) -->
+    {% if section.settings.show_newsletter %}
+      <div class="hbk-footer__newsletter-box">
+        <div class="hbk-footer__newsletter-info">
+          <span class="hbk-tag hbk-tag--lime">{{ section.settings.newsletter_tag | default: 'VIP ACCESS' | escape }}</span>
+          <h3 class="hbk-footer__newsletter-title">{{ section.settings.newsletter_heading | default: 'UNLOCK 15% OFF YOUR NEXT DROP' | escape }}</h3>
+          <p class="hbk-footer__newsletter-sub">{{ section.settings.newsletter_subtext | default: 'Get secret drop dates, early restock alerts, and exclusive private discounts.' | escape }}</p>
         </div>
-      </form>
-    </div>
+
+        {% form 'customer', class: 'hbk-newsletter-form', id: 'HbkFooterNewsletter' %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <div class="hbk-newsletter-form__field">
+            <input
+              type="email"
+              name="contact[email]"
+              class="hbk-newsletter-input"
+              placeholder="Enter your email address..."
+              required
+              aria-label="Email Address"
+            >
+            <button type="submit" class="hbk-btn hbk-btn--primary">
+              SUBSCRIBE &rarr;
+            </button>
+          </div>
+          {% if form.posted_successfully? %}
+            <p style="color: var(--hbk-lime); font-size: 0.85rem; margin-top: 10px; font-weight: 700;">Subscribed! Welcome to the VIP drop list.</p>
+          {% endif %}
+          {% if form.errors %}
+            <p style="color: #ff6b81; font-size: 0.85rem; margin-top: 10px;">{{ form.errors | default_errors }}</p>
+          {% endif %}
+        {% endform %}
+      </div>
+    {% endif %}
 
     <!-- Main Footer Columns -->
     <div class="hbk-footer__grid">
       <!-- Col 1: Brand Info -->
       <div class="hbk-footer__col hbk-footer__col--brand">
         <div class="hbk-footer__brand-header">
-          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="HBK" width="52" height="52">
+          {% if settings.logo != blank %}
+            <img src="{{ settings.logo | image_url: width: 120 }}" alt="{{ shop.name | escape }}" width="52" height="52">
+          {% else %}
+            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="52" height="52">
+          {% endif %}
           <div>
-            <strong>HEART BREAK KIDS</strong>
-            <span>LONG ISLAND, NY</span>
+            <strong>{{ brand_title | escape }}</strong>
+            {% if brand_sub != blank %}
+              <span>{{ brand_sub | escape }}</span>
+            {% endif %}
           </div>
         </div>
         <p class="hbk-footer__about-text">
-          Independent New York streetwear brand founded in 2017. Bold graphics, heavyweight fleece, and iconic monster drip engineered for the streets.
+          {{ section.settings.about_text | default: shop.description | default: 'Independent New York streetwear brand founded in 2017. Bold graphics, heavyweight fleece, and iconic monster drip engineered for the streets.' | escape }}
         </p>
         <div class="hbk-footer__socials">
-          <a href="{{ settings.social_instagram_url | default: 'https://instagram.com/heartbreakkidsapparel' }}" target="_blank" rel="noopener" aria-label="Instagram" class="hbk-social-link">
-            {% render 'icon-instagram' %}
-          </a>
-          <a href="{{ settings.social_tiktok_url | default: 'https://www.tiktok.com/@heartbreakkids' }}" target="_blank" rel="noopener" aria-label="TikTok" class="hbk-social-link">
-            {% render 'icon-tiktok' %}
-          </a>
-          <a href="{{ settings.social_facebook_url | default: 'https://web.facebook.com/people/Heartbreakkidsliapparel/61557323437335/' }}" target="_blank" rel="noopener" aria-label="Facebook" class="hbk-social-link">
-            {% render 'icon-facebook' %}
-          </a>
-          <a href="{{ settings.social_pinterest_url | default: 'https://www.pinterest.com/heartbreakkidsli/' }}" target="_blank" rel="noopener" aria-label="Pinterest" class="hbk-social-link">
-            {% render 'icon-pinterest' %}
-          </a>
+          {% if settings.social_instagram_url != blank %}
+            <a href="{{ settings.social_instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram" class="hbk-social-link">
+              {% render 'icon-instagram' %}
+            </a>
+          {% endif %}
+          {% if settings.social_tiktok_url != blank %}
+            <a href="{{ settings.social_tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok" class="hbk-social-link">
+              {% render 'icon-tiktok' %}
+            </a>
+          {% endif %}
+          {% if settings.social_facebook_url != blank %}
+            <a href="{{ settings.social_facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook" class="hbk-social-link">
+              {% render 'icon-facebook' %}
+            </a>
+          {% endif %}
+          {% if settings.social_pinterest_url != blank %}
+            <a href="{{ settings.social_pinterest_url }}" target="_blank" rel="noopener" aria-label="Pinterest" class="hbk-social-link">
+              {% render 'icon-pinterest' %}
+            </a>
+          {% endif %}
         </div>
       </div>
 
-      <!-- Col 2: Shop Navigation -->
+      <!-- Col 2: Shop Navigation (Dynamic Menu or Live Collections) -->
       <div class="hbk-footer__col">
-        <h4 class="hbk-footer__heading">SHOP DROPS</h4>
+        <h4 class="hbk-footer__heading">{{ section.settings.shop_heading | default: 'SHOP DROPS' | escape }}</h4>
         <ul class="hbk-footer__links">
-          <li><a href="/collections/new-arrivals">New Arrivals</a></li>
-          <li><a href="/collections">Catalog</a></li>
-          <li><a href="/collections/hoodie-1">Hoodies</a></li>
-          <li><a href="/collections/t-shirts">Shirts</a></li>
-          <li><a href="/collections/tees">Sweatsuits</a></li>
-          <li><a href="/collections/heartbreakkids">Shorts</a></li>
-          <li><a href="/collections/crewnecks">Crewnecks</a></li>
-          <li><a href="/collections/kids">Kids</a></li>
-          <li><a href="/collections/hbk-accessories">Accessories</a></li>
+          {% if shop_menu != blank and shop_menu.links.size > 0 %}
+            {% for link in shop_menu.links %}
+              <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+            {% endfor %}
+          {% else %}
+            <li><a href="/collections">Catalog</a></li>
+            {% for col in collections limit: 8 %}
+              {% if col.all_products_count > 0 %}
+                <li><a href="{{ col.url }}">{{ col.title | escape }}</a></li>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
         </ul>
       </div>
 
-      <!-- Col 3: Brand & Support -->
+      <!-- Col 3: Brand & Support (Dynamic Menu or Core Store Pages) -->
       <div class="hbk-footer__col">
-        <h4 class="hbk-footer__heading">EXPLORE &amp; CARE</h4>
+        <h4 class="hbk-footer__heading">{{ section.settings.support_heading | default: 'EXPLORE & CARE' | escape }}</h4>
         <ul class="hbk-footer__links">
-          <li><a href="/pages/events">Events &amp; Pop-Ups</a></li>
-          <li><a href="/pages/order-tracking">Order Tracking</a></li>
-          <li><a href="/pages/size-chart">Size Chart</a></li>
-          <li><a href="/pages/about-us">About Us</a></li>
-          <li><a href="/pages/contact-us">Contact Us</a></li>
-          <li><a href="/account">Account Sign In</a></li>
+          {% if support_menu != blank and support_menu.links.size > 0 %}
+            {% for link in support_menu.links %}
+              <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+            {% endfor %}
+          {% else %}
+            {% if pages['events'] != blank %}<li><a href="{{ pages['events'].url }}">{{ pages['events'].title | escape }}</a></li>{% endif %}
+            {% if pages['order-tracking'] != blank %}<li><a href="{{ pages['order-tracking'].url }}">{{ pages['order-tracking'].title | escape }}</a></li>{% endif %}
+            {% if pages['size-chart'] != blank %}<li><a href="{{ pages['size-chart'].url }}">{{ pages['size-chart'].title | escape }}</a></li>{% endif %}
+            {% if pages['about-us'] != blank %}<li><a href="{{ pages['about-us'].url }}">{{ pages['about-us'].title | escape }}</a></li>{% endif %}
+            {% if pages['contact-us'] != blank %}<li><a href="{{ pages['contact-us'].url }}">{{ pages['contact-us'].title | escape }}</a></li>{% endif %}
+            {% if shop.customer_accounts_enabled %}
+              <li><a href="{{ routes.account_url }}">Account Sign In</a></li>
+            {% endif %}
+          {% endif %}
         </ul>
       </div>
 
-      <!-- Col 4: Guarantees & Policies -->
+      <!-- Col 4: Official Shopify Store Policies (100% Dynamic from shop.policies) -->
       <div class="hbk-footer__col">
-        <h4 class="hbk-footer__heading">PEACE OF MIND</h4>
+        <h4 class="hbk-footer__heading">{{ section.settings.policies_heading | default: 'PEACE OF MIND' | escape }}</h4>
         <ul class="hbk-footer__links">
-          <li><a href="/policies/shipping-policy">Shipping &amp; Delivery Policy</a></li>
-          <li><a href="/policies/refund-policy">14-Day Return &amp; Refund Guarantee</a></li>
-          <li><a href="/policies/privacy-policy">Privacy Policy</a></li>
-          <li><a href="/policies/terms-of-service">Terms of Service</a></li>
-          <li><a href="/policies/contact-information">Contact Information</a></li>
+          {% if shop.policies.size > 0 %}
+            {% for policy in shop.policies %}
+              {% if policy != blank %}
+                <li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <li><a href="/policies/shipping-policy">Shipping Policy</a></li>
+            <li><a href="/policies/refund-policy">Refund Policy</a></li>
+            <li><a href="/policies/privacy-policy">Privacy Policy</a></li>
+            <li><a href="/policies/terms-of-service">Terms of Service</a></li>
+            <li><a href="/policies/contact-information">Contact Information</a></li>
+          {% endif %}
         </ul>
         <div class="hbk-footer__guarantee-badge">
           <span class="hbk-inline-icon-text">
@@ -107,7 +153,7 @@
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
               <polyline points="9 12 11 14 15 10"></polyline>
             </svg>
-            <span>100% SECURE SHOP PAY CHECKOUT</span>
+            <span>{{ section.settings.guarantee_text | default: '100% SECURE SHOP PAY CHECKOUT' | escape }}</span>
           </span>
         </div>
       </div>
@@ -116,7 +162,7 @@
     <!-- Bottom Bar -->
     <div class="hbk-footer__bottom">
       <div class="hbk-footer__copyright">
-        &copy; {{ 'now' | date: '%Y' }} Heart Break Kids Apparel. All Rights Reserved. Long Island, New York.
+        &copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. All Rights Reserved.
       </div>
       <div class="hbk-footer__payments" aria-label="Accepted payment methods">
         {%- assign enabled_payment_types = shop.enabled_payment_types -%}
@@ -142,6 +188,71 @@
 {% schema %}
 {
   "name": "Footer",
-  "settings": []
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show Newsletter Signup Box",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_tag",
+      "label": "Newsletter Tag",
+      "default": "VIP ACCESS"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Newsletter Heading",
+      "default": "UNLOCK 15% OFF YOUR NEXT DROP"
+    },
+    {
+      "type": "textarea",
+      "id": "newsletter_subtext",
+      "label": "Newsletter Subtext",
+      "default": "Get secret drop dates, early restock alerts, and exclusive private discounts."
+    },
+    {
+      "type": "textarea",
+      "id": "about_text",
+      "label": "Brand Bio",
+      "default": "Independent New York streetwear brand founded in 2017. Bold graphics, heavyweight fleece, and iconic monster drip engineered for the streets."
+    },
+    {
+      "type": "text",
+      "id": "shop_heading",
+      "label": "Shop Column Heading",
+      "default": "SHOP DROPS"
+    },
+    {
+      "type": "link_list",
+      "id": "shop_menu",
+      "label": "Shop Links Menu (optional; auto-lists collections if blank)"
+    },
+    {
+      "type": "text",
+      "id": "support_heading",
+      "label": "Support Column Heading",
+      "default": "EXPLORE & CARE"
+    },
+    {
+      "type": "link_list",
+      "id": "support_menu",
+      "label": "Support Links Menu (optional; auto-lists store pages if blank)"
+    },
+    {
+      "type": "text",
+      "id": "policies_heading",
+      "label": "Policies Column Heading",
+      "default": "PEACE OF MIND"
+    },
+    {
+      "type": "text",
+      "id": "guarantee_text",
+      "label": "Checkout Guarantee Badge Text",
+      "default": "100% SECURE SHOP PAY CHECKOUT"
+    }
+  ]
 }
 {% endschema %}

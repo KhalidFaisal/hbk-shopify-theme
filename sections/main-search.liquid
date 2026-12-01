@@ -3,16 +3,19 @@
   Renders full paginated search results at /search?q=... using Shopify's native search.results object.
 {% endcomment %}
 
+{%- assign pop_terms = settings.popular_search_terms | default: 'Monster, Graffiti, Hoodie, Sweatsuit, Shorts, Kids' | split: ',' -%}
+{%- assign new_arrivals_url = collections['new-arrivals'].url | default: routes.all_products_collection_url -%}
+
 <section class="hbk-section hbk-collection-page hbk-search-page" id="HbkMainSearch">
   <div class="hbk-container">
     <!-- Search Banner Header -->
     <div class="hbk-collection-banner">
-      <div class="hbk-section-tag">SEARCH // HBK CATALOG</div>
+      <div class="hbk-section-tag">{{ section.settings.eyebrow_tag | default: 'SEARCH // CATALOG' | escape }}</div>
       <h1 class="hbk-collection-banner__title">
         {% if search.performed %}
           RESULTS FOR &ldquo;{{ search.terms | escape }}&rdquo;
         {% else %}
-          SEARCH HBK DROPS
+          {{ section.settings.default_title | default: 'SEARCH DROPS' | escape }}
         {% endif %}
       </h1>
       {% if search.performed %}
@@ -31,7 +34,7 @@
           type="search"
           name="q"
           value="{{ search.terms | escape }}"
-          placeholder="Search hoodies, shirts, sweatsuits, shorts, kids..."
+          placeholder="{{ section.settings.placeholder | default: 'Search hoodies, shirts, sweatsuits, shorts, kids...' | escape }}"
           class="hbk-search-page__input"
           aria-label="Search products"
           autocomplete="off"
@@ -71,18 +74,21 @@
               {% render 'icon-search' %}
             </div>
             <h3>NO MATCHES FOR &ldquo;{{ search.terms | escape }}&rdquo;</h3>
-            <p>Try a different keyword or browse our latest HBK drops below.</p>
-            <div class="hbk-search-modal__quick-tags" style="justify-content: center; margin: 0 0 24px;">
-              <span>POPULAR:</span>
-              <a href="{{ routes.search_url }}?type=product&q=monster">Monster</a>
-              <a href="{{ routes.search_url }}?type=product&q=graffiti">Graffiti</a>
-              <a href="{{ routes.search_url }}?type=product&q=hoodie">Hoodie</a>
-              <a href="{{ routes.search_url }}?type=product&q=sweatsuit">Sweatsuit</a>
-              <a href="{{ routes.search_url }}?type=product&q=kids">Kids</a>
-            </div>
+            <p>Try a different keyword or browse our latest drops below.</p>
+            {% if pop_terms.size > 0 %}
+              <div class="hbk-search-modal__quick-tags" style="justify-content: center; margin: 0 0 24px;">
+                <span>POPULAR:</span>
+                {% for term in pop_terms %}
+                  {%- assign clean_term = term | strip -%}
+                  {% if clean_term != blank %}
+                    <a href="{{ routes.search_url }}?type=product&q={{ clean_term | url_encode }}">{{ clean_term | escape }}</a>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
             <div class="hbk-no-products__actions">
-              <a href="/collections/new-arrivals" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS</a>
-              <a href="/collections" class="hbk-btn hbk-btn--outline">BROWSE FULL CATALOG</a>
+              <a href="{{ new_arrivals_url }}" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS</a>
+              <a href="{{ routes.collections_url }}" class="hbk-btn hbk-btn--outline">BROWSE FULL CATALOG</a>
             </div>
           </div>
         {% endif %}
@@ -91,16 +97,18 @@
       <div class="hbk-no-products">
         <h3>WHAT ARE YOU LOOKING FOR?</h3>
         <p>Type a keyword above and press Enter, or jump into a popular search:</p>
-        <div class="hbk-search-modal__quick-tags" style="justify-content: center; margin: 0 0 24px;">
-          <a href="{{ routes.search_url }}?type=product&q=monster">Monster</a>
-          <a href="{{ routes.search_url }}?type=product&q=graffiti">Graffiti</a>
-          <a href="{{ routes.search_url }}?type=product&q=hoodie">Hoodies</a>
-          <a href="{{ routes.search_url }}?type=product&q=sweatsuit">Sweatsuits</a>
-          <a href="{{ routes.search_url }}?type=product&q=shorts">Shorts</a>
-          <a href="{{ routes.search_url }}?type=product&q=kids">Kids</a>
-        </div>
+        {% if pop_terms.size > 0 %}
+          <div class="hbk-search-modal__quick-tags" style="justify-content: center; margin: 0 0 24px;">
+            {% for term in pop_terms %}
+              {%- assign clean_term = term | strip -%}
+              {% if clean_term != blank %}
+                <a href="{{ routes.search_url }}?type=product&q={{ clean_term | url_encode }}">{{ clean_term | escape }}</a>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
         <div class="hbk-no-products__actions">
-          <a href="/collections" class="hbk-btn hbk-btn--outline">EXPLORE CATALOG &rarr;</a>
+          <a href="{{ routes.collections_url }}" class="hbk-btn hbk-btn--outline">EXPLORE CATALOG &rarr;</a>
         </div>
       </div>
     {% endif %}
@@ -111,6 +119,24 @@
 {
   "name": "Search Results",
   "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow_tag",
+      "label": "Eyebrow Tag",
+      "default": "SEARCH // CATALOG"
+    },
+    {
+      "type": "text",
+      "id": "default_title",
+      "label": "Default Heading (before search)",
+      "default": "SEARCH DROPS"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Search Input Placeholder",
+      "default": "Search hoodies, shirts, sweatsuits, shorts, kids..."
+    },
     {
       "type": "range",
       "id": "products_per_page",

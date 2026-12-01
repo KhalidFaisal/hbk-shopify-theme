@@ -1,46 +1,66 @@
 {% comment %}
   Announcement Bar Section
+  Dynamically uses global Free Shipping Threshold & Promo Code settings unless overridden per-section.
 {% endcomment %}
 
-<div class="hbk-announcement-bar" role="region" aria-label="Announcement">
-  <div class="hbk-announcement-bar__marquee">
-    <div class="hbk-announcement-bar__track">
-      <span>{{ section.settings.text_1 | default: 'FREE US SHIPPING ON ALL ORDERS OVER $75' }}</span>
-      <span class="hbk-announcement-bar__dot">•</span>
-      <span>{{ section.settings.text_2 | default: 'NEW SEASON 2026 HBK MONSTER DROP IS LIVE' }}</span>
-      <span class="hbk-announcement-bar__dot">•</span>
-      <span>{{ section.settings.text_3 | default: 'USE CODE HBK25 FOR 25% OFF SITEWIDE' }}</span>
-      <span class="hbk-announcement-bar__dot">•</span>
-      <span>{{ section.settings.text_1 | default: 'FREE US SHIPPING ON ALL ORDERS OVER $75' }}</span>
-      <span class="hbk-announcement-bar__dot">•</span>
-      <span>{{ section.settings.text_2 | default: 'NEW SEASON 2026 HBK MONSTER DROP IS LIVE' }}</span>
-      <span class="hbk-announcement-bar__dot">•</span>
-      <span>{{ section.settings.text_3 | default: 'USE CODE HBK25 FOR 25% OFF SITEWIDE' }}</span>
+{% if section.settings.show_announcement %}
+  {%- assign threshold = settings.free_shipping_threshold | default: 75 -%}
+  {%- assign currency_sym = cart.currency.symbol | default: '$' -%}
+  {%- capture default_msg_1 -%}FREE US SHIPPING ON ALL ORDERS OVER {{ currency_sym }}{{ threshold }}{%- endcapture -%}
+  {%- assign msg_1 = section.settings.text_1 | default: default_msg_1 -%}
+  {%- assign msg_2 = section.settings.text_2 | default: 'NEW DROP IS LIVE — LIMITED RUNS' -%}
+  {%- if section.settings.text_3 != blank -%}
+    {%- assign msg_3 = section.settings.text_3 -%}
+  {%- elsif settings.promo_code != blank -%}
+    {%- capture msg_3 -%}USE CODE {{ settings.promo_code }} FOR {{ settings.promo_description | default: 'EXCLUSIVE SAVINGS' | upcase }}{%- endcapture -%}
+  {%- else -%}
+    {%- assign msg_3 = shop.name | upcase -%}
+  {%- endif -%}
+
+  <div class="hbk-announcement-bar" role="region" aria-label="Announcement">
+    <div class="hbk-announcement-bar__marquee">
+      <div class="hbk-announcement-bar__track">
+        <span>{{ msg_1 | escape }}</span>
+        <span class="hbk-announcement-bar__dot">&bull;</span>
+        <span>{{ msg_2 | escape }}</span>
+        <span class="hbk-announcement-bar__dot">&bull;</span>
+        <span>{{ msg_3 | escape }}</span>
+        <span class="hbk-announcement-bar__dot">&bull;</span>
+        <span>{{ msg_1 | escape }}</span>
+        <span class="hbk-announcement-bar__dot">&bull;</span>
+        <span>{{ msg_2 | escape }}</span>
+        <span class="hbk-announcement-bar__dot">&bull;</span>
+        <span>{{ msg_3 | escape }}</span>
+      </div>
     </div>
   </div>
-</div>
+{% endif %}
 
 {% schema %}
 {
   "name": "Announcement Bar",
   "settings": [
     {
+      "type": "checkbox",
+      "id": "show_announcement",
+      "label": "Show Announcement Bar",
+      "default": true
+    },
+    {
       "type": "text",
       "id": "text_1",
-      "label": "Announcement 1",
-      "default": "FREE US SHIPPING ON ALL ORDERS OVER $75"
+      "label": "Announcement 1 (blank uses Free Shipping Threshold setting)"
     },
     {
       "type": "text",
       "id": "text_2",
       "label": "Announcement 2",
-      "default": "NEW SEASON 2026 HBK MONSTER DROP IS LIVE"
+      "default": "NEW DROP IS LIVE — LIMITED RUNS"
     },
     {
       "type": "text",
       "id": "text_3",
-      "label": "Announcement 3",
-      "default": "USE CODE HBK25 FOR 25% OFF SITEWIDE"
+      "label": "Announcement 3 (blank uses global Promo Code setting)"
     }
   ]
 }

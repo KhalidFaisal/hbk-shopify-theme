@@ -1,57 +1,78 @@
 {% comment %}
-  Brand Story Section: "Born in Long Island 2017"
+  Brand Story Section
+  100% Dynamic: all narrative text, milestone stats, badge copy, and photography editable in Shopify Theme Editor.
 {% endcomment %}
+
+{%- assign story_img = section.settings.image | default: collections['hoodie-1'].featured_image | default: collections.all.products.first.featured_image -%}
 
 <section class="hbk-story" id="HbkStory">
   <div class="hbk-container">
     <div class="hbk-story__grid">
       <!-- Story Narrative Column -->
       <div class="hbk-story__narrative">
-        <div class="hbk-section-tag">OUR ORIGINS // LONG ISLAND, NY</div>
-        <h2 class="hbk-story__title">MORE THAN A BRAND. IT’S A MOVEMENT.</h2>
+        {% if section.settings.tag != blank %}
+          <div class="hbk-section-tag">{{ section.settings.tag | escape }}</div>
+        {% endif %}
+        <h2 class="hbk-story__title">{{ section.settings.heading | default: 'MORE THAN A BRAND. IT’S A MOVEMENT.' | escape }}</h2>
         <div class="hbk-story__text">
-          <p>
-            Founded in <strong>2017</strong> by a group of young visionary entrepreneurs in <strong>Long Island, New York</strong>, Heart Break Kids was born out of a hunger to redefine East Coast street culture.
-          </p>
-          <p>
-            When HBK first started, our passion for creating an authentic movement drove us to host community pop-ups, partner with local creators, and engineer standout apparel anchored by our iconic monster mascot eating a broken heart.
-          </p>
-          <p>
-            Every hoodie, sweatsuit, and tee is crafted with heavyweight fleece, precision embroidery, and distinctive graffiti art that invites you to join the HBK family.
-          </p>
+          {% if section.settings.body != blank %}
+            {{ section.settings.body }}
+          {% else %}
+            <p>
+              Founded in <strong>2017</strong> by a group of young visionary entrepreneurs in <strong>Long Island, New York</strong>, {{ shop.name | escape }} was born out of a hunger to redefine East Coast street culture.
+            </p>
+            <p>
+              When we first started, our passion for creating an authentic movement drove us to host community pop-ups, partner with local creators, and engineer standout apparel anchored by our iconic monster mascot.
+            </p>
+            <p>
+              Every hoodie, sweatsuit, and shirt is crafted with heavyweight cotton, precision embroidery, and distinctive artwork built for everyday street wear.
+            </p>
+          {% endif %}
         </div>
 
         <!-- Milestones / Stats -->
         <div class="hbk-story__stats">
-          <div class="hbk-stat">
-            <span class="hbk-stat__num">2017</span>
-            <span class="hbk-stat__label">ESTABLISHED IN NY</span>
-          </div>
-          <div class="hbk-stat">
-            <span class="hbk-stat__num">50K+</span>
-            <span class="hbk-stat__label">PIECES SHIPPED</span>
-          </div>
-          <div class="hbk-stat">
-            <span class="hbk-stat__num">100%</span>
-            <span class="hbk-stat__label">INDEPENDENT HUSTLE</span>
-          </div>
+          {% if section.settings.stat_1_num != blank %}
+            <div class="hbk-stat">
+              <span class="hbk-stat__num">{{ section.settings.stat_1_num | escape }}</span>
+              <span class="hbk-stat__label">{{ section.settings.stat_1_label | escape }}</span>
+            </div>
+          {% endif %}
+          {% if section.settings.stat_2_num != blank %}
+            <div class="hbk-stat">
+              <span class="hbk-stat__num">{{ section.settings.stat_2_num | escape }}</span>
+              <span class="hbk-stat__label">{{ section.settings.stat_2_label | escape }}</span>
+            </div>
+          {% endif %}
+          {% if section.settings.stat_3_num != blank %}
+            <div class="hbk-stat">
+              <span class="hbk-stat__num">{{ section.settings.stat_3_num | escape }}</span>
+              <span class="hbk-stat__label">{{ section.settings.stat_3_label | escape }}</span>
+            </div>
+          {% endif %}
         </div>
       </div>
 
       <!-- Story Visual Column -->
       <div class="hbk-story__visual">
         <div class="hbk-story__frame">
-          <img 
-            src="https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/HBK_BY_CRIOS_PHOTOGRAPHY_-389.jpg?v=1602956959" 
-            alt="HBK Streetwear Roots" 
-            class="hbk-story__img"
-            loading="lazy"
-          >
+          {% if story_img != blank %}
+            <img 
+              src="{{ story_img | image_url: width: 1200 }}" 
+              alt="{{ section.settings.heading | default: shop.name | escape }}" 
+              class="hbk-story__img"
+              loading="lazy"
+            >
+          {% endif %}
           <div class="hbk-story__badge-float">
-            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="HBK" width="52" height="52">
+            {% if settings.logo != blank %}
+              <img src="{{ settings.logo | image_url: width: 120 }}" alt="{{ shop.name | escape }}" width="52" height="52">
+            {% else %}
+              <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="52" height="52">
+            {% endif %}
             <div>
-              <strong>AUTHENTIC HBK</strong>
-              <span>LONG ISLAND ORIGINAL</span>
+              <strong>{{ section.settings.badge_title | default: 'AUTHENTIC HBK' | escape }}</strong>
+              <span>{{ section.settings.badge_subtitle | default: settings.brand_location | default: 'LONG ISLAND ORIGINAL' | escape }}</span>
             </div>
           </div>
         </div>
@@ -63,7 +84,78 @@
 {% schema %}
 {
   "name": "Brand Story",
-  "settings": [],
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Section Tag",
+      "default": "OUR ORIGINS // LONG ISLAND, NY"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "MORE THAN A BRAND. IT’S A MOVEMENT."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Story Narrative"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Story Image (blank uses store collection photo)"
+    },
+    {
+      "type": "text",
+      "id": "badge_title",
+      "label": "Floating Badge Title",
+      "default": "AUTHENTIC HBK"
+    },
+    {
+      "type": "text",
+      "id": "badge_subtitle",
+      "label": "Floating Badge Subtitle",
+      "default": "LONG ISLAND ORIGINAL"
+    },
+    {
+      "type": "text",
+      "id": "stat_1_num",
+      "label": "Stat 1 Value",
+      "default": "2017"
+    },
+    {
+      "type": "text",
+      "id": "stat_1_label",
+      "label": "Stat 1 Label",
+      "default": "ESTABLISHED IN NY"
+    },
+    {
+      "type": "text",
+      "id": "stat_2_num",
+      "label": "Stat 2 Value",
+      "default": "50K+"
+    },
+    {
+      "type": "text",
+      "id": "stat_2_label",
+      "label": "Stat 2 Label",
+      "default": "PIECES SHIPPED"
+    },
+    {
+      "type": "text",
+      "id": "stat_3_num",
+      "label": "Stat 3 Value",
+      "default": "100%"
+    },
+    {
+      "type": "text",
+      "id": "stat_3_label",
+      "label": "Stat 3 Label",
+      "default": "INDEPENDENT HUSTLE"
+    }
+  ],
   "presets": [
     {
       "name": "Brand Story"

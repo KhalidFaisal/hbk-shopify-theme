@@ -1,68 +1,61 @@
 {% comment %}
   Main List Collections Section (Collections & Categories Directory)
-  Renders at /collections to showcase all HBK drops, categories, and archive collections.
+  100% Dynamic: renders all store collections from Shopify with dynamic filter pills,
+  dynamic dropdown, and native collection/product imagery (no hardcoded URLs).
 {% endcomment %}
+
+{%- assign filter_menu = linklists[section.settings.filter_menu] -%}
 
 <section class="hbk-section hbk-collection-page hbk-list-collections-page" id="HbkListCollections">
   <div class="hbk-container">
     <!-- Header Banner -->
     <div class="hbk-collection-banner">
-      <div class="hbk-section-tag">{{ section.settings.tag | default: 'ARCHIVE // DROP DIRECTORY' }}</div>
-      <h1 class="hbk-collection-banner__title">{{ section.settings.title | default: 'ALL HBK COLLECTIONS' }}</h1>
+      <div class="hbk-section-tag">{{ section.settings.tag | default: 'ARCHIVE // DROP DIRECTORY' | escape }}</div>
+      <h1 class="hbk-collection-banner__title">{{ section.settings.title | default: 'ALL COLLECTIONS' | escape }}</h1>
       {% if section.settings.description != blank %}
-        <div class="hbk-collection-banner__desc">{{ section.settings.description }}</div>
+        <div class="hbk-collection-banner__desc">{{ section.settings.description | escape }}</div>
       {% endif %}
       <div class="hbk-collection-banner__count">
-        {% if section.blocks.size > 0 %}
-          {{ section.blocks.size }} CURATED COLLECTIONS
-        {% elsif collections.size > 0 %}
-          {{ collections.size }} COLLECTIONS AVAILABLE
+        {% if section.settings.display_type == 'selected' and section.blocks.size > 0 %}
+          {{ section.blocks.size }} {{ section.blocks.size | pluralize: 'COLLECTION', 'COLLECTIONS' }}
         {% else %}
-          5 CATEGORIES AVAILABLE
+          {{ collections.size }} {{ collections.size | pluralize: 'COLLECTION', 'COLLECTIONS' }} AVAILABLE
         {% endif %}
       </div>
     </div>
 
-    <!-- Quick Navigation Toolbar -->
+    <!-- Quick Navigation Toolbar (100% Dynamic from Store Collections) -->
     <div class="hbk-collection-toolbar">
       <div class="hbk-filter-pills">
         <a href="/collections" class="hbk-pill active">CATALOG</a>
-        <a href="/collections/new-arrivals" class="hbk-pill">NEW ARRIVALS</a>
-        <a href="/collections/hoodie-1" class="hbk-pill">HOODIES</a>
-        <a href="/collections/t-shirts" class="hbk-pill">SHIRTS</a>
-        <a href="/collections/tees" class="hbk-pill">SWEATSUITS</a>
-        <a href="/collections/heartbreakkids" class="hbk-pill">SHORTS</a>
-        <a href="/collections/crewnecks" class="hbk-pill">CREWNECKS</a>
-        <a href="/collections/joggers" class="hbk-pill">JOGGERS</a>
-        <a href="/collections/sweatpants" class="hbk-pill">SWEATPANTS</a>
-        <a href="/collections/tracksuit" class="hbk-pill">TRACKSUIT</a>
-        <a href="/collections/kids" class="hbk-pill">KIDS</a>
-        <a href="/collections/hbk-accessories" class="hbk-pill">ACCESSORIES</a>
+        {% if filter_menu != blank and filter_menu.links.size > 0 %}
+          {% for link in filter_menu.links %}
+            <a href="{{ link.url }}" class="hbk-pill">{{ link.title | upcase | escape }}</a>
+          {% endfor %}
+        {% else %}
+          {% for col in collections limit: 12 %}
+            {% if col.all_products_count > 0 %}
+              <a href="{{ col.url }}" class="hbk-pill">{{ col.title | upcase | escape }}</a>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
       </div>
 
       <div class="hbk-sort-wrap">
-        <label for="HbkCategorySort" class="hbk-sort-label">VIEW:</label>
+        <label for="HbkCategorySort" class="hbk-sort-label">JUMP TO:</label>
         <select id="HbkCategorySort" class="hbk-sort-select" onchange="if(this.value) location = this.value;">
-          <option value="/collections" selected>Full Catalog Grid</option>
-          <option value="/collections/new-arrivals">New Arrivals</option>
-          <option value="/collections/hoodie-1">Hoodies</option>
-          <option value="/collections/exlusive-monster-hoodies">Exclusive Monster Hoodies</option>
-          <option value="/collections/t-shirts">Shirts</option>
-          <option value="/collections/tees">Sweatsuits</option>
-          <option value="/collections/heartbreakkids">Shorts</option>
-          <option value="/collections/crewnecks">Crewnecks</option>
-          <option value="/collections/joggers">Joggers</option>
-          <option value="/collections/sweatpants">Sweatpants</option>
-          <option value="/collections/tracksuit">Tracksuit</option>
-          <option value="/collections/kids">Kids</option>
-          <option value="/collections/hbk-accessories">Accessories</option>
+          <option value="/collections" selected>All Categories</option>
+          {% for col in collections %}
+            {% if col.all_products_count > 0 %}
+              <option value="{{ col.url }}">{{ col.title | escape }} ({{ col.all_products_count }})</option>
+            {% endif %}
+          {% endfor %}
         </select>
       </div>
     </div>
 
     <!-- Collections Grid -->
     {% if section.settings.display_type == 'selected' and section.blocks.size > 0 %}
-      <!-- Merchant Selected Blocks -->
       <div class="hbk-collections-grid" style="--col-desktop: {{ section.settings.columns_desktop | default: 4 }};">
         {% for block in section.blocks %}
           {% assign col = block.settings.collection %}
@@ -70,39 +63,34 @@
             {% assign col_img = block.settings.custom_image | default: col.featured_image | default: col.image | default: col.products.first.featured_image %}
             {% assign col_title = block.settings.custom_title | default: col.title %}
             {% assign col_url = col.url %}
-            {% assign col_count = col.all_products_count %}
             {% assign col_badge = block.settings.custom_badge | default: 'COLLECTION' %}
           {% else %}
             {% assign col_img = block.settings.custom_image %}
-            {% assign col_title = block.settings.custom_title | default: 'HBK Collection' %}
-            {% assign col_url = '/collections/all' %}
-            {% assign col_count = 0 %}
+            {% assign col_title = block.settings.custom_title | default: 'Collection' %}
+            {% assign col_url = routes.all_products_collection_url %}
             {% assign col_badge = block.settings.custom_badge | default: 'FEATURED' %}
           {% endif %}
 
           <a href="{{ col_url }}" class="hbk-col-card" {{ block.shopify_attributes }}>
             <div class="hbk-col-card__img-wrap">
               {% if col_img != blank %}
-                <img 
-                  src="{{ col_img | image_url: width: 800 }}" 
-                  alt="{{ col_title | escape }}" 
-                  class="hbk-col-card__img" 
+                <img
+                  src="{{ col_img | image_url: width: 800 }}"
+                  alt="{{ col_title | escape }}"
+                  class="hbk-col-card__img"
                   loading="lazy"
                   width="800"
                   height="1000"
                 >
+              {% elsif settings.logo != blank %}
+                <img src="{{ settings.logo | image_url: width: 400 }}" alt="{{ col_title | escape }}" class="hbk-col-card__img" style="object-fit:contain;padding:48px;" loading="lazy">
               {% else %}
-                <img 
-                  src="https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/HBK_BY_CRIOS_PHOTOGRAPHY_-389.jpg?v=1602956959" 
-                  alt="{{ col_title | escape }}" 
-                  class="hbk-col-card__img" 
-                  loading="lazy"
-                >
+                <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ col_title | escape }}" class="hbk-col-card__img" style="object-fit:contain;padding:48px;" loading="lazy">
               {% endif %}
               <div class="hbk-col-card__overlay"></div>
             </div>
             <div class="hbk-col-card__content">
-              <span class="hbk-col-card__badge">{{ col_badge }}</span>
+              <span class="hbk-col-card__badge">{{ col_badge | escape }}</span>
               <h3 class="hbk-col-card__title">{{ col_title | escape }}</h3>
               <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
             </div>
@@ -110,7 +98,6 @@
         {% endfor %}
       </div>
     {% else %}
-      <!-- Automatic Mode: All Collections -->
       {% paginate collections by section.settings.collections_per_page %}
         {%- liquid
           case section.settings.sort
@@ -128,46 +115,27 @@
         -%}
 
         <div class="hbk-collections-grid" style="--col-desktop: {{ section.settings.columns_desktop | default: 4 }};">
-          {% assign rendered_count = 0 %}
           {% for collection in sorted_collections %}
             {% if section.settings.filter_empty and collection.all_products_count == 0 %}
               {% continue %}
             {% endif %}
-            {% assign rendered_count = rendered_count | plus: 1 %}
 
             {%- assign col_image = collection.featured_image | default: collection.image | default: collection.products.first.featured_image -%}
             <a href="{{ collection.url }}" class="hbk-col-card">
               <div class="hbk-col-card__img-wrap">
                 {% if col_image != blank %}
-                  <img 
-                    src="{{ col_image | image_url: width: 800 }}" 
-                    alt="{{ collection.title | escape }}" 
-                    class="hbk-col-card__img" 
+                  <img
+                    src="{{ col_image | image_url: width: 800 }}"
+                    alt="{{ collection.title | escape }}"
+                    class="hbk-col-card__img"
                     loading="lazy"
                     width="800"
                     height="1000"
                   >
+                {% elsif settings.logo != blank %}
+                  <img src="{{ settings.logo | image_url: width: 400 }}" alt="{{ collection.title | escape }}" class="hbk-col-card__img" style="object-fit:contain;padding:48px;" loading="lazy">
                 {% else %}
-                  {%- case collection.handle -%}
-                    {%- when 'hoodie-1', 'exlusive-monster-hoodies', 'frontpage' -%}
-                      {%- assign fallback_img = 'https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/HBK_BY_CRIOS_PHOTOGRAPHY_-389.jpg?v=1602956959' -%}
-                    {%- when 't-shirts' -%}
-                      {%- assign fallback_img = 'https://heartbreakkidsli.com/cdn/shop/files/WhatsAppImage2026-01-03at3.50.41AM_900x.jpg?v=1767391131' -%}
-                    {%- when 'heartbreakkids' -%}
-                      {%- assign fallback_img = 'https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/pic2.png?v=1590287322' -%}
-                    {%- when 'tees', 'tracksuit', 'joggers', 'sweatpants' -%}
-                      {%- assign fallback_img = 'https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/HBK_BY_CRIOS_PHOTOGRAPHY_-199.jpg?v=1602955387' -%}
-                    {%- when 'kids' -%}
-                      {%- assign fallback_img = 'https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/HBK_kids_shoot_CRIOS-76.jpg?v=1726414351' -%}
-                    {%- else -%}
-                      {%- assign fallback_img = 'https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/image.jpg?v=1708437740' -%}
-                  {%- endcase -%}
-                  <img 
-                    src="{{ fallback_img }}" 
-                    alt="{{ collection.title | escape }}" 
-                    class="hbk-col-card__img" 
-                    loading="lazy"
-                  >
+                  <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ collection.title | escape }}" class="hbk-col-card__img" style="object-fit:contain;padding:48px;" loading="lazy">
                 {% endif %}
                 <div class="hbk-col-card__overlay"></div>
               </div>
@@ -176,7 +144,7 @@
                   {% if collection.all_products_count > 0 %}
                     {{ collection.all_products_count }} {{ collection.all_products_count | pluralize: 'ITEM', 'ITEMS' }}
                   {% else %}
-                    DROP COLLECTION
+                    COLLECTION
                   {% endif %}
                 </span>
                 <h3 class="hbk-col-card__title">{{ collection.title | escape }}</h3>
@@ -184,81 +152,6 @@
               </div>
             </a>
           {% endfor %}
-
-          {% if rendered_count == 0 %}
-            <!-- Signature Fallback Cards (Ensures page never renders blank) -->
-            <a href="/collections/hoodie-1" class="hbk-col-card">
-              <div class="hbk-col-card__img-wrap">
-                <img src="https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/HBK_BY_CRIOS_PHOTOGRAPHY_-389.jpg?v=1602956959" alt="Hoodies" class="hbk-col-card__img" loading="lazy">
-                <div class="hbk-col-card__overlay"></div>
-              </div>
-              <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">MOST POPULAR</span>
-                <h3 class="hbk-col-card__title">HOODIES</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
-              </div>
-            </a>
-
-            <a href="/collections/t-shirts" class="hbk-col-card">
-              <div class="hbk-col-card__img-wrap">
-                <img src="https://heartbreakkidsli.com/cdn/shop/files/WhatsAppImage2026-01-03at3.50.41AM_900x.jpg?v=1767391131" alt="Shirts" class="hbk-col-card__img" loading="lazy">
-                <div class="hbk-col-card__overlay"></div>
-              </div>
-              <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">STAPLES</span>
-                <h3 class="hbk-col-card__title">SHIRTS</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
-              </div>
-            </a>
-
-            <a href="/collections/tees" class="hbk-col-card">
-              <div class="hbk-col-card__img-wrap">
-                <img src="https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/HBK_BY_CRIOS_PHOTOGRAPHY_-199.jpg?v=1602955387" alt="Sweatsuits" class="hbk-col-card__img" loading="lazy">
-                <div class="hbk-col-card__overlay"></div>
-              </div>
-              <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">FULL SETS</span>
-                <h3 class="hbk-col-card__title">SWEATSUITS</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
-              </div>
-            </a>
-
-            <a href="/collections/heartbreakkids" class="hbk-col-card">
-              <div class="hbk-col-card__img-wrap">
-                <img src="https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/pic2.png?v=1590287322" alt="Shorts" class="hbk-col-card__img" loading="lazy">
-                <div class="hbk-col-card__overlay"></div>
-              </div>
-              <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">ESSENTIALS</span>
-                <h3 class="hbk-col-card__title">SHORTS</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
-              </div>
-            </a>
-
-            <a href="/collections/kids" class="hbk-col-card">
-              <div class="hbk-col-card__img-wrap">
-                <img src="https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/HBK_kids_shoot_CRIOS-76.jpg?v=1726414351" alt="Kids" class="hbk-col-card__img" loading="lazy">
-                <div class="hbk-col-card__overlay"></div>
-              </div>
-              <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">YOUTH DROP</span>
-                <h3 class="hbk-col-card__title">KIDS</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
-              </div>
-            </a>
-
-            <a href="/collections/hbk-accessories" class="hbk-col-card">
-              <div class="hbk-col-card__img-wrap">
-                <img src="https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/image.jpg?v=1708437740" alt="Accessories" class="hbk-col-card__img" loading="lazy">
-                <div class="hbk-col-card__overlay"></div>
-              </div>
-              <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">LIMITED VAULT</span>
-                <h3 class="hbk-col-card__title">ACCESSORIES</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
-              </div>
-            </a>
-          {% endif %}
         </div>
 
         {% render 'pagination', paginate: paginate %}
@@ -288,6 +181,11 @@
       "id": "description",
       "label": "Description",
       "default": "Explore iconic silhouettes, heavyweight fleece, matching sets, and limited vault drops across all categories."
+    },
+    {
+      "type": "link_list",
+      "id": "filter_menu",
+      "label": "Quick Filter Pills Menu (optional; auto-lists store collections if blank)"
     },
     {
       "type": "select",

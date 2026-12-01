@@ -1,62 +1,65 @@
 {% comment %}
-  Product Grid Section (Homepage Showcase)
-  Directly renders product cards with titles, prices, swatches, and 1-click quick-add.
+  Product Grid Section (Homepage / Recommendations Showcase)
+  100% Dynamic: pulls real Shopify collection products and auto-builds filter tabs from actual product types.
 {% endcomment %}
 
-{% assign collection = collections[section.settings.collection] | default: collections.all %}
+{%- assign active_collection = collections[section.settings.collection] | default: collections['new-arrivals'] | default: collections.all -%}
+{%- assign prod_limit = section.settings.products_to_show | default: 12 -%}
+
+{%- assign unique_types = '' -%}
+{%- if active_collection and active_collection.products.size > 0 -%}
+  {%- for prod in active_collection.products limit: prod_limit -%}
+    {%- if prod.type != blank -%}
+      {%- assign type_token = '|' | append: prod.type | append: '|' -%}
+      {%- unless unique_types contains type_token -%}
+        {%- assign unique_types = unique_types | append: type_token -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign type_list = unique_types | remove_first: '|' | split: '||' -%}
 
 <section class="hbk-section hbk-section--products" id="HbkProducts">
   <div class="hbk-container">
     <div class="hbk-section-header hbk-flex-between">
       <div>
-        <div class="hbk-section-tag">LATEST ARRIVALS</div>
-        <h2 class="hbk-section-title">{{ section.settings.title | default: 'SEASON 2026 DROPS' }}</h2>
+        <div class="hbk-section-tag">{{ section.settings.tag | default: 'LATEST ARRIVALS' | escape }}</div>
+        <h2 class="hbk-section-title">{{ section.settings.title | default: active_collection.title | default: 'FEATURED DROPS' | escape }}</h2>
       </div>
       
-      <!-- Filter Tabs -->
-      <div class="hbk-filter-tabs">
-        <button type="button" class="hbk-tab-btn active" data-filter="all">ALL</button>
-        <button type="button" class="hbk-tab-btn" data-filter="hoodies">HOODIES</button>
-        <button type="button" class="hbk-tab-btn" data-filter="tees">TEES</button>
-        <button type="button" class="hbk-tab-btn" data-filter="sweatsuits">SETS</button>
-      </div>
+      <!-- Dynamic Filter Tabs Built From Live Product Types -->
+      {% if section.settings.show_filter_tabs and type_list.size > 1 %}
+        <div class="hbk-filter-tabs">
+          <button type="button" class="hbk-tab-btn active" data-filter="all">ALL</button>
+          {% for p_type in type_list limit: 5 %}
+            {%- assign clean_type = p_type | remove: '|' | strip -%}
+            {% if clean_type != blank %}
+              <button type="button" class="hbk-tab-btn" data-filter="{{ clean_type | downcase | escape }}">
+                {{ clean_type | upcase | escape }}
+              </button>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
     </div>
 
     <!-- Product Grid -->
     <div class="hbk-products-grid" id="HbkProductsGrid">
-      {% if collection and collection.products.size > 0 %}
-        {% for product in collection.products limit: section.settings.products_to_show %}
+      {% if active_collection and active_collection.products.size > 0 %}
+        {% for product in active_collection.products limit: prod_limit %}
           {% render 'product-card', product: product %}
-        {% endfor %}
-      {% else %}
-        <!-- Default sample products if collection is unpopulated in theme customizer -->
-        {% for i in (1..8) %}
-          <div class="hbk-card hbk-card--sample">
-            <div class="hbk-card__media-wrap">
-              <span class="hbk-tag hbk-tag--drop">NEW DROP</span>
-              <div class="hbk-card__placeholder">
-                <img src="{{ 'hbk-logo.png' | asset_url }}" width="72" height="72" alt="HBK">
-                <span>HBK VAULT ITEM</span>
-              </div>
-            </div>
-            <div class="hbk-card__content">
-              <div class="hbk-card__category">STREETWEAR</div>
-              <h3 class="hbk-card__title">HBK MONSTER GRAPHIC APPAREL</h3>
-              <div class="hbk-card__price-row">
-                <span class="hbk-card__price">$35.00</span>
-              </div>
-            </div>
-          </div>
         {% endfor %}
       {% endif %}
     </div>
 
     <!-- View All CTA -->
-    <div class="hbk-center-cta">
-      <a href="/collections/all" class="hbk-btn hbk-btn--outline hbk-btn--wide">
-        VIEW FULL CATALOG &rarr;
-      </a>
-    </div>
+    {% if section.settings.view_all_text != blank %}
+      <div class="hbk-center-cta">
+        <a href="{{ section.settings.view_all_link | default: active_collection.url | default: '/collections' }}" class="hbk-btn hbk-btn--outline hbk-btn--wide">
+          {{ section.settings.view_all_text | escape }} &rarr;
+        </a>
+      </div>
+    {% endif %}
   </div>
 </section>
 
@@ -66,14 +69,20 @@
   "settings": [
     {
       "type": "text",
+      "id": "tag",
+      "label": "Section Tag",
+      "default": "LATEST ARRIVALS"
+    },
+    {
+      "type": "text",
       "id": "title",
-      "label": "Heading",
-      "default": "SEASON 2026 DROPS"
+      "label": "Section Title",
+      "default": "FEATURED DROPS"
     },
     {
       "type": "collection",
       "id": "collection",
-      "label": "Collection"
+      "label": "Select Collection (defaults to New Arrivals / All)"
     },
     {
       "type": "range",
@@ -82,7 +91,24 @@
       "max": 24,
       "step": 4,
       "default": 12,
-      "label": "Products to show"
+      "label": "Products to Show"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_filter_tabs",
+      "label": "Show Dynamic Product Type Filter Tabs",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_text",
+      "label": "View All Button Text",
+      "default": "VIEW FULL CATALOG"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View All Button Link (defaults to selected collection)"
     }
   ],
   "presets": [

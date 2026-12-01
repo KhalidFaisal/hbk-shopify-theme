@@ -4,9 +4,19 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0C0C0E">
-  <link rel="icon" type="image/png" href="{{ 'hbk-logo.png' | asset_url }}">
-  <link rel="apple-touch-icon" href="{{ 'hbk-logo.png' | asset_url }}">
+  <meta name="theme-color" content="{{ settings.color_bg | default: '#0C0C0E' }}">
+
+  {%- if settings.favicon != blank -%}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64 }}">
+    <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180 }}">
+  {%- elsif settings.logo != blank -%}
+    <link rel="icon" type="image/png" href="{{ settings.logo | image_url: width: 64 }}">
+    <link rel="apple-touch-icon" href="{{ settings.logo | image_url: width: 180 }}">
+  {%- else -%}
+    <link rel="icon" type="image/png" href="{{ 'hbk-logo.png' | asset_url }}">
+    <link rel="apple-touch-icon" href="{{ 'hbk-logo.png' | asset_url }}">
+  {%- endif -%}
+
   <link rel="canonical" href="{{ canonical_url }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,6 +37,37 @@
 
   <!-- Theme Stylesheet -->
   {{ 'hbk-theme.css' | asset_url | stylesheet_tag }}
+
+  <!-- Dynamic Theme Settings CSS Variables -->
+  <style>
+    :root {
+      --hbk-bg: {{ settings.color_bg | default: '#0C0C0E' }};
+      --hbk-surface: {{ settings.color_surface | default: '#16161A' }};
+      --hbk-red: {{ settings.color_primary_accent | default: '#FF2A4D' }};
+      --hbk-lime: {{ settings.color_secondary_accent | default: '#D7FE03' }};
+      --hbk-text: {{ settings.color_text_primary | default: '#FFFFFF' }};
+      --hbk-text-muted: {{ settings.color_text_muted | default: '#8E8E93' }};
+    }
+  </style>
+
+  <!-- Dynamic Storefront Configuration for JS -->
+  <script>
+    window.HBK_CONFIG = {
+      shopName: {{ shop.name | json }},
+      freeShippingThresholdCents: {{ settings.free_shipping_threshold | default: 75 | times: 100 }},
+      currencySymbol: {{ cart.currency.symbol | default: '$' | json }},
+      promoCode: {{ settings.promo_code | default: '' | json }},
+      routes: {
+        root: {{ routes.root_url | json }},
+        cart: {{ routes.cart_url | json }},
+        cartAdd: {{ routes.cart_add_url | json }},
+        cartChange: {{ routes.cart_change_url | json }},
+        search: {{ routes.search_url | json }},
+        predictiveSearch: {{ routes.predictive_search_url | default: '/search/suggest' | json }},
+        allProducts: {{ routes.all_products_collection_url | json }}
+      }
+    };
+  </script>
 
   <!-- Shopify Core Header Scripts -->
   {{ content_for_header }}
@@ -50,7 +91,9 @@
   {% section 'footer' %}
 
   <!-- Slide-Out Cart Drawer -->
-  {% section 'cart-drawer' %}
+  {% if settings.enable_cart_drawer != false %}
+    {% section 'cart-drawer' %}
+  {% endif %}
 
   <!-- Mobile Bottom Navigation Dock -->
   {% section 'mobile-dock' %}
@@ -70,7 +113,7 @@
                 name="q" 
                 id="HbkLiveSearchInput"
                 class="hbk-search-input" 
-                placeholder="Search hoodies, shirts, sweatsuits, kids..." 
+                placeholder="{{ 'general.search' | t | default: 'Search products...' }}" 
                 autocomplete="off"
                 aria-label="Search products"
               >
@@ -83,14 +126,18 @@
           </button>
         </div>
 
-        <div class="hbk-search-modal__quick-tags" id="HbkSearchQuickTags">
-          <span>POPULAR SEARCHES:</span>
-          <a href="{{ routes.search_url }}?type=product&q=monster">Monster</a>
-          <a href="{{ routes.search_url }}?type=product&q=graffiti">Graffiti</a>
-          <a href="{{ routes.search_url }}?type=product&q=hoodie">Hoodies</a>
-          <a href="{{ routes.search_url }}?type=product&q=sweatsuit">Sweatsuits</a>
-          <a href="{{ routes.search_url }}?type=product&q=kids">Kids</a>
-        </div>
+        {%- assign search_terms_list = settings.popular_search_terms | default: 'Monster, Graffiti, Hoodie, Sweatsuit, Kids' | split: ',' -%}
+        {%- if search_terms_list.size > 0 -%}
+          <div class="hbk-search-modal__quick-tags" id="HbkSearchQuickTags">
+            <span>POPULAR SEARCHES:</span>
+            {%- for term in search_terms_list -%}
+              {%- assign clean_term = term | strip -%}
+              {%- if clean_term != blank -%}
+                <a href="{{ routes.search_url }}?type=product&q={{ clean_term | url_encode }}">{{ clean_term | escape }}</a>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
 
         <!-- Live Predictive Search Results Container -->
         <div class="hbk-predictive" id="HbkPredictiveResults" hidden aria-live="polite"></div>

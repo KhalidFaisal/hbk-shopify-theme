@@ -1,13 +1,17 @@
 {% comment %}
   Main Page Section
   Renders Shopify Pages (/pages/events, /pages/order-tracking, /pages/about-us, /pages/contact-us, etc.)
-  Preserves all Shopify Admin page content ({{ page.content }}) and adds tailored interactive modules per page.
+  Preserves all Shopify Admin page content ({{ page.content }}) and pulls settings/routes dynamically.
 {% endcomment %}
 
 {%- assign page_handle = page.handle | downcase -%}
 {%- assign is_contact = false -%}
 {%- assign is_about = false -%}
 {%- assign is_tracking = false -%}
+{%- assign brand_name = settings.brand_name | default: shop.name | default: 'HEART BREAK KIDS' -%}
+{%- assign brand_loc = settings.brand_location | default: 'Long Island, New York' -%}
+{%- assign new_arrivals_url = collections['new-arrivals'].url | default: routes.all_products_collection_url -%}
+{%- assign about_img = section.settings.about_image | default: collections['hoodie-1'].featured_image | default: collections.all.products.first.featured_image -%}
 
 {%- if page_handle == 'contact-us' or page_handle == 'contact' or template.suffix == 'contact' -%}
   {%- assign is_contact = true -%}
@@ -23,26 +27,26 @@
     <div class="hbk-collection-banner hbk-page__banner">
       <div class="hbk-section-tag">
         {%- if is_contact -%}
-          HBK SUPPORT // LONG ISLAND, NY
+          SUPPORT // {{ brand_loc | upcase | escape }}
         {%- elsif is_about -%}
-          OUR ORIGINS // EST. 2017
+          OUR ORIGINS // {{ brand_name | upcase | escape }}
         {%- elsif is_tracking -%}
           DISPATCH // LIVE ORDER STATUS
         {%- elsif page_handle contains 'event' -%}
           COMMUNITY // POP-UPS &amp; LIVE DROPS
         {%- elsif page_handle == 'contact-information' -%}
-          HBK SUPPORT // CONTACT INFORMATION
+          SUPPORT // CONTACT INFORMATION
         {%- elsif page_handle == 'size-chart' -%}
-          FIT GUIDE // HBK SIZING
+          FIT GUIDE // SIZING
         {%- else -%}
-          HEART BREAK KIDS APPAREL
+          {{ brand_name | upcase | escape }}
         {%- endif -%}
       </div>
-      <h1 class="hbk-collection-banner__title">{{ page.title | default: 'HEART BREAK KIDS' }}</h1>
+      <h1 class="hbk-collection-banner__title">{{ page.title | default: brand_name | escape }}</h1>
       {%- if is_contact -%}
-        <p class="hbk-collection-banner__desc">Questions about sizing, drops, wholesale, or an existing order? Reach out to the HBK crew directly.</p>
+        <p class="hbk-collection-banner__desc">{{ section.settings.contact_subtitle | default: 'Questions about sizing, drops, wholesale, or an existing order? Reach out to our crew directly.' | escape }}</p>
       {%- elsif is_tracking -%}
-        <p class="hbk-collection-banner__desc">Track your HBK package in real time or sign into your account to view your complete order history.</p>
+        <p class="hbk-collection-banner__desc">{{ section.settings.tracking_subtitle | default: 'Track your package in real time or sign into your account to view your complete order history.' | escape }}</p>
       {%- endif -%}
     </div>
 
@@ -57,40 +61,54 @@
           {% else %}
             <h2 class="hbk-page__card-title">GET IN TOUCH</h2>
             <p class="hbk-page__card-text">
-              Our Long Island team responds to all customer inquiries within 24–48 business hours. For faster order help, please include your order number (e.g., <strong>#HBK1042</strong>).
+              Our {{ brand_loc | escape }} team responds to all customer inquiries within 24&ndash;48 business hours. For faster order help, please include your order number.
             </p>
           {% endif %}
 
           <div class="hbk-contact-meta">
             <div class="hbk-contact-meta__item">
               <span class="hbk-contact-meta__label">ORIGIN</span>
-              <strong>Long Island, New York</strong>
+              <strong>{{ brand_loc | escape }}</strong>
             </div>
-            <div class="hbk-contact-meta__item">
-              <span class="hbk-contact-meta__label">ORDER STATUS</span>
-              <a href="/pages/order-tracking" class="hbk-inline-link">Track Your Shipment &rarr;</a>
-            </div>
-            <div class="hbk-contact-meta__item">
-              <span class="hbk-contact-meta__label">SIZING HELP</span>
-              <a href="/pages/size-chart" class="hbk-inline-link">View Size Chart &rarr;</a>
-            </div>
-            <div class="hbk-contact-meta__item">
-              <span class="hbk-contact-meta__label">SOCIALS</span>
-              <div class="hbk-footer__socials" style="margin-top:8px;">
-                <a href="{{ settings.social_instagram_url | default: 'https://instagram.com/heartbreakkidsapparel' }}" target="_blank" rel="noopener" aria-label="Instagram" class="hbk-social-link">
-                  {% render 'icon-instagram' %}
-                </a>
-                <a href="{{ settings.social_tiktok_url | default: 'https://www.tiktok.com/@heartbreakkids' }}" target="_blank" rel="noopener" aria-label="TikTok" class="hbk-social-link">
-                  {% render 'icon-tiktok' %}
-                </a>
-                <a href="{{ settings.social_facebook_url | default: 'https://web.facebook.com/people/Heartbreakkidsliapparel/61557323437335/' }}" target="_blank" rel="noopener" aria-label="Facebook" class="hbk-social-link">
-                  {% render 'icon-facebook' %}
-                </a>
-                <a href="{{ settings.social_pinterest_url | default: 'https://www.pinterest.com/heartbreakkidsli/' }}" target="_blank" rel="noopener" aria-label="Pinterest" class="hbk-social-link">
-                  {% render 'icon-pinterest' %}
-                </a>
+            {% if pages['order-tracking'] != blank %}
+              <div class="hbk-contact-meta__item">
+                <span class="hbk-contact-meta__label">ORDER STATUS</span>
+                <a href="{{ pages['order-tracking'].url }}" class="hbk-inline-link">Track Your Shipment &rarr;</a>
               </div>
-            </div>
+            {% endif %}
+            {% if pages['size-chart'] != blank %}
+              <div class="hbk-contact-meta__item">
+                <span class="hbk-contact-meta__label">SIZING HELP</span>
+                <a href="{{ pages['size-chart'].url }}" class="hbk-inline-link">View Size Chart &rarr;</a>
+              </div>
+            {% endif %}
+            {% if settings.social_instagram_url != blank or settings.social_tiktok_url != blank or settings.social_facebook_url != blank or settings.social_pinterest_url != blank %}
+              <div class="hbk-contact-meta__item">
+                <span class="hbk-contact-meta__label">SOCIALS</span>
+                <div class="hbk-footer__socials" style="margin-top:8px;">
+                  {% if settings.social_instagram_url != blank %}
+                    <a href="{{ settings.social_instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram" class="hbk-social-link">
+                      {% render 'icon-instagram' %}
+                    </a>
+                  {% endif %}
+                  {% if settings.social_tiktok_url != blank %}
+                    <a href="{{ settings.social_tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok" class="hbk-social-link">
+                      {% render 'icon-tiktok' %}
+                    </a>
+                  {% endif %}
+                  {% if settings.social_facebook_url != blank %}
+                    <a href="{{ settings.social_facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook" class="hbk-social-link">
+                      {% render 'icon-facebook' %}
+                    </a>
+                  {% endif %}
+                  {% if settings.social_pinterest_url != blank %}
+                    <a href="{{ settings.social_pinterest_url }}" target="_blank" rel="noopener" aria-label="Pinterest" class="hbk-social-link">
+                      {% render 'icon-pinterest' %}
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
           </div>
         </div>
 
@@ -99,7 +117,7 @@
           {% form 'contact', id: 'HbkContactForm', class: 'hbk-contact-form' %}
             {% if form.posted_successfully? %}
               <div class="hbk-form-alert hbk-form-alert--success" role="status">
-                <strong>MESSAGE SENT!</strong> Thanks for reaching out to Heart Break Kids. We'll get back to you shortly.
+                <strong>MESSAGE SENT!</strong> Thanks for reaching out to {{ shop.name | escape }}. We'll get back to you shortly.
               </div>
             {% endif %}
 
@@ -143,7 +161,7 @@
                 id="ContactFormOrder"
                 name="contact[order_number]"
                 class="hbk-form-input"
-                placeholder="#HBK0000"
+                placeholder="#1001"
               >
             </div>
 
@@ -175,54 +193,75 @@
               {{ page.content }}
             </div>
           {% else %}
-            <h2 class="hbk-story__title">MORE THAN A BRAND. IT’S A MOVEMENT.</h2>
+            <h2 class="hbk-story__title">MORE THAN A BRAND. IT&rsquo;S A MOVEMENT.</h2>
             <div class="hbk-story__text">
               <p>
-                Founded in <strong>2017</strong> by a group of young visionary entrepreneurs in <strong>Long Island, New York</strong>, Heart Break Kids was born out of a hunger to redefine East Coast street culture.
+                Founded in <strong>{{ brand_loc | escape }}</strong>, {{ shop.name | escape }} was born out of a hunger to redefine East Coast street culture.
               </p>
               <p>
-                When HBK first started, our passion for creating an authentic movement drove us to host community pop-ups, partner with local creators, and engineer standout apparel anchored by our iconic monster mascot eating a broken heart.
-              </p>
-              <p>
-                Every hoodie, sweatsuit, and tee is crafted with heavyweight fleece, precision embroidery, and distinctive graffiti art that invites you to join the HBK family.
+                Every hoodie, sweatsuit, and tee is crafted with heavyweight fleece, precision embroidery, and distinctive graphic art that invites you to join the family.
               </p>
             </div>
           {% endif %}
 
-          <div class="hbk-story__stats">
-            <div class="hbk-stat">
-              <span class="hbk-stat__num">2017</span>
-              <span class="hbk-stat__label">ESTABLISHED IN NY</span>
+          {% if section.settings.show_about_stats %}
+            <div class="hbk-story__stats">
+              <div class="hbk-stat">
+                <span class="hbk-stat__num">{{ section.settings.stat_1_num | default: '2017' | escape }}</span>
+                <span class="hbk-stat__label">{{ section.settings.stat_1_label | default: 'ESTABLISHED IN NY' | escape }}</span>
+              </div>
+              <div class="hbk-stat">
+                <span class="hbk-stat__num">{{ section.settings.stat_2_num | default: '50K+' | escape }}</span>
+                <span class="hbk-stat__label">{{ section.settings.stat_2_label | default: 'PIECES SHIPPED' | escape }}</span>
+              </div>
+              <div class="hbk-stat">
+                <span class="hbk-stat__num">{{ section.settings.stat_3_num | default: '100%' | escape }}</span>
+                <span class="hbk-stat__label">{{ section.settings.stat_3_label | default: 'INDEPENDENT HUSTLE' | escape }}</span>
+              </div>
             </div>
-            <div class="hbk-stat">
-              <span class="hbk-stat__num">50K+</span>
-              <span class="hbk-stat__label">PIECES SHIPPED</span>
-            </div>
-            <div class="hbk-stat">
-              <span class="hbk-stat__num">100%</span>
-              <span class="hbk-stat__label">INDEPENDENT HUSTLE</span>
-            </div>
-          </div>
+          {% endif %}
 
           <div class="hbk-page__cta-row">
-            <a href="/collections/new-arrivals" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
-            <a href="/collections" class="hbk-btn hbk-btn--outline">EXPLORE CATALOG</a>
+            <a href="{{ new_arrivals_url }}" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
+            <a href="{{ routes.collections_url }}" class="hbk-btn hbk-btn--outline">EXPLORE CATALOG</a>
           </div>
         </div>
 
         <div class="hbk-story__visual">
           <div class="hbk-story__frame">
-            <img
-              src="https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/HBK_BY_CRIOS_PHOTOGRAPHY_-389.jpg?v=1602956959"
-              alt="Heart Break Kids Apparel Long Island"
-              class="hbk-story__img"
-              loading="lazy"
-            >
+            {% if about_img != blank %}
+              <img
+                src="{{ about_img | image_url: width: 1000 }}"
+                alt="{{ shop.name | escape }}"
+                class="hbk-story__img"
+                loading="lazy"
+              >
+            {% elsif settings.logo != blank %}
+              <img
+                src="{{ settings.logo | image_url: width: 600 }}"
+                alt="{{ shop.name | escape }}"
+                class="hbk-story__img"
+                style="object-fit:contain;padding:64px;background:#111;"
+                loading="lazy"
+              >
+            {% else %}
+              <img
+                src="{{ 'hbk-logo.png' | asset_url }}"
+                alt="{{ shop.name | escape }}"
+                class="hbk-story__img"
+                style="object-fit:contain;padding:64px;background:#111;"
+                loading="lazy"
+              >
+            {% endif %}
             <div class="hbk-story__badge-float">
-              <img src="{{ 'hbk-logo.png' | asset_url }}" alt="HBK" width="52" height="52">
+              {% if settings.logo != blank %}
+                <img src="{{ settings.logo | image_url: width: 104 }}" alt="{{ shop.name | escape }}" width="52" height="52">
+              {% else %}
+                <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="52" height="52">
+              {% endif %}
               <div>
-                <strong>AUTHENTIC HBK</strong>
-                <span>LONG ISLAND ORIGINAL</span>
+                <strong>AUTHENTIC {{ brand_name | upcase | escape }}</strong>
+                <span>{{ brand_loc | upcase | escape }}</span>
               </div>
             </div>
           </div>
@@ -252,7 +291,7 @@
               </div>
             {% else %}
               <p class="hbk-page__card-text">
-                Enter the tracking number from your HBK shipping confirmation email to check live carrier updates.
+                Enter the tracking number from your shipping confirmation email to check live carrier updates.
               </p>
             {% endif %}
             <form class="hbk-contact-form" id="HbkTrackForm" onsubmit="event.preventDefault(); var num = document.getElementById('HbkTrackingNumber').value.trim(); if(num){ window.open('https://t.17track.net/en#nums=' + encodeURIComponent(num), '_blank', 'noopener'); }">
@@ -277,20 +316,24 @@
           <span class="hbk-tag hbk-tag--drop" style="margin-bottom: 14px;">ACCOUNT ORDERS</span>
           <h2 class="hbk-page__card-title">LOOKING FOR YOUR ORDER NUMBER?</h2>
           <p class="hbk-page__card-text">
-            Sign in to your HBK customer account to see all past orders, fulfillment statuses, and tracking links in one place.
+            Sign in to your customer account to see all past orders, fulfillment statuses, and tracking links in one place.
           </p>
           <div class="hbk-page__cta-row" style="margin-top: 24px;">
-            <a href="/account" class="hbk-btn hbk-btn--outline">VIEW ACCOUNT ORDERS &rarr;</a>
-            <a href="/pages/contact-us" class="hbk-btn hbk-btn--glass">NEED HELP? CONTACT US</a>
+            {% if shop.customer_accounts_enabled %}
+              <a href="{{ routes.account_url }}" class="hbk-btn hbk-btn--outline">VIEW ACCOUNT ORDERS &rarr;</a>
+            {% endif %}
+            {% if pages['contact-us'] != blank %}
+              <a href="{{ pages['contact-us'].url }}" class="hbk-btn hbk-btn--glass">NEED HELP? CONTACT US</a>
+            {% endif %}
           </div>
           <div class="hbk-contact-meta" style="margin-top: 28px;">
             <div class="hbk-contact-meta__item">
               <span class="hbk-contact-meta__label">PROCESSING TIME</span>
-              <strong>2–4 Business Days (Excl. Pre-Orders)</strong>
+              <strong>{{ section.settings.processing_time | default: '2–4 Business Days (Excl. Pre-Orders)' | escape }}</strong>
             </div>
             <div class="hbk-contact-meta__item">
               <span class="hbk-contact-meta__label">CARRIER UPDATES</span>
-              <strong>Allow 24 hrs after dispatch for first scan</strong>
+              <strong>{{ section.settings.carrier_note | default: 'Allow 24 hrs after dispatch for first scan' | escape }}</strong>
             </div>
           </div>
         </div>
@@ -304,27 +347,39 @@
         </div>
       {% elsif page_handle contains 'event' %}
         <div class="hbk-page__card hbk-page__card--centered" style="text-align: center;">
-          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="Heart Break Kids Events" width="88" height="88" style="margin: 0 auto 20px;">
-          <span class="hbk-tag hbk-tag--lime" style="margin-bottom: 14px;">LONG ISLAND • NY</span>
+          {% if settings.logo != blank %}
+            <img src="{{ settings.logo | image_url: width: 176 }}" alt="{{ shop.name | escape }} Events" width="88" height="88" style="margin: 0 auto 20px;">
+          {% else %}
+            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }} Events" width="88" height="88" style="margin: 0 auto 20px;">
+          {% endif %}
+          <span class="hbk-tag hbk-tag--lime" style="margin-bottom: 14px;">{{ brand_loc | upcase | escape }}</span>
           <h2 class="hbk-page__card-title">STAY TUNED FOR THE NEXT EVENT</h2>
           <p class="hbk-page__card-text" style="max-width: 560px; margin: 0 auto 26px;">
-            New pop-up shops, community showcases, and drop parties are on the way. Follow us on Instagram for early event announcements and secret locations.
+            New pop-up shops, community showcases, and drop parties are on the way. Follow us on social media for early event announcements and secret locations.
           </p>
           <div class="hbk-page__cta-row" style="justify-content: center; margin-top: 0;">
-            <a href="/collections/new-arrivals" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
-            <a href="{{ settings.social_instagram_url | default: 'https://instagram.com/heartbreakkidsapparel' }}" target="_blank" rel="noopener" class="hbk-btn hbk-btn--outline">FOLLOW @HEARTBREAKKIDSAPPAREL</a>
+            <a href="{{ new_arrivals_url }}" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
+            {% if settings.social_instagram_url != blank %}
+              <a href="{{ settings.social_instagram_url }}" target="_blank" rel="noopener" class="hbk-btn hbk-btn--outline">FOLLOW ON INSTAGRAM</a>
+            {% endif %}
           </div>
         </div>
       {% else %}
         <div class="hbk-page__card hbk-page__card--centered" style="text-align: center;">
-          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="Heart Break Kids" width="80" height="80" style="margin: 0 auto 18px;">
+          {% if settings.logo != blank %}
+            <img src="{{ settings.logo | image_url: width: 160 }}" alt="{{ shop.name | escape }}" width="80" height="80" style="margin: 0 auto 18px;">
+          {% else %}
+            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="80" height="80" style="margin: 0 auto 18px;">
+          {% endif %}
           <h2 class="hbk-page__card-title">COMING SOON</h2>
           <p class="hbk-page__card-text" style="max-width: 520px; margin: 0 auto 24px;">
             Details for this page are being updated. Explore our latest drops or reach out to our team if you need anything in the meantime.
           </p>
           <div class="hbk-page__cta-row" style="justify-content: center; margin-top: 0;">
-            <a href="/collections/new-arrivals" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
-            <a href="/pages/contact-us" class="hbk-btn hbk-btn--outline">CONTACT US</a>
+            <a href="{{ new_arrivals_url }}" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
+            {% if pages['contact-us'] != blank %}
+              <a href="{{ pages['contact-us'].url }}" class="hbk-btn hbk-btn--outline">CONTACT US</a>
+            {% endif %}
           </div>
         </div>
       {% endif %}
@@ -335,6 +390,86 @@
 {% schema %}
 {
   "name": "Main Page",
-  "settings": []
+  "settings": [
+    {
+      "type": "header",
+      "content": "About Page Settings"
+    },
+    {
+      "type": "image_picker",
+      "id": "about_image",
+      "label": "About Page Feature Image (defaults to collection image)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_about_stats",
+      "label": "Show Brand Stats on About Page",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "stat_1_num",
+      "label": "Stat 1 Number",
+      "default": "2017"
+    },
+    {
+      "type": "text",
+      "id": "stat_1_label",
+      "label": "Stat 1 Label",
+      "default": "ESTABLISHED IN NY"
+    },
+    {
+      "type": "text",
+      "id": "stat_2_num",
+      "label": "Stat 2 Number",
+      "default": "50K+"
+    },
+    {
+      "type": "text",
+      "id": "stat_2_label",
+      "label": "Stat 2 Label",
+      "default": "PIECES SHIPPED"
+    },
+    {
+      "type": "text",
+      "id": "stat_3_num",
+      "label": "Stat 3 Number",
+      "default": "100%"
+    },
+    {
+      "type": "text",
+      "id": "stat_3_label",
+      "label": "Stat 3 Label",
+      "default": "INDEPENDENT HUSTLE"
+    },
+    {
+      "type": "header",
+      "content": "Contact & Tracking Settings"
+    },
+    {
+      "type": "text",
+      "id": "contact_subtitle",
+      "label": "Contact Page Subtitle",
+      "default": "Questions about sizing, drops, wholesale, or an existing order? Reach out to our crew directly."
+    },
+    {
+      "type": "text",
+      "id": "tracking_subtitle",
+      "label": "Order Tracking Subtitle",
+      "default": "Track your package in real time or sign into your account to view your complete order history."
+    },
+    {
+      "type": "text",
+      "id": "processing_time",
+      "label": "Order Processing Time Note",
+      "default": "2–4 Business Days (Excl. Pre-Orders)"
+    },
+    {
+      "type": "text",
+      "id": "carrier_note",
+      "label": "Carrier Scan Note",
+      "default": "Allow 24 hrs after dispatch for first scan"
+    }
+  ]
 }
 {% endschema %}

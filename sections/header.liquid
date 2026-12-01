@@ -1,9 +1,13 @@
 {% comment %}
   Header Section
-  Features: Unified single-row navigation (Logo Left | All 8 Links Unified Center | Utility Actions Right), Catalog dropdown, and mobile drawer.
+  Dynamic single-row navigation: pulls from Shopify Navigation Menu (section.settings.main_menu)
+  with nested dropdown support and automatic fallback to core store pages.
 {% endcomment %}
 
 {%- assign current_path = request.path -%}
+{%- assign nav_menu = linklists[section.settings.main_menu] -%}
+{%- assign brand_title = settings.brand_name | default: shop.name -%}
+{%- assign brand_sub = settings.brand_location -%}
 
 <header class="hbk-header" id="HbkHeader">
   <div class="hbk-container hbk-header__inner">
@@ -16,78 +20,110 @@
 
     <!-- Brand Logo (Left on Desktop, Center on Mobile) -->
     <div class="hbk-header__logo">
-      <a href="/" class="hbk-logo-link" aria-label="Heart Break Kids Apparel Homepage">
+      <a href="{{ routes.root_url }}" class="hbk-logo-link" aria-label="{{ shop.name | escape }}">
         <div class="hbk-logo-icon">
-          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="Heart Break Kids Monster Logo" width="54" height="54">
+          {% if settings.logo != blank %}
+            <img src="{{ settings.logo | image_url: width: 160 }}" alt="{{ shop.name | escape }}" width="54" height="54">
+          {% else %}
+            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="54" height="54">
+          {% endif %}
         </div>
         <div class="hbk-logo-text">
-          <span class="hbk-logo-text__title">HEART BREAK KIDS</span>
-          <span class="hbk-logo-text__subtitle">LONG ISLAND • NY</span>
+          <span class="hbk-logo-text__title">{{ brand_title | escape }}</span>
+          {% if brand_sub != blank %}
+            <span class="hbk-logo-text__subtitle">{{ brand_sub | escape }}</span>
+          {% endif %}
         </div>
       </a>
     </div>
 
-    <!-- Unified Single-Row Desktop Navigation (Center) -->
+    <!-- Unified Single-Row Desktop Navigation (Dynamic from Shopify Menu) -->
     <nav class="hbk-header__nav hbk-header__nav--desktop" aria-label="Main Navigation">
       <ul class="hbk-nav-list">
-        <li class="hbk-nav-item">
-          <a href="/" class="hbk-nav-link {% if current_path == '/' %}active{% endif %}">HOME</a>
-        </li>
-        <li class="hbk-nav-item">
-          <a href="/collections/new-arrivals" class="hbk-nav-link {% if current_path == '/collections/new-arrivals' %}active{% endif %}">NEW ARRIVALS</a>
-        </li>
-        <li class="hbk-nav-item">
-          <a href="/collections/kids" class="hbk-nav-link {% if current_path == '/collections/kids' %}active{% endif %}">KIDS</a>
-        </li>
-        <li class="hbk-nav-item hbk-has-dropdown">
-          <a href="/collections" class="hbk-nav-link {% if current_path == '/collections' or current_path == '/collections/all' %}active{% endif %}">
-            CATALOG
-            {% render 'icon-chevron' %}
-          </a>
-          <div class="hbk-dropdown">
-            <a href="/collections" class="hbk-dropdown-link">Full Catalog</a>
-            <a href="/collections/new-arrivals" class="hbk-dropdown-link">New Arrivals</a>
-            <a href="/collections/hoodie-1" class="hbk-dropdown-link">Hoodies</a>
-            <a href="/collections/exlusive-monster-hoodies" class="hbk-dropdown-link">Exclusive Monster Hoodies</a>
-            <a href="/collections/t-shirts" class="hbk-dropdown-link">Shirts</a>
-            <a href="/collections/tees" class="hbk-dropdown-link">Sweatsuits</a>
-            <a href="/collections/heartbreakkids" class="hbk-dropdown-link">Shorts</a>
-            <a href="/collections/crewnecks" class="hbk-dropdown-link">Crewnecks</a>
-            <a href="/collections/joggers" class="hbk-dropdown-link">Joggers</a>
-            <a href="/collections/sweatpants" class="hbk-dropdown-link">Sweatpants</a>
-            <a href="/collections/tracksuit" class="hbk-dropdown-link">Tracksuit</a>
-            <a href="/collections/kids" class="hbk-dropdown-link">Kids</a>
-            <a href="/collections/hbk-accessories" class="hbk-dropdown-link">Accessories</a>
-          </div>
-        </li>
-        <li class="hbk-nav-item">
-          <a href="/pages/events" class="hbk-nav-link {% if current_path == '/pages/events' %}active{% endif %}">EVENTS</a>
-        </li>
-        <li class="hbk-nav-item">
-          <a href="/pages/order-tracking" class="hbk-nav-link {% if current_path == '/pages/order-tracking' %}active{% endif %}">ORDER TRACKING</a>
-        </li>
-        <li class="hbk-nav-item">
-          <a href="/pages/about-us" class="hbk-nav-link {% if current_path == '/pages/about-us' %}active{% endif %}">ABOUT US</a>
-        </li>
-        <li class="hbk-nav-item">
-          <a href="/pages/contact-us" class="hbk-nav-link {% if current_path == '/pages/contact-us' %}active{% endif %}">CONTACT US</a>
-        </li>
+        {% if nav_menu != blank and nav_menu.links.size > 0 %}
+          {% for link in nav_menu.links %}
+            {%- assign has_children = false -%}
+            {%- if link.links.size > 0 -%}
+              {%- assign has_children = true -%}
+            {%- elsif link.url == '/collections' and section.settings.auto_catalog_dropdown -%}
+              {%- assign has_children = true -%}
+            {%- endif -%}
+            <li class="hbk-nav-item {% if has_children %}hbk-has-dropdown{% endif %}">
+              <a href="{{ link.url }}" class="hbk-nav-link {% if link.active or current_path == link.url %}active{% endif %}">
+                {{ link.title | upcase | escape }}
+                {% if has_children %}{% render 'icon-chevron' %}{% endif %}
+              </a>
+              {% if link.links.size > 0 %}
+                <div class="hbk-dropdown">
+                  {% for child in link.links %}
+                    <a href="{{ child.url }}" class="hbk-dropdown-link">{{ child.title | escape }}</a>
+                  {% endfor %}
+                </div>
+              {% elsif link.url == '/collections' and section.settings.auto_catalog_dropdown %}
+                <div class="hbk-dropdown">
+                  <a href="/collections" class="hbk-dropdown-link">Full Catalog</a>
+                  {% for col in collections limit: 12 %}
+                    {% if col.all_products_count > 0 %}
+                      <a href="{{ col.url }}" class="hbk-dropdown-link">{{ col.title | escape }}</a>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        {% else %}
+          <!-- Default Fallback Links (if no Shopify menu selected) -->
+          <li class="hbk-nav-item">
+            <a href="{{ routes.root_url }}" class="hbk-nav-link {% if current_path == '/' %}active{% endif %}">HOME</a>
+          </li>
+          <li class="hbk-nav-item">
+            <a href="/collections/new-arrivals" class="hbk-nav-link {% if current_path == '/collections/new-arrivals' %}active{% endif %}">NEW ARRIVALS</a>
+          </li>
+          <li class="hbk-nav-item">
+            <a href="/collections/kids" class="hbk-nav-link {% if current_path == '/collections/kids' %}active{% endif %}">KIDS</a>
+          </li>
+          <li class="hbk-nav-item hbk-has-dropdown">
+            <a href="/collections" class="hbk-nav-link {% if current_path == '/collections' or current_path == '/collections/all' %}active{% endif %}">
+              CATALOG
+              {% render 'icon-chevron' %}
+            </a>
+            <div class="hbk-dropdown">
+              <a href="/collections" class="hbk-dropdown-link">Full Catalog</a>
+              {% for col in collections limit: 12 %}
+                {% if col.all_products_count > 0 %}
+                  <a href="{{ col.url }}" class="hbk-dropdown-link">{{ col.title | escape }}</a>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </li>
+          <li class="hbk-nav-item">
+            <a href="/pages/events" class="hbk-nav-link {% if current_path == '/pages/events' %}active{% endif %}">EVENTS</a>
+          </li>
+          <li class="hbk-nav-item">
+            <a href="/pages/order-tracking" class="hbk-nav-link {% if current_path == '/pages/order-tracking' %}active{% endif %}">ORDER TRACKING</a>
+          </li>
+          <li class="hbk-nav-item">
+            <a href="/pages/about-us" class="hbk-nav-link {% if current_path == '/pages/about-us' %}active{% endif %}">ABOUT US</a>
+          </li>
+          <li class="hbk-nav-item">
+            <a href="/pages/contact-us" class="hbk-nav-link {% if current_path == '/pages/contact-us' %}active{% endif %}">CONTACT US</a>
+          </li>
+        {% endif %}
       </ul>
     </nav>
 
     <!-- Utility Actions (Right) -->
     <div class="hbk-header__actions">
-      <!-- Search Button -->
       <button type="button" class="hbk-icon-btn js-toggle-search" aria-label="Search store">
         {% render 'icon-search' %}
       </button>
 
-      <!-- Customer Account Link -->
-      <a href="/account" class="hbk-icon-btn hbk-hide-mobile" aria-label="Account">
-        {% render 'icon-user' %}
-      </a>
+      {% if shop.customer_accounts_enabled %}
+        <a href="{{ routes.account_url }}" class="hbk-icon-btn hbk-hide-mobile" aria-label="Account">
+          {% render 'icon-user' %}
+        </a>
+      {% endif %}
 
-      <!-- Slide-Out Cart Trigger -->
       <button type="button" class="hbk-icon-btn hbk-cart-trigger js-toggle-cart" aria-label="Open cart drawer" id="HbkCartBtn">
         {% render 'icon-cart' %}
         <span class="hbk-cart-badge" id="HbkCartCount">{{ cart.item_count | default: 0 }}</span>
@@ -102,8 +138,12 @@
   <div class="hbk-mobile-drawer__content">
     <div class="hbk-mobile-drawer__header">
       <div class="hbk-mobile-drawer__brand">
-        <img src="{{ 'hbk-logo.png' | asset_url }}" alt="HBK" width="42" height="42">
-        <span>HBK APPAREL</span>
+        {% if settings.logo != blank %}
+          <img src="{{ settings.logo | image_url: width: 120 }}" alt="{{ shop.name | escape }}" width="42" height="42">
+        {% else %}
+          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="42" height="42">
+        {% endif %}
+        <span>{{ brand_title | escape }}</span>
       </div>
       <button type="button" class="hbk-icon-btn js-toggle-menu" aria-label="Close menu">
         {% render 'icon-close' %}
@@ -112,25 +152,41 @@
 
     <nav class="hbk-mobile-nav">
       <ul class="hbk-mobile-nav__list">
-        <li><a href="/" class="hbk-mobile-nav__link {% if current_path == '/' %}active{% endif %}">HOME</a></li>
-        <li><a href="/collections/new-arrivals" class="hbk-mobile-nav__link {% if current_path == '/collections/new-arrivals' %}active{% endif %}">NEW ARRIVALS</a></li>
-        <li><a href="/collections/kids" class="hbk-mobile-nav__link {% if current_path == '/collections/kids' %}active{% endif %}">KIDS</a></li>
-        <li><a href="/collections" class="hbk-mobile-nav__link {% if current_path == '/collections' %}active{% endif %}">CATALOG</a></li>
-        <li><a href="/pages/events" class="hbk-mobile-nav__link {% if current_path == '/pages/events' %}active{% endif %}">EVENTS</a></li>
-        <li><a href="/pages/order-tracking" class="hbk-mobile-nav__link {% if current_path == '/pages/order-tracking' %}active{% endif %}">ORDER TRACKING</a></li>
-        <li><a href="/pages/about-us" class="hbk-mobile-nav__link {% if current_path == '/pages/about-us' %}active{% endif %}">ABOUT US</a></li>
-        <li><a href="/pages/contact-us" class="hbk-mobile-nav__link {% if current_path == '/pages/contact-us' %}active{% endif %}">CONTACT US</a></li>
+        {% if nav_menu != blank and nav_menu.links.size > 0 %}
+          {% for link in nav_menu.links %}
+            <li>
+              <a href="{{ link.url }}" class="hbk-mobile-nav__link {% if link.active or current_path == link.url %}active{% endif %}">
+                {{ link.title | upcase | escape }}
+              </a>
+            </li>
+          {% endfor %}
+        {% else %}
+          <li><a href="{{ routes.root_url }}" class="hbk-mobile-nav__link {% if current_path == '/' %}active{% endif %}">HOME</a></li>
+          <li><a href="/collections/new-arrivals" class="hbk-mobile-nav__link {% if current_path == '/collections/new-arrivals' %}active{% endif %}">NEW ARRIVALS</a></li>
+          <li><a href="/collections/kids" class="hbk-mobile-nav__link {% if current_path == '/collections/kids' %}active{% endif %}">KIDS</a></li>
+          <li><a href="/collections" class="hbk-mobile-nav__link {% if current_path == '/collections' %}active{% endif %}">CATALOG</a></li>
+          <li><a href="/pages/events" class="hbk-mobile-nav__link {% if current_path == '/pages/events' %}active{% endif %}">EVENTS</a></li>
+          <li><a href="/pages/order-tracking" class="hbk-mobile-nav__link {% if current_path == '/pages/order-tracking' %}active{% endif %}">ORDER TRACKING</a></li>
+          <li><a href="/pages/about-us" class="hbk-mobile-nav__link {% if current_path == '/pages/about-us' %}active{% endif %}">ABOUT US</a></li>
+          <li><a href="/pages/contact-us" class="hbk-mobile-nav__link {% if current_path == '/pages/contact-us' %}active{% endif %}">CONTACT US</a></li>
+        {% endif %}
       </ul>
     </nav>
 
     <div class="hbk-mobile-drawer__footer">
       <div class="hbk-mobile-drawer__meta">
-        <a href="/account" class="hbk-btn hbk-btn--outline hbk-btn--full">CUSTOMER ACCOUNT</a>
-        <a href="/pages/size-chart" class="hbk-mobile-link">SIZE CHART</a>
+        {% if shop.customer_accounts_enabled %}
+          <a href="{{ routes.account_url }}" class="hbk-btn hbk-btn--outline hbk-btn--full">CUSTOMER ACCOUNT</a>
+        {% endif %}
+        {% if pages['size-chart'] != blank %}
+          <a href="{{ pages['size-chart'].url }}" class="hbk-mobile-link">SIZE CHART</a>
+        {% endif %}
       </div>
-      <div class="hbk-mobile-drawer__promo">
-        <span class="hbk-tag hbk-tag--lime">PROMO</span> Use Code <strong>HBK25</strong> for 25% Off
-      </div>
+      {% if settings.promo_code != blank %}
+        <div class="hbk-mobile-drawer__promo">
+          <span class="hbk-tag hbk-tag--lime">PROMO</span> Use Code <strong>{{ settings.promo_code | escape }}</strong>{% if settings.promo_description != blank %} for {{ settings.promo_description | escape }}{% endif %}
+        </div>
+      {% endif %}
     </div>
   </div>
 </div>
@@ -144,6 +200,12 @@
       "id": "main_menu",
       "label": "Main Navigation Menu",
       "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_catalog_dropdown",
+      "label": "Auto-populate Catalog dropdown with store collections",
+      "default": true
     }
   ]
 }

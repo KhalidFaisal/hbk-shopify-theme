@@ -1,5 +1,7 @@
 {
   "current": {
+    "brand_name": "HEART BREAK KIDS",
+    "brand_location": "LONG ISLAND • NY",
     "color_bg": "#0C0C0E",
     "color_surface": "#16161A",
     "color_primary_accent": "#FF2A4D",
@@ -7,8 +9,11 @@
     "color_text_primary": "#FFFFFF",
     "color_text_muted": "#8E8E93",
     "free_shipping_threshold": 75,
+    "promo_code": "HBK25",
+    "promo_description": "25% Off Sitewide",
     "enable_cart_drawer": true,
     "enable_cart_upsells": true,
+    "popular_search_terms": "Monster, Graffiti, Hoodie, Sweatsuit, Kids",
     "social_instagram_url": "https://instagram.com/heartbreakkidsapparel",
     "social_tiktok_url": "https://www.tiktok.com/@heartbreakkids",
     "social_facebook_url": "https://web.facebook.com/people/Heartbreakkidsliapparel/61557323437335/",

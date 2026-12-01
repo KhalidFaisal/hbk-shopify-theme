@@ -1,26 +1,42 @@
 {% comment %}
   Drop Ticker Section
-  Continuous scrolling hype marquee with HBK monster icon separators.
+  Continuous scrolling hype marquee with dynamic logo and configurable messages.
 {% endcomment %}
+
+{%- assign threshold = settings.free_shipping_threshold | default: 75 -%}
+{%- assign currency_sym = cart.currency.symbol | default: '$' -%}
+{%- capture default_shipping_msg -%}FREE US SHIPPING OVER {{ currency_sym }}{{ threshold }}{%- endcapture -%}
+{%- assign item_1 = section.settings.text_1 | default: 'LONG ISLAND ORIGINALS' -%}
+{%- assign item_2 = section.settings.text_2 | default: 'LIMITED RUN DROPS' -%}
+{%- assign item_3 = section.settings.text_3 | default: 'AUTHENTIC STREETWEAR' -%}
+{%- assign item_4 = section.settings.text_4 | default: default_shipping_msg -%}
 
 <div class="hbk-ticker">
   <div class="hbk-ticker__track">
     {% for i in (1..6) %}
       <div class="hbk-ticker__item">
-        <img src="{{ 'hbk-logo.png' | asset_url }}" alt="HBK" class="hbk-ticker__icon" width="32" height="32">
-        <span>LONG ISLAND ORIGINALS</span>
+        {% if settings.logo != blank %}
+          <img src="{{ settings.logo | image_url: width: 64 }}" alt="{{ shop.name | escape }}" class="hbk-ticker__icon" width="32" height="32">
+        {% else %}
+          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" class="hbk-ticker__icon" width="32" height="32">
+        {% endif %}
+        <span>{{ item_1 | escape }}</span>
       </div>
       <div class="hbk-ticker__item">
-        <span class="hbk-ticker__star">★</span>
-        <span>LIMITED RUN DROPS</span>
+        <span class="hbk-ticker__star">&bull;</span>
+        <span>{{ item_2 | escape }}</span>
       </div>
       <div class="hbk-ticker__item">
-        <img src="{{ 'hbk-logo.png' | asset_url }}" alt="HBK" class="hbk-ticker__icon" width="32" height="32">
-        <span>AUTHENTIC STREETWEAR</span>
+        {% if settings.logo != blank %}
+          <img src="{{ settings.logo | image_url: width: 64 }}" alt="{{ shop.name | escape }}" class="hbk-ticker__icon" width="32" height="32">
+        {% else %}
+          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" class="hbk-ticker__icon" width="32" height="32">
+        {% endif %}
+        <span>{{ item_3 | escape }}</span>
       </div>
       <div class="hbk-ticker__item">
-        <span class="hbk-ticker__star">★</span>
-        <span>FREE US SHIPPING OVER $75</span>
+        <span class="hbk-ticker__star">&bull;</span>
+        <span>{{ item_4 | escape }}</span>
       </div>
     {% endfor %}
   </div>
@@ -29,7 +45,31 @@
 {% schema %}
 {
   "name": "Drop Ticker",
-  "settings": [],
+  "settings": [
+    {
+      "type": "text",
+      "id": "text_1",
+      "label": "Ticker Item 1",
+      "default": "LONG ISLAND ORIGINALS"
+    },
+    {
+      "type": "text",
+      "id": "text_2",
+      "label": "Ticker Item 2",
+      "default": "LIMITED RUN DROPS"
+    },
+    {
+      "type": "text",
+      "id": "text_3",
+      "label": "Ticker Item 3",
+      "default": "AUTHENTIC STREETWEAR"
+    },
+    {
+      "type": "text",
+      "id": "text_4",
+      "label": "Ticker Item 4 (blank uses global Free Shipping Threshold)"
+    }
+  ],
   "presets": [
     {
       "name": "Drop Ticker"

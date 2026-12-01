@@ -2,10 +2,37 @@
   {
     "name": "theme_info",
     "theme_name": "Heart Break Kids OS 2.0",
-    "theme_version": "2.0.0",
+    "theme_version": "2.1.0",
     "theme_author": "Antigravity Creative",
     "theme_documentation_url": "https://heartbreakkidsli.com",
     "theme_support_url": "https://heartbreakkidsli.com"
+  },
+  {
+    "name": "Brand Identity & Logo",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Store Logo"
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon Image"
+      },
+      {
+        "type": "text",
+        "id": "brand_name",
+        "label": "Brand Display Name (defaults to Store Name)",
+        "default": "HEART BREAK KIDS"
+      },
+      {
+        "type": "text",
+        "id": "brand_location",
+        "label": "Brand Subtitle / Location",
+        "default": "LONG ISLAND • NY"
+      }
+    ]
   },
   {
     "name": "Colors & Aesthetics",
@@ -49,13 +76,25 @@
     ]
   },
   {
-    "name": "Cart & Shipping Settings",
+    "name": "Promotions, Cart & Search",
     "settings": [
       {
         "type": "number",
         "id": "free_shipping_threshold",
-        "label": "Free Shipping Threshold ($)",
+        "label": "Free Shipping Threshold",
         "default": 75
+      },
+      {
+        "type": "text",
+        "id": "promo_code",
+        "label": "Active Promo Code (leave blank to hide promo chips)",
+        "default": "HBK25"
+      },
+      {
+        "type": "text",
+        "id": "promo_description",
+        "label": "Promo Code Offer Text",
+        "default": "25% Off Sitewide"
       },
       {
         "type": "checkbox",
@@ -66,8 +105,14 @@
       {
         "type": "checkbox",
         "id": "enable_cart_upsells",
-        "label": "Enable 1-Click In-Cart Upsells",
+        "label": "Enable Dynamic Discounted Product Offer in Cart",
         "default": true
+      },
+      {
+        "type": "text",
+        "id": "popular_search_terms",
+        "label": "Popular Search Terms (comma-separated)",
+        "default": "Monster, Graffiti, Hoodie, Sweatsuit, Kids"
       }
     ]
   },

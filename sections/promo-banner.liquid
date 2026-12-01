@@ -1,31 +1,48 @@
 {% comment %}
   Promo Banner Section
-  Streetwear high-contrast campaign section for sitewide discount & model showcases.
+  100% Dynamic: pulls promo code from section or global settings, editable copy/CTA, and dynamic campaign image.
 {% endcomment %}
+
+{%- assign active_code = section.settings.promo_code | default: settings.promo_code -%}
+{%- assign promo_img = section.settings.image | default: collections['tees'].featured_image | default: collections.all.products.first.featured_image -%}
 
 <section class="hbk-promo" id="HbkPromo">
   <div class="hbk-container">
     <div class="hbk-promo__card">
       <div class="hbk-promo__content">
-        <span class="hbk-tag hbk-tag--lime">EXCLUSIVE PROMO</span>
-        <h2 class="hbk-promo__title">GET 25% OFF YOUR NEXT DROP</h2>
+        {% if section.settings.tag != blank %}
+          <span class="hbk-tag hbk-tag--lime">{{ section.settings.tag | escape }}</span>
+        {% endif %}
+        <h2 class="hbk-promo__title">{{ section.settings.heading | default: 'EXCLUSIVE DROP OFFER' | escape }}</h2>
         <p class="hbk-promo__desc">
-          Apply code <strong class="hbk-code-highlight">HBK25</strong> at checkout. Valid across all sweatsuits, hoodies, and signature monster club tees.
+          {% if section.settings.description != blank %}
+            {{ section.settings.description | escape }}
+          {% elsif active_code != blank %}
+            Apply code <strong class="hbk-code-highlight">{{ active_code | escape }}</strong> at checkout{% if settings.promo_description != blank %} for {{ settings.promo_description | escape }}{% endif %}.
+          {% else %}
+            Explore our latest limited-edition streetwear drops engineered for everyday wear.
+          {% endif %}
         </p>
         <div class="hbk-promo__actions">
-          <button type="button" class="hbk-btn hbk-btn--primary js-copy-code" data-code="HBK25">
-            <span class="js-copy-text">COPY CODE: HBK25</span>
-          </button>
-          <a href="/collections/all" class="hbk-btn hbk-btn--glass">SHOP NOW</a>
+          {% if active_code != blank %}
+            <button type="button" class="hbk-btn hbk-btn--primary js-copy-code" data-code="{{ active_code | escape }}">
+              <span class="js-copy-text">COPY CODE: {{ active_code | escape }}</span>
+            </button>
+          {% endif %}
+          <a href="{{ section.settings.button_link | default: '/collections/new-arrivals' }}" class="hbk-btn hbk-btn--glass">
+            {{ section.settings.button_text | default: 'SHOP NOW' | escape }}
+          </a>
         </div>
       </div>
       <div class="hbk-promo__image-wrap">
-        <img 
-          src="https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/HBK_BY_CRIOS_PHOTOGRAPHY_-199.jpg?v=1602955387" 
-          alt="HBK Streetwear Models"
-          class="hbk-promo__img"
-          loading="lazy"
-        >
+        {% if promo_img != blank %}
+          <img 
+            src="{{ promo_img | image_url: width: 1200 }}" 
+            alt="{{ section.settings.heading | default: shop.name | escape }}"
+            class="hbk-promo__img"
+            loading="lazy"
+          >
+        {% endif %}
       </div>
     </div>
   </div>
@@ -34,7 +51,46 @@
 {% schema %}
 {
   "name": "Promo Banner",
-  "settings": [],
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Badge Tag",
+      "default": "EXCLUSIVE PROMO"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "GET 25% OFF YOUR NEXT DROP"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description (blank auto-fills with active Promo Code)"
+    },
+    {
+      "type": "text",
+      "id": "promo_code",
+      "label": "Promo Code Override (blank uses global Promo Code setting)"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "SHOP NOW"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Campaign Image (blank uses store collection photo)"
+    }
+  ],
   "presets": [
     {
       "name": "Promo Banner"
