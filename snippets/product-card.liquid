@@ -178,5 +178,31 @@
         </div>
       {% endif %}
     {% endfor %}
+
+    <!-- Always-Visible Quick Add To Cart Button -->
+    <div class="hbk-card__cta">
+      {% if product.available and current_variant.available %}
+        <button
+          type="button"
+          class="hbk-card__add-btn js-quick-add"
+          data-variant-id="{{ current_variant.id }}"
+          data-product-title="{{ product.title | escape }}"
+          data-variant-title="{{ current_variant.title | escape }}"
+          data-price="{{ current_variant.price | money }}"
+          data-img="{% if featured_media %}{{ featured_media | image_url: width: 200 }}{% endif %}"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span>QUICK ADD</span>
+        </button>
+      {% else %}
+        <button type="button" class="hbk-card__add-btn hbk-card__add-btn--soldout" disabled>
+          SOLD OUT
+        </button>
+      {% endif %}
+    </div>
   </div>
 </div>

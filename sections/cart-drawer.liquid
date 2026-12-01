@@ -73,25 +73,67 @@
       {% endif %}
     </div>
 
-    <!-- 1-Click In-Cart Upsell Module -->
-    <div class="hbk-cart-upsell" id="HbkCartUpsell">
-      <div class="hbk-cart-upsell__title">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-        </svg>
-        <span>COMPLETE YOUR FIT (SPECIAL OFFER)</span>
-      </div>
-      <div class="hbk-cart-upsell__item">
-        <img src="https://heartbreakkidsli.com/cdn/shop/files/ezgif.com-resize_360x.webp" alt="HBK Mystery Sticker Pack" width="50" height="50" onerror="this.src='{{ 'hbk-logo.png' | asset_url }}'">
-        <div class="hbk-cart-upsell__info">
-          <strong>HBK Die-Cut Vinyl Sticker Pack</strong>
-          <span>$8.00 <s class="hbk-text-muted">$15.00</s></span>
+    <!-- Dynamic Discounted Products Upsell Module (Pulled Directly from Shopify) -->
+    {%- assign cart_product_ids = cart.items | map: 'product_id' -%}
+    {%- assign discounted_count = 0 -%}
+    {%- capture discounted_items_html -%}
+      {%- for prod in collections.all.products limit: 50 -%}
+        {%- if prod.available and prod.compare_at_price > prod.price -%}
+          {%- unless cart_product_ids contains prod.id -%}
+            {%- assign upsell_variant = prod.selected_or_first_available_variant -%}
+            {%- if upsell_variant and upsell_variant.available -%}
+              {%- assign discounted_count = discounted_count | plus: 1 -%}
+              {%- assign pct_off = prod.compare_at_price | minus: prod.price | times: 100 | divided_by: prod.compare_at_price -%}
+              <div class="hbk-cart-upsell__item">
+                <a href="{{ prod.url }}" class="hbk-cart-upsell__thumb">
+                  {% if prod.featured_media %}
+                    <img src="{{ prod.featured_media | image_url: width: 120 }}" alt="{{ prod.title | escape }}" width="52" height="60" loading="lazy">
+                  {% else %}
+                    <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ prod.title | escape }}" width="52" height="60" loading="lazy">
+                  {% endif %}
+                </a>
+                <div class="hbk-cart-upsell__info">
+                  <a href="{{ prod.url }}" class="hbk-cart-upsell__name">{{ prod.title | escape }}</a>
+                  <span class="hbk-cart-upsell__prices">
+                    {{ upsell_variant.price | money }}
+                    <s class="hbk-text-muted">{{ prod.compare_at_price | money }}</s>
+                    {% if pct_off > 0 %}
+                      <span class="hbk-cart-upsell__save">-{{ pct_off }}%</span>
+                    {% endif %}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  class="hbk-btn hbk-btn--sm hbk-btn--lime js-add-upsell"
+                  data-variant-id="{{ upsell_variant.id }}"
+                  data-product-title="{{ prod.title | escape }}"
+                  data-variant-title="{{ upsell_variant.title | escape }}"
+                  data-price="{{ upsell_variant.price | money }}"
+                  data-img="{% if prod.featured_media %}{{ prod.featured_media | image_url: width: 200 }}{% endif %}"
+                >
+                  + ADD
+                </button>
+              </div>
+              {%- if discounted_count >= 2 -%}{%- break -%}{%- endif -%}
+            {%- endif -%}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+
+    {% if discounted_count > 0 %}
+      <div class="hbk-cart-upsell" id="HbkCartUpsell">
+        <div class="hbk-cart-upsell__title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>ON SALE NOW &mdash; SPECIAL OFFERS</span>
         </div>
-        <button type="button" class="hbk-btn hbk-btn--sm hbk-btn--lime js-add-upsell" data-upsell-id="sticker-pack">
-          + ADD
-        </button>
+        <div class="hbk-cart-upsell__list">
+          {{ discounted_items_html }}
+        </div>
       </div>
-    </div>
+    {% endif %}
 
     <!-- Drawer Footer -->
     <div class="hbk-cart-drawer__footer">

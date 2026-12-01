@@ -1419,6 +1419,49 @@ button {
   flex-grow: 1;
 }
 
+.hbk-card__cta {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.hbk-card__add-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--hbk-border);
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.hbk-card__add-btn:hover {
+  background: var(--hbk-red);
+  border-color: var(--hbk-red);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(255, 42, 77, 0.35);
+}
+
+.hbk-card__add-btn--soldout {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hbk-card__add-btn--soldout:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--hbk-border);
+  box-shadow: none;
+}
+
 .hbk-card__category {
   font-family: var(--font-heading);
   font-size: 0.68rem;
@@ -2107,6 +2150,63 @@ button {
   font-weight: 800;
   color: var(--hbk-lime);
   margin-bottom: 8px;
+}
+
+.hbk-cart-upsell__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hbk-cart-upsell__thumb {
+  width: 52px;
+  height: 60px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #0f0f12;
+  display: block;
+}
+
+.hbk-cart-upsell__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hbk-cart-upsell__name {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--hbk-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.hbk-cart-upsell__name:hover {
+  color: var(--hbk-red);
+}
+
+.hbk-cart-upsell__prices {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--hbk-text);
+}
+
+.hbk-cart-upsell__save {
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #0c0c0e;
+  background: var(--hbk-lime);
+  padding: 1px 6px;
+  border-radius: 4px;
 }
 
 .hbk-cart-upsell__item {

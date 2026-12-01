@@ -94,28 +94,44 @@
       }
     },
 
-    // Change quantity of line item
+    // Change quantity of line item by delta (+1 / -1)
     async changeQuantity(lineKey, delta) {
       try {
-        const currentItem = document.querySelector(`.hbk-cart-item[data-key="${lineKey}"]`);
+        const currentItem = Array.from(document.querySelectorAll('.hbk-cart-item'))
+          .find(el => el.dataset.key === lineKey);
         if (!currentItem) return;
         const qtyEl = currentItem.querySelector('.hbk-qty-val');
         const currentQty = parseInt(qtyEl?.textContent || '1', 10);
         const newQty = Math.max(0, currentQty + delta);
 
+        await this.setLineQuantity(lineKey, newQty);
+      } catch (err) {
+        this.simulateLocalQtyChange(lineKey, 0);
+      }
+    },
+
+    // Remove line item completely (sets Shopify quantity = 0)
+    async removeItem(lineKey) {
+      await this.setLineQuantity(lineKey, 0);
+    },
+
+    // Core Shopify /cart/change.js updater
+    async setLineQuantity(lineKey, quantity) {
+      try {
         const response = await fetch('/cart/change.js', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: lineKey, quantity: newQty })
+          body: JSON.stringify({ id: lineKey, quantity: quantity })
         });
 
         if (response.ok) {
-          await this.refresh();
+          const updatedCart = await response.json();
+          this.renderCart(updatedCart);
         } else {
-          this.simulateLocalQtyChange(lineKey, newQty);
+          this.simulateLocalQtyChange(lineKey, quantity);
         }
       } catch (err) {
-        this.simulateLocalQtyChange(lineKey, delta);
+        this.simulateLocalQtyChange(lineKey, quantity);
       }
     },
 
@@ -332,21 +348,32 @@
       // 6. In-Cart Remove Button
       const removeBtn = e.target.closest('.js-remove-item');
       if (removeBtn) {
+        e.preventDefault();
         const key = removeBtn.dataset.key;
-        CartDrawer.changeQuantity(key, 0);
+        removeBtn.disabled = true;
+        removeBtn.textContent = 'REMOVING...';
+        CartDrawer.removeItem(key);
       }
 
-      // 7. In-Cart Upsell Add
+      // 7. In-Cart Discounted Upsell Add (Dynamic Shopify Variant)
       const upsellBtn = e.target.closest('.js-add-upsell');
       if (upsellBtn) {
         e.preventDefault();
-        upsellBtn.textContent = 'ADDED ✓';
+        const variantId = upsellBtn.dataset.variantId;
+        if (!variantId) return;
+        const originalText = upsellBtn.textContent;
+        upsellBtn.textContent = 'ADDED';
         upsellBtn.disabled = true;
-        CartDrawer.addItem('upsell_stickers', 1, {
-          productTitle: 'HBK Die-Cut Sticker Pack',
-          variantTitle: 'Pack of 5',
-          price: '$8.00',
-          img: 'https://heartbreakkidsli.com/cdn/shop/files/ezgif.com-resize_360x.webp'
+        CartDrawer.addItem(variantId, 1, {
+          productTitle: upsellBtn.dataset.productTitle || 'HBK Drop',
+          variantTitle: upsellBtn.dataset.variantTitle || 'Default',
+          price: upsellBtn.dataset.price || '',
+          img: upsellBtn.dataset.img || ''
+        }).finally(() => {
+          setTimeout(() => {
+            upsellBtn.textContent = originalText;
+            upsellBtn.disabled = false;
+          }, 1500);
         });
       }
 
