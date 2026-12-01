@@ -94,10 +94,11 @@
       <div class="hbk-footer__col">
         <h4 class="hbk-footer__heading">PEACE OF MIND</h4>
         <ul class="hbk-footer__links">
-          <li><a href="/policies/shipping-policy">Shipping & Delivery Policy</a></li>
-          <li><a href="/policies/refund-policy">14-Day Return & Refund Guarantee</a></li>
+          <li><a href="/policies/shipping-policy">Shipping &amp; Delivery Policy</a></li>
+          <li><a href="/policies/refund-policy">14-Day Return &amp; Refund Guarantee</a></li>
           <li><a href="/policies/privacy-policy">Privacy Policy</a></li>
           <li><a href="/policies/terms-of-service">Terms of Service</a></li>
+          <li><a href="/policies/contact-information">Contact Information</a></li>
         </ul>
         <div class="hbk-footer__guarantee-badge">
           <span>✓ 100% SECURE SHOP PAY CHECKOUT</span>
@@ -110,13 +111,22 @@
       <div class="hbk-footer__copyright">
         &copy; {{ 'now' | date: '%Y' }} Heart Break Kids Apparel. All Rights Reserved. Long Island, New York.
       </div>
-      <div class="hbk-footer__payments">
-        <span class="hbk-pay-badge">Apple Pay</span>
-        <span class="hbk-pay-badge">Google Pay</span>
-        <span class="hbk-pay-badge">Shop Pay</span>
-        <span class="hbk-pay-badge">Visa</span>
-        <span class="hbk-pay-badge">Mastercard</span>
-        <span class="hbk-pay-badge">Amex</span>
+      <div class="hbk-footer__payments" aria-label="Accepted payment methods">
+        {%- assign enabled_payment_types = shop.enabled_payment_types -%}
+        {%- if enabled_payment_types.size > 0 -%}
+          {%- for type in enabled_payment_types -%}
+            <span class="hbk-pay-icon">
+              {{ type | payment_type_svg_tag: class: 'hbk-payment-svg' }}
+            </span>
+          {%- endfor -%}
+        {%- else -%}
+          {%- assign default_payment_types = 'american_express,apple_pay,diners_club,discover,google_pay,master,shopify_pay,visa' | split: ',' -%}
+          {%- for type in default_payment_types -%}
+            <span class="hbk-pay-icon">
+              {{ type | payment_type_svg_tag: class: 'hbk-payment-svg' }}
+            </span>
+          {%- endfor -%}
+        {%- endif -%}
       </div>
     </div>
   </div>

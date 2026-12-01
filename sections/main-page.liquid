@@ -8,16 +8,13 @@
 {%- assign is_contact = false -%}
 {%- assign is_about = false -%}
 {%- assign is_tracking = false -%}
-{%- assign is_events = false -%}
 
-{%- if page_handle contains 'contact' or template.suffix == 'contact' -%}
+{%- if page_handle == 'contact-us' or page_handle == 'contact' or template.suffix == 'contact' -%}
   {%- assign is_contact = true -%}
-{%- elsif page_handle contains 'about' -%}
+{%- elsif page_handle == 'about-us' or page_handle == 'about' -%}
   {%- assign is_about = true -%}
 {%- elsif page_handle contains 'track' -%}
   {%- assign is_tracking = true -%}
-{%- elsif page_handle contains 'event' -%}
-  {%- assign is_events = true -%}
 {%- endif -%}
 
 <section class="hbk-section hbk-page" id="HbkPageMain">
@@ -31,8 +28,10 @@
           OUR ORIGINS // EST. 2017
         {%- elsif is_tracking -%}
           DISPATCH // LIVE ORDER STATUS
-        {%- elsif is_events -%}
+        {%- elsif page_handle contains 'event' -%}
           COMMUNITY // POP-UPS &amp; LIVE DROPS
+        {%- elsif page_handle == 'contact-information' -%}
+          HBK SUPPORT // CONTACT INFORMATION
         {%- else -%}
           HEART BREAK KIDS APPAREL
         {%- endif -%}
@@ -42,8 +41,6 @@
         <p class="hbk-collection-banner__desc">Questions about sizing, drops, wholesale, or an existing order? Reach out to the HBK crew directly.</p>
       {%- elsif is_tracking -%}
         <p class="hbk-collection-banner__desc">Track your HBK package in real time or sign into your account to view your complete order history.</p>
-      {%- elsif is_events -%}
-        <p class="hbk-collection-banner__desc">Pop-up shops, Long Island community events, and exclusive in-person drop parties.</p>
       {%- endif -%}
     </div>
 
@@ -293,57 +290,13 @@
         </div>
       </div>
 
-    {%- elsif is_events -%}
-      <!-- EVENTS PAGE LAYOUT -->
-      {% if page.content != blank %}
-        <div class="hbk-page__card hbk-page__rte" style="margin-bottom: 36px;">
-          {{ page.content }}
-        </div>
-      {% else %}
-        <div class="hbk-page__card" style="text-align: center; margin-bottom: 36px;">
-          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="HBK Events" width="90" height="90" style="margin: 0 auto 20px;">
-          <h2 class="hbk-page__card-title">UPCOMING POP-UPS &amp; DROP PARTIES</h2>
-          <p class="hbk-page__card-text" style="max-width: 600px; margin: 0 auto 24px;">
-            We're planning our next Long Island pop-up and community showcase. Join the VIP list below to get early RSVP access, secret locations, and event-exclusive HBK pieces.
-          </p>
-          <a href="/collections/new-arrivals" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
-        </div>
-      {% endif %}
-
-      <div class="hbk-footer__newsletter-box" style="margin-bottom: 0;">
-        <div class="hbk-footer__newsletter-info">
-          <span class="hbk-tag hbk-tag--lime">EVENT RSVP LIST</span>
-          <h3 class="hbk-footer__newsletter-title">GET FIRST ACCESS TO HBK EVENTS</h3>
-          <p class="hbk-footer__newsletter-sub">Drop your email for Long Island pop-up locations, live drop dates, and VIP passes.</p>
-        </div>
-        {% form 'customer', class: 'hbk-newsletter-form' %}
-          <input type="hidden" name="contact[tags]" value="events,newsletter">
-          <div class="hbk-newsletter-form__field">
-            <input
-              type="email"
-              name="contact[email]"
-              class="hbk-newsletter-input"
-              placeholder="Enter your email for RSVP alerts..."
-              required
-              aria-label="Email Address"
-            >
-            <button type="submit" class="hbk-btn hbk-btn--primary">
-              JOIN LIST &rarr;
-            </button>
-          </div>
-          {% if form.posted_successfully? %}
-            <p style="color: var(--hbk-lime); font-size: 0.85rem; margin-top: 10px; font-weight: 700;">✓ You're on the HBK Events VIP list!</p>
-          {% endif %}
-        {% endform %}
-      </div>
-
     {%- else -%}
-      <!-- GENERIC SHOPIFY PAGE -->
-      <div class="hbk-page__card hbk-page__rte">
+      <!-- SHOPIFY PAGE CONTENT (/pages/events, /pages/contact-information, and all standard Shopify pages) -->
+      <div class="hbk-page__card hbk-page__rte hbk-page__card--centered">
         {% if page.content != blank %}
           {{ page.content }}
         {% else %}
-          <p>No content has been added to this page yet.</p>
+          <p>No content has been added to this page yet. Add content in Shopify Admin &rarr; Online Store &rarr; Pages.</p>
         {% endif %}
       </div>
     {%- endif -%}

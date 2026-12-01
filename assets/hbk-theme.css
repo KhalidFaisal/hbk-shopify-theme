@@ -2478,8 +2478,29 @@ button {
 
 .hbk-footer__payments {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.hbk-pay-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  transition: transform var(--transition-fast);
+}
+
+.hbk-pay-icon:hover {
+  transform: translateY(-2px);
+}
+
+.hbk-payment-svg {
+  height: 26px;
+  width: auto;
+  display: block;
 }
 
 .hbk-pay-badge {
@@ -3177,10 +3198,53 @@ button {
   margin-bottom: 20px;
 }
 
+.hbk-page__card--centered {
+  max-width: 920px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .hbk-page__rte {
   color: var(--hbk-text-muted);
   font-size: 1rem;
-  line-height: 1.75;
+  line-height: 1.8;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.hbk-page__rte strong,
+.hbk-page__rte b {
+  color: var(--hbk-text);
+  font-weight: 600;
+}
+
+.hbk-page__rte video,
+.hbk-page__rte iframe {
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  margin: 18px 0;
+}
+
+.hbk-page__rte table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  display: block;
+  overflow-x: auto;
+}
+
+.hbk-page__rte th,
+.hbk-page__rte td {
+  padding: 10px 14px;
+  border: 1px solid var(--hbk-border);
+  text-align: left;
+}
+
+.hbk-page__rte th {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--hbk-text);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
 }
 
 .hbk-page__rte h1,
