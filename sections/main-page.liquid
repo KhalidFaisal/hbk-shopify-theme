@@ -297,44 +297,17 @@
           {{ page.content }}
         </div>
       {% elsif page_handle contains 'event' %}
-        <div class="hbk-page__card hbk-page__card--centered" style="text-align: center; margin-bottom: 32px;">
+        <div class="hbk-page__card hbk-page__card--centered" style="text-align: center;">
           <img src="{{ 'hbk-logo.png' | asset_url }}" alt="Heart Break Kids Events" width="88" height="88" style="margin: 0 auto 20px;">
           <span class="hbk-tag hbk-tag--lime" style="margin-bottom: 14px;">LONG ISLAND • NY</span>
           <h2 class="hbk-page__card-title">STAY TUNED FOR THE NEXT EVENT</h2>
           <p class="hbk-page__card-text" style="max-width: 560px; margin: 0 auto 26px;">
-            New pop-up shops, community showcases, and drop parties are on the way. Follow us on Instagram or join the VIP list below for early RSVP access and secret locations.
+            New pop-up shops, community showcases, and drop parties are on the way. Follow us on Instagram for early event announcements and secret locations.
           </p>
           <div class="hbk-page__cta-row" style="justify-content: center; margin-top: 0;">
             <a href="/collections/new-arrivals" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
             <a href="{{ settings.social_instagram_url | default: 'https://instagram.com/heartbreakkidsapparel' }}" target="_blank" rel="noopener" class="hbk-btn hbk-btn--outline">FOLLOW @HEARTBREAKKIDSAPPAREL</a>
           </div>
-        </div>
-
-        <div class="hbk-footer__newsletter-box hbk-page__card--centered" style="margin-bottom: 0;">
-          <div class="hbk-footer__newsletter-info">
-            <span class="hbk-tag hbk-tag--lime">EVENT RSVP LIST</span>
-            <h3 class="hbk-footer__newsletter-title">GET FIRST ACCESS TO HBK EVENTS</h3>
-            <p class="hbk-footer__newsletter-sub">Drop your email for Long Island pop-up locations, live drop dates, and VIP passes.</p>
-          </div>
-          {% form 'customer', class: 'hbk-newsletter-form' %}
-            <input type="hidden" name="contact[tags]" value="events,newsletter">
-            <div class="hbk-newsletter-form__field">
-              <input
-                type="email"
-                name="contact[email]"
-                class="hbk-newsletter-input"
-                placeholder="Enter your email for RSVP alerts..."
-                required
-                aria-label="Email Address"
-              >
-              <button type="submit" class="hbk-btn hbk-btn--primary">
-                JOIN LIST &rarr;
-              </button>
-            </div>
-            {% if form.posted_successfully? %}
-              <p style="color: var(--hbk-lime); font-size: 0.85rem; margin-top: 10px; font-weight: 700;">✓ You're on the HBK Events VIP list!</p>
-            {% endif %}
-          {% endform %}
         </div>
       {% else %}
         <div class="hbk-page__card hbk-page__card--centered" style="text-align: center;">
