@@ -486,9 +486,16 @@ button {
 }
 
 .hbk-logo-icon {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
   transition: transform var(--transition-smooth);
+}
+
+.hbk-logo-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .hbk-logo-link:hover .hbk-logo-icon {
@@ -565,8 +572,8 @@ button {
     gap: 8px;
   }
   .hbk-logo-icon {
-    width: 36px;
-    height: 36px;
+    width: 42px;
+    height: 42px;
   }
   .hbk-logo-text__title {
     font-size: 0.92rem;
