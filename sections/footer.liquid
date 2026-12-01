@@ -47,14 +47,17 @@
           Independent New York streetwear brand founded in 2017. Bold graphics, heavyweight fleece, and iconic monster drip engineered for the streets.
         </p>
         <div class="hbk-footer__socials">
-          <a href="https://instagram.com/heartbreakkidsapparel" target="_blank" rel="noopener" aria-label="Instagram" class="hbk-social-link">
+          <a href="{{ settings.social_instagram_url | default: 'https://instagram.com/heartbreakkidsapparel' }}" target="_blank" rel="noopener" aria-label="Instagram" class="hbk-social-link">
             {% render 'icon-instagram' %}
           </a>
-          <a href="https://tiktok.com/@heartbreakkidsapparel" target="_blank" rel="noopener" aria-label="TikTok" class="hbk-social-link">
+          <a href="{{ settings.social_tiktok_url | default: 'https://www.tiktok.com/@heartbreakkids' }}" target="_blank" rel="noopener" aria-label="TikTok" class="hbk-social-link">
             {% render 'icon-tiktok' %}
           </a>
-          <a href="https://facebook.com/heartbreakkidsapparel" target="_blank" rel="noopener" aria-label="Facebook" class="hbk-social-link">
+          <a href="{{ settings.social_facebook_url | default: 'https://web.facebook.com/people/Heartbreakkidsliapparel/61557323437335/' }}" target="_blank" rel="noopener" aria-label="Facebook" class="hbk-social-link">
             {% render 'icon-facebook' %}
+          </a>
+          <a href="{{ settings.social_pinterest_url | default: 'https://www.pinterest.com/heartbreakkidsli/' }}" target="_blank" rel="noopener" aria-label="Pinterest" class="hbk-social-link">
+            {% render 'icon-pinterest' %}
           </a>
         </div>
       </div>

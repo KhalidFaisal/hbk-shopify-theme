@@ -84,13 +84,19 @@
         "type": "text",
         "id": "social_tiktok_url",
         "label": "TikTok URL",
-        "default": "https://tiktok.com/@heartbreakkidsapparel"
+        "default": "https://www.tiktok.com/@heartbreakkids"
       },
       {
         "type": "text",
         "id": "social_facebook_url",
         "label": "Facebook URL",
-        "default": "https://facebook.com/heartbreakkidsapparel"
+        "default": "https://web.facebook.com/people/Heartbreakkidsliapparel/61557323437335/"
+      },
+      {
+        "type": "text",
+        "id": "social_pinterest_url",
+        "label": "Pinterest URL",
+        "default": "https://www.pinterest.com/heartbreakkidsli/"
       }
     ]
   }

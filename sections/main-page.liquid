@@ -74,14 +74,17 @@
             <div class="hbk-contact-meta__item">
               <span class="hbk-contact-meta__label">SOCIALS</span>
               <div class="hbk-footer__socials" style="margin-top:8px;">
-                <a href="https://instagram.com/heartbreakkidsapparel" target="_blank" rel="noopener" aria-label="Instagram" class="hbk-social-link">
+                <a href="{{ settings.social_instagram_url | default: 'https://instagram.com/heartbreakkidsapparel' }}" target="_blank" rel="noopener" aria-label="Instagram" class="hbk-social-link">
                   {% render 'icon-instagram' %}
                 </a>
-                <a href="https://tiktok.com/@heartbreakkidsapparel" target="_blank" rel="noopener" aria-label="TikTok" class="hbk-social-link">
+                <a href="{{ settings.social_tiktok_url | default: 'https://www.tiktok.com/@heartbreakkids' }}" target="_blank" rel="noopener" aria-label="TikTok" class="hbk-social-link">
                   {% render 'icon-tiktok' %}
                 </a>
-                <a href="https://facebook.com/heartbreakkidsapparel" target="_blank" rel="noopener" aria-label="Facebook" class="hbk-social-link">
+                <a href="{{ settings.social_facebook_url | default: 'https://web.facebook.com/people/Heartbreakkidsliapparel/61557323437335/' }}" target="_blank" rel="noopener" aria-label="Facebook" class="hbk-social-link">
                   {% render 'icon-facebook' %}
+                </a>
+                <a href="{{ settings.social_pinterest_url | default: 'https://www.pinterest.com/heartbreakkidsli/' }}" target="_blank" rel="noopener" aria-label="Pinterest" class="hbk-social-link">
+                  {% render 'icon-pinterest' %}
                 </a>
               </div>
             </div>
@@ -224,35 +227,47 @@
       </div>
 
     {%- elsif is_tracking -%}
-      <!-- ORDER TRACKING PAGE LAYOUT -->
-      {% if page.content != blank %}
-        <div class="hbk-page__card hbk-page__rte" style="margin-bottom: 32px;">
-          {{ page.content }}
-        </div>
-      {% endif %}
+      <!-- ORDER TRACKING PAGE LAYOUT (Single Unified Form) -->
+      {%- assign has_embedded_tracker = false -%}
+      {%- if page.content contains '<input' or page.content contains '<form' or page.content contains '<iframe' or page.content contains 'YQNum' -%}
+        {%- assign has_embedded_tracker = true -%}
+      {%- endif -%}
 
       <div class="hbk-page__split">
         <div class="hbk-page__form-card">
           <span class="hbk-tag hbk-tag--lime" style="margin-bottom: 14px;">TRACK BY NUMBER</span>
           <h2 class="hbk-page__card-title">TRACK YOUR PACKAGE</h2>
-          <p class="hbk-page__card-text">
-            Enter the tracking number from your HBK shipping confirmation email to check live carrier updates.
-          </p>
-          <form class="hbk-contact-form" id="HbkTrackForm" onsubmit="event.preventDefault(); var num = document.getElementById('HbkTrackingNumber').value.trim(); if(num){ window.open('https://t.17track.net/en#nums=' + encodeURIComponent(num), '_blank', 'noopener'); }">
-            <div class="hbk-form-group">
-              <label for="HbkTrackingNumber" class="hbk-form-label">TRACKING NUMBER</label>
-              <input
-                type="text"
-                id="HbkTrackingNumber"
-                class="hbk-form-input"
-                placeholder="e.g. 9400111899223..."
-                required
-              >
+
+          {% if has_embedded_tracker %}
+            <div class="hbk-tracking-embed hbk-page__rte">
+              {{ page.content }}
             </div>
-            <button type="submit" class="hbk-btn hbk-btn--primary hbk-btn--full">
-              TRACK SHIPMENT &rarr;
-            </button>
-          </form>
+          {% else %}
+            {% if page.content != blank %}
+              <div class="hbk-page__rte" style="margin-bottom: 20px;">
+                {{ page.content }}
+              </div>
+            {% else %}
+              <p class="hbk-page__card-text">
+                Enter the tracking number from your HBK shipping confirmation email to check live carrier updates.
+              </p>
+            {% endif %}
+            <form class="hbk-contact-form" id="HbkTrackForm" onsubmit="event.preventDefault(); var num = document.getElementById('HbkTrackingNumber').value.trim(); if(num){ window.open('https://t.17track.net/en#nums=' + encodeURIComponent(num), '_blank', 'noopener'); }">
+              <div class="hbk-form-group">
+                <label for="HbkTrackingNumber" class="hbk-form-label">TRACKING NUMBER</label>
+                <input
+                  type="text"
+                  id="HbkTrackingNumber"
+                  class="hbk-form-input"
+                  placeholder="e.g. 9400111899223..."
+                  required
+                >
+              </div>
+              <button type="submit" class="hbk-btn hbk-btn--primary hbk-btn--full">
+                TRACK SHIPMENT &rarr;
+              </button>
+            </form>
+          {% endif %}
         </div>
 
         <div class="hbk-page__info-card">
