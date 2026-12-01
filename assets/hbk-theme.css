@@ -2957,6 +2957,12 @@ button {
   display: block;
 }
 
+.hbk-selected-opt-val {
+  color: var(--hbk-text-muted);
+  font-weight: 600;
+  margin-left: 6px;
+}
+
 .hbk-size-guide-trigger {
   font-family: var(--font-heading);
   font-size: 0.75rem;
@@ -2969,7 +2975,7 @@ button {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .hbk-size-pill {
@@ -2990,6 +2996,47 @@ button {
   border-color: var(--hbk-red);
   color: #FFFFFF;
   transform: translateY(-2px);
+}
+
+.hbk-size-pill.sold-out {
+  opacity: 0.42;
+  text-decoration: line-through;
+}
+
+.hbk-pdp__submit-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hbk-pdp__submit-row button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Official Shopify Buy with Shop / Dynamic Checkout Button */
+.hbk-pdp__dynamic-checkout {
+  width: 100%;
+}
+
+.hbk-pdp__dynamic-checkout .shopify-payment-button__button {
+  min-height: 52px;
+  border-radius: var(--radius-sm) !important;
+  font-family: var(--font-heading) !important;
+  font-weight: 700 !important;
+  overflow: hidden;
+}
+
+.hbk-pdp__dynamic-checkout .shopify-payment-button__more-options {
+  color: var(--hbk-text-muted) !important;
+  font-size: 0.8rem !important;
+  margin-top: 8px !important;
+}
+
+.hbk-pdp__dynamic-checkout .shopify-payment-button__more-options:hover {
+  color: #ffffff !important;
 }
 
 .hbk-pdp__qty-row {

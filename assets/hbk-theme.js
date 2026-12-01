@@ -343,8 +343,8 @@
         });
       }
 
-      // 9. PDP Size Pill Selection
-      const sizePill = e.target.closest('.hbk-size-pill');
+      // 9. Legacy single-option pill fallback (multi-option PDP handled by initProductOptions)
+      const sizePill = e.target.closest('.hbk-size-pill:not(.js-variant-option)');
       if (sizePill && !sizePill.classList.contains('sold-out')) {
         const parent = sizePill.closest('.hbk-size-pills');
         if (parent) {
@@ -398,18 +398,30 @@
       }
     });
 
-    // Handle PDP Add To Cart Form
+    // Handle PDP Add To Cart Form (only intercepts Add to Cart button, never Shopify Buy with Shop)
     const pdpForm = document.getElementById('HbkAddToCartForm');
     if (pdpForm) {
       pdpForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const variantId = document.getElementById('HbkVariantId')?.value || 'pdp_var';
+        const addBtn = document.getElementById('HbkAddToCartBtn');
+        if (addBtn && addBtn.disabled) return;
+
+        const variantId = document.getElementById('HbkVariantId')?.value;
+        if (!variantId) return;
         const qty = parseInt(document.getElementById('HbkPdpQty')?.value || '1', 10);
         const title = document.querySelector('.hbk-pdp__title')?.textContent || 'HBK Drop';
         const price = document.getElementById('HbkPdpPrice')?.textContent || '$35.00';
         const img = document.getElementById('HbkMainProductImg')?.src || '';
+        const selectedOpts = Array.from(document.querySelectorAll('#HbkProductOptions .js-variant-option.selected'))
+          .map(b => b.dataset.optionValue)
+          .join(' / ');
 
-        CartDrawer.addItem(variantId, qty, { productTitle: title, variantTitle: 'Standard', price, img });
+        CartDrawer.addItem(variantId, qty, {
+          productTitle: title,
+          variantTitle: selectedOpts || 'Standard',
+          price,
+          img
+        });
       });
     }
 
@@ -617,9 +629,180 @@
     }
   }
 
+  // --- Dynamic Shopify Multi-Option Variant Resolver (PDP) ---
+  function initProductOptions() {
+    const jsonEl = document.getElementById('HbkProductVariantsJson');
+    const optionsWrap = document.getElementById('HbkProductOptions');
+    if (!jsonEl || !optionsWrap) return;
+
+    let variants = [];
+    try {
+      variants = JSON.parse(jsonEl.textContent || '[]');
+    } catch (err) {
+      return;
+    }
+    if (!variants.length) return;
+
+    const variantInput = document.getElementById('HbkVariantId');
+    const priceEl = document.getElementById('HbkPdpPrice');
+    const compareEl = document.getElementById('HbkPdpComparePrice');
+    const saveEl = document.getElementById('HbkPdpSaveBadge');
+    const skuEl = document.getElementById('HbkPdpSku');
+    const stockEl = document.getElementById('HbkPdpStock');
+    const addBtn = document.getElementById('HbkAddToCartBtn');
+    const dynCheckout = document.getElementById('HbkDynamicCheckout');
+    const mainImg = document.getElementById('HbkMainProductImg');
+
+    function getSelectedOptions() {
+      const selected = {};
+      optionsWrap.querySelectorAll('[data-option-group]').forEach(group => {
+        const pos = parseInt(group.dataset.optionGroup, 10);
+        const activeBtn = group.querySelector('.js-variant-option.selected');
+        if (activeBtn) {
+          selected['option' + pos] = activeBtn.dataset.optionValue;
+        }
+      });
+      return selected;
+    }
+
+    function findMatchingVariant(selected) {
+      return variants.find(v => {
+        if (selected.option1 !== undefined && v.option1 !== selected.option1) return false;
+        if (selected.option2 !== undefined && v.option2 !== selected.option2) return false;
+        if (selected.option3 !== undefined && v.option3 !== selected.option3) return false;
+        return true;
+      });
+    }
+
+    function updateOptionAvailability(selected) {
+      optionsWrap.querySelectorAll('[data-option-group]').forEach(group => {
+        const pos = parseInt(group.dataset.optionGroup, 10);
+        group.querySelectorAll('.js-variant-option').forEach(btn => {
+          const val = btn.dataset.optionValue;
+          const test = Object.assign({}, selected);
+          test['option' + pos] = val;
+          // For option 1, check if ANY variant with this option1 is available
+          let hasAvailable;
+          if (pos === 1) {
+            hasAvailable = variants.some(v => v.option1 === val && v.available);
+          } else {
+            const match = findMatchingVariant(test);
+            hasAvailable = Boolean(match && match.available);
+          }
+          btn.classList.toggle('sold-out', !hasAvailable);
+        });
+      });
+    }
+
+    function applyVariant(variant) {
+      if (!variant) {
+        if (addBtn) {
+          addBtn.disabled = true;
+          addBtn.textContent = 'UNAVAILABLE';
+        }
+        if (dynCheckout) dynCheckout.style.display = 'none';
+        if (stockEl) {
+          stockEl.innerHTML = '<span class="hbk-pulse-dot hbk-pulse-dot--red"></span><span><strong>Unavailable</strong> in this combination</span>';
+        }
+        return;
+      }
+
+      if (variantInput) {
+        variantInput.value = variant.id;
+        variantInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      if (priceEl && variant.price_formatted) {
+        priceEl.textContent = variant.price_formatted;
+      }
+
+      if (compareEl && saveEl) {
+        if (variant.compare_at_price && variant.compare_at_price > variant.price) {
+          compareEl.textContent = variant.compare_at_price_formatted || '';
+          compareEl.hidden = false;
+          saveEl.textContent = 'SAVE ' + (variant.save_formatted || '');
+          saveEl.hidden = false;
+        } else {
+          compareEl.hidden = true;
+          saveEl.hidden = true;
+        }
+      }
+
+      if (skuEl) {
+        if (variant.sku) {
+          skuEl.textContent = 'SKU: ' + variant.sku;
+          skuEl.hidden = false;
+        } else {
+          skuEl.hidden = true;
+        }
+      }
+
+      if (stockEl) {
+        if (variant.available) {
+          if (variant.inventory_management === 'shopify' && variant.inventory_quantity > 0 && variant.inventory_quantity <= 5) {
+            stockEl.innerHTML = `<span class="hbk-pulse-dot hbk-pulse-dot--red"></span><span><strong>Only ${variant.inventory_quantity} left in stock!</strong></span>`;
+          } else {
+            stockEl.innerHTML = '<span class="hbk-pulse-dot"></span><span><strong>In stock</strong> &mdash; ready to ship</span>';
+          }
+        } else {
+          stockEl.innerHTML = '<span class="hbk-pulse-dot hbk-pulse-dot--red"></span><span><strong>Sold Out</strong> in this selection</span>';
+        }
+      }
+
+      if (addBtn) {
+        addBtn.disabled = !variant.available;
+        addBtn.innerHTML = variant.available ? 'ADD TO STASH &rarr;' : 'SOLD OUT';
+      }
+
+      if (dynCheckout) {
+        dynCheckout.style.display = variant.available ? '' : 'none';
+      }
+
+      if (mainImg && variant.featured_image) {
+        mainImg.src = variant.featured_image;
+      }
+
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('variant', variant.id);
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+    }
+
+    optionsWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.js-variant-option');
+      if (!btn) return;
+
+      const pos = btn.dataset.optionPosition;
+      const val = btn.dataset.optionValue;
+      const group = btn.closest('[data-option-group]');
+
+      if (group) {
+        group.querySelectorAll('.js-variant-option').forEach(b => {
+          b.classList.remove('selected');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('selected');
+        btn.setAttribute('aria-pressed', 'true');
+      }
+
+      const labelEl = optionsWrap.querySelector(`[data-selected-label="${pos}"]`);
+      if (labelEl) labelEl.textContent = val;
+
+      const selected = getSelectedOptions();
+      const matched = findMatchingVariant(selected);
+      updateOptionAvailability(selected);
+      applyVariant(matched);
+    });
+
+    // Run initial availability marking
+    updateOptionAvailability(getSelectedOptions());
+  }
+
   // --- Initialize on DOM Ready ---
   document.addEventListener('DOMContentLoaded', () => {
     initEvents();
+    initProductOptions();
     initPredictiveSearch();
     initCountdown();
     CartDrawer.refresh();

@@ -53,26 +53,92 @@
 
     <!-- Quick Size Add Overlay (Desktop Hover & Mobile Tap) -->
     <div class="hbk-card__quick-add">
-      <div class="hbk-card__quick-title">QUICK ADD SIZE:</div>
-      <div class="hbk-card__sizes">
-        {% for variant in product.variants %}
-          {% if variant.available %}
-            <button 
-              type="button" 
-              class="hbk-size-btn js-quick-add" 
-              data-variant-id="{{ variant.id }}"
+      {% if product.has_only_default_variant %}
+        <div class="hbk-card__quick-title">QUICK ADD:</div>
+        <div class="hbk-card__sizes">
+          {% if current_variant.available %}
+            <button
+              type="button"
+              class="hbk-size-btn js-quick-add"
+              data-variant-id="{{ current_variant.id }}"
               data-product-title="{{ product.title | escape }}"
-              data-variant-title="{{ variant.title | escape }}"
-              data-price="{{ variant.price | money }}"
+              data-variant-title="{{ current_variant.title | escape }}"
+              data-price="{{ current_variant.price | money }}"
               data-img="{{ featured_media | image_url: width: 200 }}"
             >
-              {{ variant.option1 | default: variant.title }}
+              ADD TO STASH +
             </button>
           {% else %}
-            <span class="hbk-size-btn hbk-size-btn--soldout" title="Sold Out">{{ variant.option1 | default: variant.title }}</span>
+            <span class="hbk-size-btn hbk-size-btn--soldout">SOLD OUT</span>
           {% endif %}
-        {% endfor %}
-      </div>
+        </div>
+      {% else %}
+        {%- assign size_opt_index = 0 -%}
+        {%- for opt in product.options_with_values -%}
+          {%- assign opt_lower = opt.name | downcase -%}
+          {%- if opt_lower contains 'size' -%}
+            {%- assign size_opt_index = opt.position -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        <div class="hbk-card__quick-title">
+          {% if size_opt_index > 0 %}QUICK ADD SIZE:{% else %}QUICK ADD:{% endif %}
+        </div>
+        <div class="hbk-card__sizes">
+          {% if size_opt_index > 0 %}
+            {%- assign size_option = product.options_with_values[size_opt_index | minus: 1] -%}
+            {%- for size_val in size_option.values limit: 8 -%}
+              {%- assign matched_variant = nil -%}
+              {%- for v in product.variants -%}
+                {%- if size_opt_index == 1 and v.option1 == size_val -%}
+                  {%- assign matched_variant = v -%}
+                  {%- if v.available -%}{%- break -%}{%- endif -%}
+                {%- elsif size_opt_index == 2 and v.option2 == size_val -%}
+                  {%- assign matched_variant = v -%}
+                  {%- if v.available -%}{%- break -%}{%- endif -%}
+                {%- elsif size_opt_index == 3 and v.option3 == size_val -%}
+                  {%- assign matched_variant = v -%}
+                  {%- if v.available -%}{%- break -%}{%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {% if matched_variant and matched_variant.available %}
+                <button
+                  type="button"
+                  class="hbk-size-btn js-quick-add"
+                  data-variant-id="{{ matched_variant.id }}"
+                  data-product-title="{{ product.title | escape }}"
+                  data-variant-title="{{ matched_variant.title | escape }}"
+                  data-price="{{ matched_variant.price | money }}"
+                  data-img="{{ featured_media | image_url: width: 200 }}"
+                >
+                  {{ size_val }}
+                </button>
+              {% else %}
+                <span class="hbk-size-btn hbk-size-btn--soldout" title="Sold Out">{{ size_val }}</span>
+              {% endif %}
+            {%- endfor -%}
+          {% else %}
+            {% for variant in product.variants limit: 8 %}
+              {% if variant.available %}
+                <button
+                  type="button"
+                  class="hbk-size-btn js-quick-add"
+                  data-variant-id="{{ variant.id }}"
+                  data-product-title="{{ product.title | escape }}"
+                  data-variant-title="{{ variant.title | escape }}"
+                  data-price="{{ variant.price | money }}"
+                  data-img="{{ featured_media | image_url: width: 200 }}"
+                >
+                  {{ variant.title }}
+                </button>
+              {% else %}
+                <span class="hbk-size-btn hbk-size-btn--soldout" title="Sold Out">{{ variant.title }}</span>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        </div>
+      {% endif %}
     </div>
   </div>
 
