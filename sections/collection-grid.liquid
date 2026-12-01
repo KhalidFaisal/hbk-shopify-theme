@@ -19,7 +19,8 @@
     <!-- Toolbar: Filter Pills & Sort Dropdown -->
     <div class="hbk-collection-toolbar">
       <div class="hbk-filter-pills">
-        <a href="/collections" class="hbk-pill">ALL CATEGORIES</a>
+        <a href="/collections" class="hbk-pill">CATALOG</a>
+        <a href="/collections/new-arrivals" class="hbk-pill {% if collection.handle == 'new-arrivals' %}active{% endif %}">NEW ARRIVALS</a>
         <a href="/collections/all" class="hbk-pill {% if collection.handle == 'all' or collection == blank %}active{% endif %}">ALL DROPS</a>
         <a href="/collections/hoodies" class="hbk-pill {% if collection.handle == 'hoodies' %}active{% endif %}">HOODIES</a>
         <a href="/collections/t-shirts" class="hbk-pill {% if collection.handle == 't-shirts' %}active{% endif %}">TEES</a>

@@ -1,0 +1,343 @@
+{% comment %}
+  Main Page Section
+  Renders Shopify Pages (/pages/events, /pages/order-tracking, /pages/about-us, /pages/contact-us, etc.)
+  Preserves all Shopify Admin page content ({{ page.content }}) and adds tailored interactive modules per page.
+{% endcomment %}
+
+{%- assign page_handle = page.handle | downcase -%}
+{%- assign is_contact = false -%}
+{%- assign is_about = false -%}
+{%- assign is_tracking = false -%}
+{%- assign is_events = false -%}
+
+{%- if page_handle contains 'contact' or template.suffix == 'contact' -%}
+  {%- assign is_contact = true -%}
+{%- elsif page_handle contains 'about' -%}
+  {%- assign is_about = true -%}
+{%- elsif page_handle contains 'track' -%}
+  {%- assign is_tracking = true -%}
+{%- elsif page_handle contains 'event' -%}
+  {%- assign is_events = true -%}
+{%- endif -%}
+
+<section class="hbk-section hbk-page" id="HbkPageMain">
+  <div class="hbk-container">
+    <!-- Page Header Banner -->
+    <div class="hbk-collection-banner hbk-page__banner">
+      <div class="hbk-section-tag">
+        {%- if is_contact -%}
+          HBK SUPPORT // LONG ISLAND, NY
+        {%- elsif is_about -%}
+          OUR ORIGINS // EST. 2017
+        {%- elsif is_tracking -%}
+          DISPATCH // LIVE ORDER STATUS
+        {%- elsif is_events -%}
+          COMMUNITY // POP-UPS &amp; LIVE DROPS
+        {%- else -%}
+          HEART BREAK KIDS APPAREL
+        {%- endif -%}
+      </div>
+      <h1 class="hbk-collection-banner__title">{{ page.title | default: 'HEART BREAK KIDS' }}</h1>
+      {%- if is_contact -%}
+        <p class="hbk-collection-banner__desc">Questions about sizing, drops, wholesale, or an existing order? Reach out to the HBK crew directly.</p>
+      {%- elsif is_tracking -%}
+        <p class="hbk-collection-banner__desc">Track your HBK package in real time or sign into your account to view your complete order history.</p>
+      {%- elsif is_events -%}
+        <p class="hbk-collection-banner__desc">Pop-up shops, Long Island community events, and exclusive in-person drop parties.</p>
+      {%- endif -%}
+    </div>
+
+    {%- if is_contact -%}
+      <!-- CONTACT US PAGE LAYOUT -->
+      <div class="hbk-page__split">
+        <div class="hbk-page__info-card">
+          {% if page.content != blank %}
+            <div class="hbk-page__rte">
+              {{ page.content }}
+            </div>
+          {% else %}
+            <h2 class="hbk-page__card-title">GET IN TOUCH</h2>
+            <p class="hbk-page__card-text">
+              Our Long Island team responds to all customer inquiries within 24–48 business hours. For faster order help, please include your order number (e.g., <strong>#HBK1042</strong>).
+            </p>
+          {% endif %}
+
+          <div class="hbk-contact-meta">
+            <div class="hbk-contact-meta__item">
+              <span class="hbk-contact-meta__label">ORIGIN</span>
+              <strong>Long Island, New York</strong>
+            </div>
+            <div class="hbk-contact-meta__item">
+              <span class="hbk-contact-meta__label">ORDER STATUS</span>
+              <a href="/pages/order-tracking" class="hbk-inline-link">Track Your Shipment &rarr;</a>
+            </div>
+            <div class="hbk-contact-meta__item">
+              <span class="hbk-contact-meta__label">SOCIALS</span>
+              <div class="hbk-footer__socials" style="margin-top:8px;">
+                <a href="https://instagram.com/heartbreakkidsapparel" target="_blank" rel="noopener" aria-label="Instagram" class="hbk-social-link">
+                  {% render 'icon-instagram' %}
+                </a>
+                <a href="https://tiktok.com/@heartbreakkidsapparel" target="_blank" rel="noopener" aria-label="TikTok" class="hbk-social-link">
+                  {% render 'icon-tiktok' %}
+                </a>
+                <a href="https://facebook.com/heartbreakkidsapparel" target="_blank" rel="noopener" aria-label="Facebook" class="hbk-social-link">
+                  {% render 'icon-facebook' %}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hbk-page__form-card">
+          <h2 class="hbk-page__card-title">SEND A MESSAGE</h2>
+          {% form 'contact', id: 'HbkContactForm', class: 'hbk-contact-form' %}
+            {% if form.posted_successfully? %}
+              <div class="hbk-form-alert hbk-form-alert--success" role="status">
+                <strong>MESSAGE SENT!</strong> Thanks for reaching out to Heart Break Kids. We'll get back to you shortly.
+              </div>
+            {% endif %}
+
+            {% if form.errors %}
+              <div class="hbk-form-alert hbk-form-alert--error" role="alert">
+                {{ form.errors | default_errors }}
+              </div>
+            {% endif %}
+
+            <div class="hbk-form-row">
+              <div class="hbk-form-group">
+                <label for="ContactFormName" class="hbk-form-label">FULL NAME</label>
+                <input
+                  type="text"
+                  id="ContactFormName"
+                  name="contact[name]"
+                  class="hbk-form-input"
+                  placeholder="Your name"
+                  value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+                  required
+                >
+              </div>
+              <div class="hbk-form-group">
+                <label for="ContactFormEmail" class="hbk-form-label">EMAIL ADDRESS</label>
+                <input
+                  type="email"
+                  id="ContactFormEmail"
+                  name="contact[email]"
+                  class="hbk-form-input"
+                  placeholder="you@example.com"
+                  value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="hbk-form-group">
+              <label for="ContactFormOrder" class="hbk-form-label">ORDER NUMBER (OPTIONAL)</label>
+              <input
+                type="text"
+                id="ContactFormOrder"
+                name="contact[order_number]"
+                class="hbk-form-input"
+                placeholder="#HBK0000"
+              >
+            </div>
+
+            <div class="hbk-form-group">
+              <label for="ContactFormBody" class="hbk-form-label">MESSAGE</label>
+              <textarea
+                id="ContactFormBody"
+                name="contact[body]"
+                rows="5"
+                class="hbk-form-input hbk-form-textarea"
+                placeholder="How can we help?"
+                required
+              >{% if form.body %}{{ form.body }}{% endif %}</textarea>
+            </div>
+
+            <button type="submit" class="hbk-btn hbk-btn--primary hbk-btn--full">
+              SEND MESSAGE &rarr;
+            </button>
+          {% endform %}
+        </div>
+      </div>
+
+    {%- elsif is_about -%}
+      <!-- ABOUT US PAGE LAYOUT -->
+      <div class="hbk-story__grid">
+        <div class="hbk-story__narrative">
+          {% if page.content != blank %}
+            <div class="hbk-page__rte">
+              {{ page.content }}
+            </div>
+          {% else %}
+            <h2 class="hbk-story__title">MORE THAN A BRAND. IT’S A MOVEMENT.</h2>
+            <div class="hbk-story__text">
+              <p>
+                Founded in <strong>2017</strong> by a group of young visionary entrepreneurs in <strong>Long Island, New York</strong>, Heart Break Kids was born out of a hunger to redefine East Coast street culture.
+              </p>
+              <p>
+                When HBK first started, our passion for creating an authentic movement drove us to host community pop-ups, partner with local creators, and engineer standout apparel anchored by our iconic monster mascot eating a broken heart.
+              </p>
+              <p>
+                Every hoodie, sweatsuit, and tee is crafted with heavyweight fleece, precision embroidery, and distinctive graffiti art that invites you to join the HBK family.
+              </p>
+            </div>
+          {% endif %}
+
+          <div class="hbk-story__stats">
+            <div class="hbk-stat">
+              <span class="hbk-stat__num">2017</span>
+              <span class="hbk-stat__label">ESTABLISHED IN NY</span>
+            </div>
+            <div class="hbk-stat">
+              <span class="hbk-stat__num">50K+</span>
+              <span class="hbk-stat__label">PIECES SHIPPED</span>
+            </div>
+            <div class="hbk-stat">
+              <span class="hbk-stat__num">100%</span>
+              <span class="hbk-stat__label">INDEPENDENT HUSTLE</span>
+            </div>
+          </div>
+
+          <div class="hbk-page__cta-row">
+            <a href="/collections/new-arrivals" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
+            <a href="/collections" class="hbk-btn hbk-btn--outline">EXPLORE CATALOG</a>
+          </div>
+        </div>
+
+        <div class="hbk-story__visual">
+          <div class="hbk-story__frame">
+            <img
+              src="https://heartbreakkidsli.com/cdn/shop/files/SliderP_7c2ce295-02a4-40e9-a12c-270e279dc7da_1400x.jpg"
+              alt="Heart Break Kids Apparel Long Island"
+              class="hbk-story__img"
+              loading="lazy"
+            >
+            <div class="hbk-story__badge-float">
+              <img src="{{ 'hbk-logo.png' | asset_url }}" alt="HBK" width="52" height="52">
+              <div>
+                <strong>AUTHENTIC HBK</strong>
+                <span>LONG ISLAND ORIGINAL</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    {%- elsif is_tracking -%}
+      <!-- ORDER TRACKING PAGE LAYOUT -->
+      {% if page.content != blank %}
+        <div class="hbk-page__card hbk-page__rte" style="margin-bottom: 32px;">
+          {{ page.content }}
+        </div>
+      {% endif %}
+
+      <div class="hbk-page__split">
+        <div class="hbk-page__form-card">
+          <span class="hbk-tag hbk-tag--lime" style="margin-bottom: 14px;">TRACK BY NUMBER</span>
+          <h2 class="hbk-page__card-title">TRACK YOUR PACKAGE</h2>
+          <p class="hbk-page__card-text">
+            Enter the tracking number from your HBK shipping confirmation email to check live carrier updates.
+          </p>
+          <form class="hbk-contact-form" id="HbkTrackForm" onsubmit="event.preventDefault(); var num = document.getElementById('HbkTrackingNumber').value.trim(); if(num){ window.open('https://t.17track.net/en#nums=' + encodeURIComponent(num), '_blank', 'noopener'); }">
+            <div class="hbk-form-group">
+              <label for="HbkTrackingNumber" class="hbk-form-label">TRACKING NUMBER</label>
+              <input
+                type="text"
+                id="HbkTrackingNumber"
+                class="hbk-form-input"
+                placeholder="e.g. 9400111899223..."
+                required
+              >
+            </div>
+            <button type="submit" class="hbk-btn hbk-btn--primary hbk-btn--full">
+              TRACK SHIPMENT &rarr;
+            </button>
+          </form>
+        </div>
+
+        <div class="hbk-page__info-card">
+          <span class="hbk-tag hbk-tag--drop" style="margin-bottom: 14px;">ACCOUNT ORDERS</span>
+          <h2 class="hbk-page__card-title">LOOKING FOR YOUR ORDER NUMBER?</h2>
+          <p class="hbk-page__card-text">
+            Sign in to your HBK customer account to see all past orders, fulfillment statuses, and tracking links in one place.
+          </p>
+          <div class="hbk-page__cta-row" style="margin-top: 24px;">
+            <a href="/account" class="hbk-btn hbk-btn--outline">VIEW ACCOUNT ORDERS &rarr;</a>
+            <a href="/pages/contact-us" class="hbk-btn hbk-btn--glass">NEED HELP? CONTACT US</a>
+          </div>
+          <div class="hbk-contact-meta" style="margin-top: 28px;">
+            <div class="hbk-contact-meta__item">
+              <span class="hbk-contact-meta__label">PROCESSING TIME</span>
+              <strong>2–4 Business Days (Excl. Pre-Orders)</strong>
+            </div>
+            <div class="hbk-contact-meta__item">
+              <span class="hbk-contact-meta__label">CARRIER UPDATES</span>
+              <strong>Allow 24 hrs after dispatch for first scan</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    {%- elsif is_events -%}
+      <!-- EVENTS PAGE LAYOUT -->
+      {% if page.content != blank %}
+        <div class="hbk-page__card hbk-page__rte" style="margin-bottom: 36px;">
+          {{ page.content }}
+        </div>
+      {% else %}
+        <div class="hbk-page__card" style="text-align: center; margin-bottom: 36px;">
+          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="HBK Events" width="90" height="90" style="margin: 0 auto 20px;">
+          <h2 class="hbk-page__card-title">UPCOMING POP-UPS &amp; DROP PARTIES</h2>
+          <p class="hbk-page__card-text" style="max-width: 600px; margin: 0 auto 24px;">
+            We're planning our next Long Island pop-up and community showcase. Join the VIP list below to get early RSVP access, secret locations, and event-exclusive HBK pieces.
+          </p>
+          <a href="/collections/new-arrivals" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
+        </div>
+      {% endif %}
+
+      <div class="hbk-footer__newsletter-box" style="margin-bottom: 0;">
+        <div class="hbk-footer__newsletter-info">
+          <span class="hbk-tag hbk-tag--lime">EVENT RSVP LIST</span>
+          <h3 class="hbk-footer__newsletter-title">GET FIRST ACCESS TO HBK EVENTS</h3>
+          <p class="hbk-footer__newsletter-sub">Drop your email for Long Island pop-up locations, live drop dates, and VIP passes.</p>
+        </div>
+        {% form 'customer', class: 'hbk-newsletter-form' %}
+          <input type="hidden" name="contact[tags]" value="events,newsletter">
+          <div class="hbk-newsletter-form__field">
+            <input
+              type="email"
+              name="contact[email]"
+              class="hbk-newsletter-input"
+              placeholder="Enter your email for RSVP alerts..."
+              required
+              aria-label="Email Address"
+            >
+            <button type="submit" class="hbk-btn hbk-btn--primary">
+              JOIN LIST &rarr;
+            </button>
+          </div>
+          {% if form.posted_successfully? %}
+            <p style="color: var(--hbk-lime); font-size: 0.85rem; margin-top: 10px; font-weight: 700;">✓ You're on the HBK Events VIP list!</p>
+          {% endif %}
+        {% endform %}
+      </div>
+
+    {%- else -%}
+      <!-- GENERIC SHOPIFY PAGE -->
+      <div class="hbk-page__card hbk-page__rte">
+        {% if page.content != blank %}
+          {{ page.content }}
+        {% else %}
+          <p>No content has been added to this page yet.</p>
+        {% endif %}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Main Page",
+  "settings": []
+}
+{% endschema %}

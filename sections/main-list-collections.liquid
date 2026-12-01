@@ -26,7 +26,8 @@
     <!-- Quick Navigation Toolbar -->
     <div class="hbk-collection-toolbar">
       <div class="hbk-filter-pills">
-        <a href="/collections" class="hbk-pill active">ALL CATEGORIES</a>
+        <a href="/collections" class="hbk-pill active">CATALOG</a>
+        <a href="/collections/new-arrivals" class="hbk-pill">NEW ARRIVALS</a>
         <a href="/collections/all" class="hbk-pill">ALL DROPS</a>
         <a href="/collections/hoodies" class="hbk-pill">HOODIES</a>
         <a href="/collections/t-shirts" class="hbk-pill">TEES</a>
@@ -38,11 +39,12 @@
       <div class="hbk-sort-wrap">
         <label for="HbkCategorySort" class="hbk-sort-label">VIEW:</label>
         <select id="HbkCategorySort" class="hbk-sort-select" onchange="if(this.value) location = this.value;">
-          <option value="/collections" selected>All Categories Grid</option>
+          <option value="/collections" selected>Full Catalog Grid</option>
+          <option value="/collections/new-arrivals">New Arrivals</option>
           <option value="/collections/all">All Products Archive</option>
-          <option value="/collections/hoodies">Hoodies & Fleece</option>
+          <option value="/collections/hoodies">Hoodies &amp; Fleece</option>
           <option value="/collections/t-shirts">Graphic Tees</option>
-          <option value="/collections/heartbreakkids">Sweatsuits & Sets</option>
+          <option value="/collections/heartbreakkids">Sweatsuits &amp; Sets</option>
           <option value="/collections/kids">Kids Club</option>
         </select>
       </div>

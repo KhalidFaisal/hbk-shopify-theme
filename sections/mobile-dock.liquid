@@ -7,7 +7,7 @@
 <nav class="hbk-mobile-dock" id="HbkMobileDock" aria-label="Mobile Bottom Navigation">
   <div class="hbk-mobile-dock__inner">
     <!-- Home -->
-    <a href="/" class="hbk-dock-item active" aria-label="Home">
+    <a href="/" class="hbk-dock-item {% if request.path == '/' %}active{% endif %}" aria-label="Home">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
         <polyline points="9 22 9 12 15 12 15 22"></polyline>
@@ -15,15 +15,15 @@
       <span>HOME</span>
     </a>
 
-    <!-- Shop / Collections -->
-    <a href="/collections/all" class="hbk-dock-item js-toggle-menu" aria-label="Shop Catalog">
+    <!-- Catalog -->
+    <a href="/collections" class="hbk-dock-item {% if request.path contains '/collections' %}active{% endif %}" aria-label="Catalog">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="3" y="3" width="7" height="7"></rect>
         <rect x="14" y="3" width="7" height="7"></rect>
         <rect x="14" y="14" width="7" height="7"></rect>
         <rect x="3" y="14" width="7" height="7"></rect>
       </svg>
-      <span>SHOP</span>
+      <span>CATALOG</span>
     </a>
 
     <!-- Search -->

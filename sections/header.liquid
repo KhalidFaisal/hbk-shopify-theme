@@ -1,7 +1,9 @@
 {% comment %}
   Header Section
-  Features: Unified single-row navigation, centered mascot logo, utility actions, mega-menu, and mobile drawer.
+  Features: Balanced single-row navigation (Home, New Arrivals, Kids, Catalog | Logo | Events, Order Tracking, About Us, Contact Us), utility actions, Catalog dropdown, and mobile drawer.
 {% endcomment %}
+
+{%- assign current_path = request.path -%}
 
 <header class="hbk-header" id="HbkHeader">
   <div class="hbk-container hbk-header__inner">
@@ -12,32 +14,33 @@
       </button>
     </div>
 
-    <!-- Desktop Navigation Left -->
-    <nav class="hbk-header__nav hbk-header__nav--desktop" aria-label="Main Navigation">
+    <!-- Desktop Navigation Left (Shop Links) -->
+    <nav class="hbk-header__nav hbk-header__nav--desktop hbk-header__nav--left" aria-label="Main Shop Navigation">
       <ul class="hbk-nav-list">
         <li class="hbk-nav-item">
-          <a href="/collections/all" class="hbk-nav-link">SHOP ALL</a>
+          <a href="/" class="hbk-nav-link {% if current_path == '/' %}active{% endif %}">HOME</a>
+        </li>
+        <li class="hbk-nav-item">
+          <a href="/collections/new-arrivals" class="hbk-nav-link {% if current_path == '/collections/new-arrivals' %}active{% endif %}">NEW ARRIVALS</a>
+        </li>
+        <li class="hbk-nav-item">
+          <a href="/collections/kids" class="hbk-nav-link {% if current_path == '/collections/kids' %}active{% endif %}">KIDS</a>
         </li>
         <li class="hbk-nav-item hbk-has-dropdown">
-          <a href="/collections/hoodies" class="hbk-nav-link">
-            HOODIES
+          <a href="/collections" class="hbk-nav-link {% if current_path == '/collections' or current_path == '/collections/all' %}active{% endif %}">
+            CATALOG
             {% render 'icon-chevron' %}
           </a>
           <div class="hbk-dropdown">
-            <a href="/collections/hoodies" class="hbk-dropdown-link">All Hoodies</a>
-            <a href="/products/hbk-graffiti-hoodie" class="hbk-dropdown-link">Graffiti Edition</a>
-            <a href="/products/hbk-monster-hoodie-3" class="hbk-dropdown-link">Monster Full-Zip</a>
-            <a href="/products/hbk-iced-out-zip-hoodie" class="hbk-dropdown-link">Iced Out Zip Hoodie</a>
+            <a href="/collections" class="hbk-dropdown-link">All Categories</a>
+            <a href="/collections/new-arrivals" class="hbk-dropdown-link">New Arrivals</a>
+            <a href="/collections/all" class="hbk-dropdown-link">All Drops</a>
+            <a href="/collections/hoodies" class="hbk-dropdown-link">Hoodies &amp; Fleece</a>
+            <a href="/collections/t-shirts" class="hbk-dropdown-link">Graphic Tees</a>
+            <a href="/collections/heartbreakkids" class="hbk-dropdown-link">Sweatsuits &amp; Sets</a>
+            <a href="/collections/kids" class="hbk-dropdown-link">HBK Kids Club</a>
+            <a href="/collections/hbk-accessories" class="hbk-dropdown-link">Accessories</a>
           </div>
-        </li>
-        <li class="hbk-nav-item">
-          <a href="/collections/t-shirts" class="hbk-nav-link">TEES</a>
-        </li>
-        <li class="hbk-nav-item">
-          <a href="/collections/heartbreakkids" class="hbk-nav-link">SWEATSUITS</a>
-        </li>
-        <li class="hbk-nav-item">
-          <a href="/collections/kids" class="hbk-nav-link">KIDS</a>
         </li>
       </ul>
     </nav>
@@ -55,23 +58,43 @@
       </a>
     </div>
 
-    <!-- Desktop & Mobile Header Actions (Right) -->
-    <div class="hbk-header__actions">
-      <!-- Search Button -->
-      <button type="button" class="hbk-icon-btn js-toggle-search" aria-label="Search store">
-        {% render 'icon-search' %}
-      </button>
+    <!-- Desktop Navigation Right + Utility Actions -->
+    <div class="hbk-header__right">
+      <nav class="hbk-header__nav hbk-header__nav--desktop hbk-header__nav--right" aria-label="Secondary Navigation">
+        <ul class="hbk-nav-list">
+          <li class="hbk-nav-item">
+            <a href="/pages/events" class="hbk-nav-link {% if current_path == '/pages/events' %}active{% endif %}">EVENTS</a>
+          </li>
+          <li class="hbk-nav-item">
+            <a href="/pages/order-tracking" class="hbk-nav-link {% if current_path == '/pages/order-tracking' %}active{% endif %}">ORDER TRACKING</a>
+          </li>
+          <li class="hbk-nav-item">
+            <a href="/pages/about-us" class="hbk-nav-link {% if current_path == '/pages/about-us' %}active{% endif %}">ABOUT US</a>
+          </li>
+          <li class="hbk-nav-item">
+            <a href="/pages/contact-us" class="hbk-nav-link {% if current_path == '/pages/contact-us' %}active{% endif %}">CONTACT US</a>
+          </li>
+        </ul>
+      </nav>
 
-      <!-- Customer Account Link -->
-      <a href="/account" class="hbk-icon-btn hbk-hide-mobile" aria-label="Account">
-        {% render 'icon-user' %}
-      </a>
+      <!-- Desktop & Mobile Header Actions -->
+      <div class="hbk-header__actions">
+        <!-- Search Button -->
+        <button type="button" class="hbk-icon-btn js-toggle-search" aria-label="Search store">
+          {% render 'icon-search' %}
+        </button>
 
-      <!-- Slide-Out Cart Trigger -->
-      <button type="button" class="hbk-icon-btn hbk-cart-trigger js-toggle-cart" aria-label="Open cart drawer" id="HbkCartBtn">
-        {% render 'icon-cart' %}
-        <span class="hbk-cart-badge" id="HbkCartCount">{{ cart.item_count | default: 0 }}</span>
-      </button>
+        <!-- Customer Account Link -->
+        <a href="/account" class="hbk-icon-btn hbk-hide-mobile" aria-label="Account">
+          {% render 'icon-user' %}
+        </a>
+
+        <!-- Slide-Out Cart Trigger -->
+        <button type="button" class="hbk-icon-btn hbk-cart-trigger js-toggle-cart" aria-label="Open cart drawer" id="HbkCartBtn">
+          {% render 'icon-cart' %}
+          <span class="hbk-cart-badge" id="HbkCartCount">{{ cart.item_count | default: 0 }}</span>
+        </button>
+      </div>
     </div>
   </div>
 </header>
@@ -92,21 +115,20 @@
 
     <nav class="hbk-mobile-nav">
       <ul class="hbk-mobile-nav__list">
-        <li><a href="/" class="hbk-mobile-nav__link">HOME</a></li>
-        <li><a href="/collections/all" class="hbk-mobile-nav__link">SHOP ALL DROPS</a></li>
-        <li><a href="/collections/hoodies" class="hbk-mobile-nav__link">HOODIES & SWEATSHIRTS</a></li>
-        <li><a href="/collections/t-shirts" class="hbk-mobile-nav__link">GRAPHIC TEES</a></li>
-        <li><a href="/collections/heartbreakkids" class="hbk-mobile-nav__link">SWEATSUITS & JOGGERS</a></li>
-        <li><a href="/collections/kids" class="hbk-mobile-nav__link">HBK KIDS CLUB</a></li>
-        <li><a href="/collections/hbk-accessories" class="hbk-mobile-nav__link">ACCESSORIES & VAULT</a></li>
+        <li><a href="/" class="hbk-mobile-nav__link {% if current_path == '/' %}active{% endif %}">HOME</a></li>
+        <li><a href="/collections/new-arrivals" class="hbk-mobile-nav__link {% if current_path == '/collections/new-arrivals' %}active{% endif %}">NEW ARRIVALS</a></li>
+        <li><a href="/collections/kids" class="hbk-mobile-nav__link {% if current_path == '/collections/kids' %}active{% endif %}">KIDS</a></li>
+        <li><a href="/collections" class="hbk-mobile-nav__link {% if current_path == '/collections' %}active{% endif %}">CATALOG</a></li>
+        <li><a href="/pages/events" class="hbk-mobile-nav__link {% if current_path == '/pages/events' %}active{% endif %}">EVENTS</a></li>
+        <li><a href="/pages/order-tracking" class="hbk-mobile-nav__link {% if current_path == '/pages/order-tracking' %}active{% endif %}">ORDER TRACKING</a></li>
+        <li><a href="/pages/about-us" class="hbk-mobile-nav__link {% if current_path == '/pages/about-us' %}active{% endif %}">ABOUT US</a></li>
+        <li><a href="/pages/contact-us" class="hbk-mobile-nav__link {% if current_path == '/pages/contact-us' %}active{% endif %}">CONTACT US</a></li>
       </ul>
     </nav>
 
     <div class="hbk-mobile-drawer__footer">
       <div class="hbk-mobile-drawer__meta">
         <a href="/account" class="hbk-btn hbk-btn--outline hbk-btn--full">CUSTOMER ACCOUNT</a>
-        <a href="/pages/order-tracking" class="hbk-mobile-link">TRACK YOUR ORDER</a>
-        <a href="/pages/contact-us" class="hbk-mobile-link">NEED HELP? CONTACT US</a>
       </div>
       <div class="hbk-mobile-drawer__promo">
         <span class="hbk-tag hbk-tag--lime">PROMO</span> Use Code <strong>HBK25</strong> for 25% Off
