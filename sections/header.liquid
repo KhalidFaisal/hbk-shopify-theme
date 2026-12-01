@@ -1,6 +1,6 @@
 {% comment %}
   Header Section
-  Features: Balanced single-row navigation (Home, New Arrivals, Kids, Catalog | Logo | Events, Order Tracking, About Us, Contact Us), utility actions, Catalog dropdown, and mobile drawer.
+  Features: Unified single-row navigation (Logo Left | All 8 Links Unified Center | Utility Actions Right), Catalog dropdown, and mobile drawer.
 {% endcomment %}
 
 {%- assign current_path = request.path -%}
@@ -14,8 +14,21 @@
       </button>
     </div>
 
-    <!-- Desktop Navigation Left (Shop Links) -->
-    <nav class="hbk-header__nav hbk-header__nav--desktop hbk-header__nav--left" aria-label="Main Shop Navigation">
+    <!-- Brand Logo (Left on Desktop, Center on Mobile) -->
+    <div class="hbk-header__logo">
+      <a href="/" class="hbk-logo-link" aria-label="Heart Break Kids Apparel Homepage">
+        <div class="hbk-logo-icon">
+          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="Heart Break Kids Monster Logo" width="54" height="54">
+        </div>
+        <div class="hbk-logo-text">
+          <span class="hbk-logo-text__title">HEART BREAK KIDS</span>
+          <span class="hbk-logo-text__subtitle">LONG ISLAND • NY</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Unified Single-Row Desktop Navigation (Center) -->
+    <nav class="hbk-header__nav hbk-header__nav--desktop" aria-label="Main Navigation">
       <ul class="hbk-nav-list">
         <li class="hbk-nav-item">
           <a href="/" class="hbk-nav-link {% if current_path == '/' %}active{% endif %}">HOME</a>
@@ -42,59 +55,38 @@
             <a href="/collections/hbk-accessories" class="hbk-dropdown-link">Accessories</a>
           </div>
         </li>
+        <li class="hbk-nav-item">
+          <a href="/pages/events" class="hbk-nav-link {% if current_path == '/pages/events' %}active{% endif %}">EVENTS</a>
+        </li>
+        <li class="hbk-nav-item">
+          <a href="/pages/order-tracking" class="hbk-nav-link {% if current_path == '/pages/order-tracking' %}active{% endif %}">ORDER TRACKING</a>
+        </li>
+        <li class="hbk-nav-item">
+          <a href="/pages/about-us" class="hbk-nav-link {% if current_path == '/pages/about-us' %}active{% endif %}">ABOUT US</a>
+        </li>
+        <li class="hbk-nav-item">
+          <a href="/pages/contact-us" class="hbk-nav-link {% if current_path == '/pages/contact-us' %}active{% endif %}">CONTACT US</a>
+        </li>
       </ul>
     </nav>
 
-    <!-- Center Mascot Logo -->
-    <div class="hbk-header__logo">
-      <a href="/" class="hbk-logo-link" aria-label="Heart Break Kids Apparel Homepage">
-        <div class="hbk-logo-icon">
-          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="Heart Break Kids Monster Logo" width="56" height="56">
-        </div>
-        <div class="hbk-logo-text">
-          <span class="hbk-logo-text__title">HEART BREAK KIDS</span>
-          <span class="hbk-logo-text__subtitle">LONG ISLAND • NY</span>
-        </div>
+    <!-- Utility Actions (Right) -->
+    <div class="hbk-header__actions">
+      <!-- Search Button -->
+      <button type="button" class="hbk-icon-btn js-toggle-search" aria-label="Search store">
+        {% render 'icon-search' %}
+      </button>
+
+      <!-- Customer Account Link -->
+      <a href="/account" class="hbk-icon-btn hbk-hide-mobile" aria-label="Account">
+        {% render 'icon-user' %}
       </a>
-    </div>
 
-    <!-- Desktop Navigation Right + Utility Actions -->
-    <div class="hbk-header__right">
-      <nav class="hbk-header__nav hbk-header__nav--desktop hbk-header__nav--right" aria-label="Secondary Navigation">
-        <ul class="hbk-nav-list">
-          <li class="hbk-nav-item">
-            <a href="/pages/events" class="hbk-nav-link {% if current_path == '/pages/events' %}active{% endif %}">EVENTS</a>
-          </li>
-          <li class="hbk-nav-item">
-            <a href="/pages/order-tracking" class="hbk-nav-link {% if current_path == '/pages/order-tracking' %}active{% endif %}">ORDER TRACKING</a>
-          </li>
-          <li class="hbk-nav-item">
-            <a href="/pages/about-us" class="hbk-nav-link {% if current_path == '/pages/about-us' %}active{% endif %}">ABOUT US</a>
-          </li>
-          <li class="hbk-nav-item">
-            <a href="/pages/contact-us" class="hbk-nav-link {% if current_path == '/pages/contact-us' %}active{% endif %}">CONTACT US</a>
-          </li>
-        </ul>
-      </nav>
-
-      <!-- Desktop & Mobile Header Actions -->
-      <div class="hbk-header__actions">
-        <!-- Search Button -->
-        <button type="button" class="hbk-icon-btn js-toggle-search" aria-label="Search store">
-          {% render 'icon-search' %}
-        </button>
-
-        <!-- Customer Account Link -->
-        <a href="/account" class="hbk-icon-btn hbk-hide-mobile" aria-label="Account">
-          {% render 'icon-user' %}
-        </a>
-
-        <!-- Slide-Out Cart Trigger -->
-        <button type="button" class="hbk-icon-btn hbk-cart-trigger js-toggle-cart" aria-label="Open cart drawer" id="HbkCartBtn">
-          {% render 'icon-cart' %}
-          <span class="hbk-cart-badge" id="HbkCartCount">{{ cart.item_count | default: 0 }}</span>
-        </button>
-      </div>
+      <!-- Slide-Out Cart Trigger -->
+      <button type="button" class="hbk-icon-btn hbk-cart-trigger js-toggle-cart" aria-label="Open cart drawer" id="HbkCartBtn">
+        {% render 'icon-cart' %}
+        <span class="hbk-cart-badge" id="HbkCartCount">{{ cart.item_count | default: 0 }}</span>
+      </button>
     </div>
   </div>
 </header>
