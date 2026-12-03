@@ -1,0 +1,272 @@
+{%- comment -%}
+  HBK Full-Zip Monster Hoodie Launch Intro
+  - Full-viewport zipped monster-face fleece overlay with realistic V-curve fabric unzip physics
+  - Click OR drag down the chrome HBK zipper pull tag to reveal the live storefront underneath
+  - 100% silent, lightweight (pure SVG + CSS + vanilla JS), configurable via Theme Settings
+{%- endcomment -%}
+
+{%- assign zip_scope = settings.zipper_intro_scope | default: 'home_only' -%}
+{%- assign zip_should_render = false -%}
+{%- if settings.enable_zipper_intro -%}
+  {%- if zip_scope == 'all_pages' or template.name == 'index' -%}
+    {%- assign zip_should_render = true -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- if zip_should_render -%}
+  {%- assign zip_colorway = settings.zipper_intro_colorway | default: 'stealth_black' -%}
+  {%- assign zip_freq = settings.zipper_intro_frequency | default: 'session' -%}
+  {%- assign zip_prompt = settings.zipper_intro_prompt | default: 'CLICK OR PULL TO UNZIP' -%}
+  {%- assign zip_custom_color = settings.zipper_intro_custom_fleece | default: '#141418' -%}
+  {%- assign zip_custom_img = settings.zipper_intro_custom_image -%}
+  {%- assign zip_brand_loc = settings.brand_location | default: 'LONG ISLAND • NY' -%}
+
+  {%- capture monster_face_artwork -%}
+    {%- if zip_custom_img != blank -%}
+      <img
+        src="{{ zip_custom_img | image_url: width: 2000 }}"
+        alt="{{ shop.name | escape }}"
+        class="hbk-zip-custom-img"
+        draggable="false"
+      >
+      <div class="hbk-zip-custom-vignette" aria-hidden="true"></div>
+    {%- else -%}
+      <div class="hbk-zip-fleece-base" aria-hidden="true"></div>
+      <div class="hbk-zip-fleece-grain" aria-hidden="true"></div>
+      <div class="hbk-zip-hood-contour" aria-hidden="true"></div>
+
+      <!-- Symmetrical HBK Monster Face Embroidery + Rhinestone Mesh Eyes -->
+      <svg class="hbk-zip-face-svg" viewBox="0 0 600 720" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Twin-Needle Topstitching Parallel to Center Zipper Seam -->
+        <line x1="274" y1="0" x2="274" y2="720" stroke="var(--zip-stitch, rgba(255,255,255,0.12))" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <line x1="326" y1="0" x2="326" y2="720" stroke="var(--zip-stitch, rgba(255,255,255,0.12))" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+        <!-- LEFT MONSTER EYE (Rhinestone-Bordered Mesh Patch) -->
+        <g transform="rotate(-10 190 242)" filter="url(#hbkStitchShadow)">
+          <!-- Outer Rhinestone Halo -->
+          <ellipse cx="190" cy="242" rx="56" ry="70" fill="none" stroke="var(--zip-rhinestone, #E5E7EB)" stroke-width="4.5" stroke-dasharray="1.2 10.2" stroke-linecap="round" opacity="0.92"/>
+          <!-- Embroidered Satin Rim -->
+          <ellipse cx="190" cy="242" rx="46" ry="60" fill="url(#hbkEyeMesh)" stroke="#0A0A0D" stroke-width="9"/>
+          <ellipse cx="190" cy="242" rx="42" ry="56" fill="url(#hbkEyeShade)"/>
+          <!-- Inner Dark Pupil Glimmer -->
+          <ellipse cx="198" cy="244" rx="16" ry="22" fill="#0A0A0D" opacity="0.88"/>
+          <circle cx="191" cy="233" r="5" fill="#FFFFFF" opacity="0.9"/>
+        </g>
+
+        <!-- RIGHT MONSTER EYE (Mirrored Rhinestone-Bordered Mesh Patch) -->
+        <g transform="rotate(10 410 242)" filter="url(#hbkStitchShadow)">
+          <ellipse cx="410" cy="242" rx="56" ry="70" fill="none" stroke="var(--zip-rhinestone, #E5E7EB)" stroke-width="4.5" stroke-dasharray="1.2 10.2" stroke-linecap="round" opacity="0.92"/>
+          <ellipse cx="410" cy="242" rx="46" ry="60" fill="url(#hbkEyeMesh)" stroke="#0A0A0D" stroke-width="9"/>
+          <ellipse cx="410" cy="242" rx="42" ry="56" fill="url(#hbkEyeShade)"/>
+          <ellipse cx="402" cy="244" rx="16" ry="22" fill="#0A0A0D" opacity="0.88"/>
+          <circle cx="395" cy="233" r="5" fill="#FFFFFF" opacity="0.9"/>
+        </g>
+
+        <!-- ICONIC HBK MONSTER MOUTH (Spans Center Seam — Splits Open When Unzipped) -->
+        <g filter="url(#hbkStitchShadow)">
+          <!-- Outer Rhinestone Stud Rim -->
+          <rect x="112" y="344" width="376" height="132" rx="64" fill="none" stroke="var(--zip-rhinestone, #E5E7EB)" stroke-width="4" stroke-dasharray="1.2 11.4" stroke-linecap="round" opacity="0.85"/>
+
+          <!-- Thick Embroidered Mouth Outer Frame -->
+          <rect x="122" y="354" width="356" height="112" rx="56" fill="#08080B" stroke="#09090C" stroke-width="14"/>
+          <!-- Icy Inner Lip Highlight (Signature HBK Mascot Detail) -->
+          <rect x="129" y="361" width="342" height="98" rx="49" fill="#08080B" stroke="var(--zip-mouth-rim, #D8E9F8)" stroke-width="6"/>
+
+          <!-- Scalloped White Monster Teeth Across Upper Gumline -->
+          <path d="M138 400
+                   C138 370 164 365 200 365
+                   L400 365
+                   C436 365 462 370 462 400
+                   C454 411 436 411 428 400
+                   C420 413 398 413 390 400
+                   C382 414 358 414 350 400
+                   C342 414 316 414 300 401
+                   C284 414 258 414 250 400
+                   C242 414 218 414 210 400
+                   C202 413 180 413 172 400
+                   C164 411 146 411 138 400 Z"
+                fill="url(#hbkToothGrad)" stroke="#09090C" stroke-width="4.5" stroke-linejoin="round"/>
+
+          <!-- Signature Crimson Blood Drips (Left Lower Lip) -->
+          <path d="M154 438
+                   C164 432 182 432 204 434
+                   C228 436 258 434 282 438
+                   C287 440 286 452 281 464
+                   C278 471 271 471 268 463
+                   C265 454 261 452 256 455
+                   C250 460 250 492 241 495
+                   C232 498 228 486 228 470
+                   C228 458 222 454 216 458
+                   C208 464 210 512 199 514
+                   C188 516 186 498 186 476
+                   C186 462 180 456 172 462
+                   C165 468 164 484 156 483
+                   C148 482 146 446 154 438 Z"
+                fill="url(#hbkBloodGrad)" stroke="#09090C" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Blood Specular Shine -->
+          <path d="M196 476 C196 490 198 498 199 502" stroke="#FF8DA1" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+          <path d="M238 468 C238 478 240 484 241 486" stroke="#FF8DA1" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+        </g>
+
+        <!-- Subtle Embroidered Streetwear Footer Tag Split Across Seam -->
+        <text x="256" y="618" text-anchor="end" fill="var(--zip-embroidery, rgba(255,255,255,0.42))" font-family="'Syne', sans-serif" font-size="14" font-weight="800" letter-spacing="4">HEART BREAK</text>
+        <text x="344" y="618" text-anchor="start" fill="var(--zip-embroidery, rgba(255,255,255,0.42))" font-family="'Syne', sans-serif" font-size="14" font-weight="800" letter-spacing="4">KIDS APPAREL</text>
+        <text x="256" y="640" text-anchor="end" fill="var(--zip-embroidery-sub, rgba(255,255,255,0.22))" font-family="'Space Grotesk', sans-serif" font-size="10" font-weight="600" letter-spacing="3">{{ zip_brand_loc | upcase | escape }}</text>
+        <text x="344" y="640" text-anchor="start" fill="var(--zip-embroidery-sub, rgba(255,255,255,0.22))" font-family="'Space Grotesk', sans-serif" font-size="10" font-weight="600" letter-spacing="3">EST. 2017</text>
+      </svg>
+    {%- endif -%}
+  {%- endcapture -%}
+
+  <div
+    id="HbkZipIntro"
+    class="hbk-zip-intro hbk-zip-intro--{{ zip_colorway }}"
+    data-frequency="{{ zip_freq | escape }}"
+    data-colorway="{{ zip_colorway | escape }}"
+    style="--zip-custom-fleece: {{ zip_custom_color }};"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Unzip Heart Break Kids Hoodie to Enter Store"
+  >
+    <!-- Shared Unique SVG Defs for Both Fleece Halves -->
+    <svg class="hbk-zip-shared-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="hbkEyeMesh" width="10" height="10" patternUnits="userSpaceOnUse">
+          <rect width="10" height="10" fill="var(--zip-eye-bg, #F1F2F6)"/>
+          <circle cx="3" cy="3" r="1.5" fill="var(--zip-eye-hole, #121216)" opacity="0.45"/>
+          <circle cx="8" cy="8" r="1.5" fill="var(--zip-eye-hole, #121216)" opacity="0.45"/>
+        </pattern>
+        <radialGradient id="hbkEyeShade" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+          <stop offset="75%" stop-color="#000000" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.32"/>
+        </radialGradient>
+        <linearGradient id="hbkBloodGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FF2A4D"/>
+          <stop offset="55%" stop-color="#D91434"/>
+          <stop offset="100%" stop-color="#9A0B22"/>
+        </linearGradient>
+        <linearGradient id="hbkToothGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="100%" stop-color="#DCE2EC"/>
+        </linearGradient>
+        <filter id="hbkStitchShadow" x="-10%" y="-10%" width="120%" height="125%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.45"/>
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- Left Fleece Panel (Clipped dynamically along V-curve) -->
+    <div class="hbk-zip-flap hbk-zip-flap--left" id="HbkZipLeft" aria-hidden="true">
+      <div class="hbk-zip-flap__inner">
+        {{ monster_face_artwork }}
+      </div>
+    </div>
+
+    <!-- Right Fleece Panel (Clipped dynamically along V-curve) -->
+    <div class="hbk-zip-flap hbk-zip-flap--right" id="HbkZipRight" aria-hidden="true">
+      <div class="hbk-zip-flap__inner">
+        {{ monster_face_artwork }}
+      </div>
+    </div>
+
+    <!-- Dynamic Pixel-Accurate Zipper Tape, Peel Shadows & Metallic Interlocking Teeth -->
+    <svg class="hbk-zip-track-svg" id="HbkZipSvg" aria-hidden="true">
+      <defs>
+        <linearGradient id="hbkChromeTooth" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="35%" stop-color="#D1D5DB"/>
+          <stop offset="70%" stop-color="#7B828E"/>
+          <stop offset="100%" stop-color="#E5E7EB"/>
+        </linearGradient>
+        <filter id="hbkPeelShadowFilter" x="-30%" y="-10%" width="160%" height="120%">
+          <feGaussianBlur stdDeviation="10"/>
+        </filter>
+      </defs>
+      <path id="HbkZipShadowL" class="hbk-zip-peel-shadow" fill="none" stroke="rgba(0,0,0,0.72)" stroke-width="26" filter="url(#hbkPeelShadowFilter)"/>
+      <path id="HbkZipShadowR" class="hbk-zip-peel-shadow" fill="none" stroke="rgba(0,0,0,0.72)" stroke-width="26" filter="url(#hbkPeelShadowFilter)"/>
+      <path id="HbkZipTapeL" fill="none" stroke="var(--zip-tape, #0D0D11)" stroke-width="18" stroke-linecap="square"/>
+      <path id="HbkZipTapeR" fill="none" stroke="var(--zip-tape, #0D0D11)" stroke-width="18" stroke-linecap="square"/>
+      <g id="HbkZipTeeth"></g>
+    </svg>
+
+    <!-- Interactive Chrome HBK Zipper Slider & Pull Tag -->
+    <div class="hbk-zip-handle-wrap" id="HbkZipHandleWrap">
+      <button
+        type="button"
+        class="hbk-zip-handle"
+        id="HbkZipHandle"
+        aria-label="Click or pull down the HBK zipper tag to unzip and enter the store"
+      >
+        <svg class="hbk-zip-pull-svg" viewBox="0 0 88 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="hbkSliderBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F9FAFB"/>
+              <stop offset="28%" stop-color="#C9CFD8"/>
+              <stop offset="60%" stop-color="#6B7280"/>
+              <stop offset="85%" stop-color="#E5E7EB"/>
+              <stop offset="100%" stop-color="#4B5563"/>
+            </linearGradient>
+            <linearGradient id="hbkPullPlate" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="25%" stop-color="#D4D8E0"/>
+              <stop offset="55%" stop-color="#8B93A1"/>
+              <stop offset="82%" stop-color="#E5E7EB"/>
+              <stop offset="100%" stop-color="#525866"/>
+            </linearGradient>
+            <linearGradient id="hbkPullInner" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E1E24"/>
+              <stop offset="100%" stop-color="#0C0C10"/>
+            </linearGradient>
+            <filter id="hbkMetalShadow" x="-25%" y="-15%" width="150%" height="150%">
+              <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.65"/>
+            </filter>
+          </defs>
+
+          <g filter="url(#hbkMetalShadow)">
+            <!-- Top Metallic Zipper Slider Carriage -->
+            <path d="M27 8 C27 4 30 2 34 2 L54 2 C58 2 61 4 61 8 L58 40 C58 44 54 47 50 47 L38 47 C34 47 30 44 30 40 Z"
+                  fill="url(#hbkSliderBody)" stroke="#1F242D" stroke-width="2"/>
+            <!-- Center Crown Bridge -->
+            <rect x="38" y="10" width="12" height="28" rx="4" fill="#18191F" stroke="#F3F4F6" stroke-width="1.2"/>
+
+            <!-- Swinging HBK Engraved Metal Pull Tab -->
+            <g class="hbk-zip-tag-pendulum">
+              <!-- Hinge Ring -->
+              <rect x="40" y="34" width="8" height="22" rx="4" fill="url(#hbkPullPlate)" stroke="#1F242D" stroke-width="1.5"/>
+              <!-- Main Custom HBK Dog-Tag / Streetwear Pull Tab -->
+              <path d="M20 58 C20 52 25 48 31 48 L57 48 C63 48 68 52 68 58 L64 134 C64 143 56 150 44 150 C32 150 24 143 24 134 Z"
+                    fill="url(#hbkPullPlate)" stroke="#1B1F27" stroke-width="2.2"/>
+              <!-- Recessed Dark Enamel Plate -->
+              <path d="M26 64 C26 60 29 57 33 57 L55 57 C59 57 62 60 62 64 L59 130 C59 137 52 142 44 142 C36 142 29 137 29 130 Z"
+                    fill="url(#hbkPullInner)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+              <!-- Rivet Cutout Hole -->
+              <circle cx="44" cy="68" r="4.2" fill="url(#hbkPullPlate)" stroke="#111216" stroke-width="1.2"/>
+              <!-- Embossed Metallic HBK Letters (Stacked Vertical Streetwear Style) -->
+              <text x="44" y="96" text-anchor="middle" fill="#FFFFFF" font-family="'Syne', 'Arial Black', sans-serif" font-size="18" font-weight="800" letter-spacing="1.5">HBK</text>
+              <!-- Accent Broken-Heart Dot -->
+              <path d="M44 127 C44 127 34 120 34 113.5 C34 110 36.8 107.5 40 107.5 C42 107.5 43.4 108.6 44 110 C44.6 108.6 46 107.5 48 107.5 C51.2 107.5 54 110 54 113.5 C54 120 44 127 44 127 Z"
+                    fill="var(--hbk-red, #FF2A4D)"/>
+              <!-- Crack Line on Heart -->
+              <polyline points="44,110 42.2,115 45.6,118.5 43.5,124" fill="none" stroke="#0C0C10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+        </svg>
+      </button>
+
+      <!-- Prompt Pill Beneath Zipper Tag -->
+      <div class="hbk-zip-prompt" id="HbkZipPrompt">
+        <span class="hbk-zip-prompt__dot" aria-hidden="true"></span>
+        <span class="hbk-zip-prompt__text">{{ zip_prompt | escape }}</span>
+        <svg class="hbk-zip-prompt__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Discreet Skip Control -->
+    <button type="button" class="hbk-zip-skip" id="HbkZipSkip">
+      <span>SKIP</span>
+      <span aria-hidden="true">&rarr;</span>
+    </button>
+  </div>
+{%- endif -%}

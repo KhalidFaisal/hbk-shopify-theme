@@ -27,6 +27,12 @@
     "social_tiktok_url": "https://www.tiktok.com/@heartbreakkids",
     "social_facebook_url": "https://web.facebook.com/people/Heartbreakkidsliapparel/61557323437335/",
     "social_pinterest_url": "https://www.pinterest.com/heartbreakkidsli/",
+    "enable_zipper_intro": true,
+    "zipper_intro_scope": "home_only",
+    "zipper_intro_frequency": "session",
+    "zipper_intro_colorway": "stealth_black",
+    "zipper_intro_custom_fleece": "#141418",
+    "zipper_intro_prompt": "CLICK OR PULL TO UNZIP",
     "blocks": {
       "yoast-seo-metatags": {
         "type": "shopify://apps/yoast-seo-seo-for-everyone/blocks/metatags/7c777011-bc88-4743-a24e-64336e1e5b46",

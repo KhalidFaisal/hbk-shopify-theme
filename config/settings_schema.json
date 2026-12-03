@@ -144,5 +144,66 @@
         "default": "https://www.pinterest.com/heartbreakkidsli/"
       }
     ]
+  },
+  {
+    "name": "Zipper Hoodie Intro",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "enable_zipper_intro",
+        "label": "Enable Zipper Hoodie Launch Intro",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "zipper_intro_scope",
+        "label": "Show Intro On",
+        "options": [
+          { "value": "home_only", "label": "Homepage Only (Recommended)" },
+          { "value": "all_pages", "label": "All Pages (First Visit)" }
+        ],
+        "default": "home_only"
+      },
+      {
+        "type": "select",
+        "id": "zipper_intro_frequency",
+        "label": "Repeat Frequency",
+        "options": [
+          { "value": "session", "label": "Once Per Browser Session (Recommended)" },
+          { "value": "daily", "label": "Once Per Day" },
+          { "value": "always", "label": "Every Load (Testing Mode)" }
+        ],
+        "default": "session"
+      },
+      {
+        "type": "select",
+        "id": "zipper_intro_colorway",
+        "label": "Hoodie Colorway Preset",
+        "options": [
+          { "value": "stealth_black", "label": "Stealth Black Fleece" },
+          { "value": "monster_pink", "label": "HBK Monster Pink" },
+          { "value": "monster_mint", "label": "Monster Mint Green" },
+          { "value": "custom", "label": "Custom Fleece Color" }
+        ],
+        "default": "stealth_black"
+      },
+      {
+        "type": "color",
+        "id": "zipper_intro_custom_fleece",
+        "label": "Custom Fleece Color (used when Preset is Custom)",
+        "default": "#141418"
+      },
+      {
+        "type": "image_picker",
+        "id": "zipper_intro_custom_image",
+        "label": "Custom Zipped Hood Image (optional override)"
+      },
+      {
+        "type": "text",
+        "id": "zipper_intro_prompt",
+        "label": "Zipper Pull Prompt Text",
+        "default": "CLICK OR PULL TO UNZIP"
+      }
+    ]
   }
 ]

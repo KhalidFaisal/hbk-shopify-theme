@@ -4266,5 +4266,362 @@ button {
   }
 }
 
+/* ==========================================================================
+   HBK FULL-ZIP MONSTER HOODIE LAUNCH INTRO
+   ========================================================================== */
+html.hbk-intro-seen #HbkZipIntro {
+  display: none !important;
+}
+
+html.hbk-intro-locked,
+html.hbk-intro-locked body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.hbk-zip-intro {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 9999;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: opacity 0.35s ease;
+}
+
+.hbk-zip-intro.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hbk-zip-shared-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* --- Colorway Presets --- */
+.hbk-zip-intro--stealth_black {
+  --zip-fleece-core: #17171D;
+  --zip-fleece-mid: #101014;
+  --zip-fleece-edge: #060608;
+  --zip-tape: #0A0A0D;
+  --zip-stitch: rgba(255, 255, 255, 0.14);
+  --zip-eye-bg: #F3F4F8;
+  --zip-eye-hole: #141418;
+  --zip-rhinestone: #ECEFF4;
+  --zip-mouth-rim: #D7E8F8;
+  --zip-embroidery: rgba(255, 255, 255, 0.45);
+  --zip-embroidery-sub: rgba(255, 255, 255, 0.24);
+}
+
+.hbk-zip-intro--monster_pink {
+  --zip-fleece-core: #FA65B3;
+  --zip-fleece-mid: #E84393;
+  --zip-fleece-edge: #A11D5F;
+  --zip-tape: #3A0A22;
+  --zip-stitch: rgba(255, 255, 255, 0.32);
+  --zip-eye-bg: #FDF7FA;
+  --zip-eye-hole: #B83276;
+  --zip-rhinestone: #FFFFFF;
+  --zip-mouth-rim: #FFD5EA;
+  --zip-embroidery: rgba(255, 255, 255, 0.78);
+  --zip-embroidery-sub: rgba(255, 255, 255, 0.52);
+}
+
+.hbk-zip-intro--monster_mint {
+  --zip-fleece-core: #8CD4A9;
+  --zip-fleece-mid: #63B584;
+  --zip-fleece-edge: #2B6345;
+  --zip-tape: #0F2318;
+  --zip-stitch: rgba(10, 24, 16, 0.32);
+  --zip-eye-bg: #F5FBF7;
+  --zip-eye-hole: #173624;
+  --zip-rhinestone: #FFFFFF;
+  --zip-mouth-rim: #D8F0FC;
+  --zip-embroidery: rgba(12, 26, 18, 0.65);
+  --zip-embroidery-sub: rgba(12, 26, 18, 0.44);
+}
+
+.hbk-zip-intro--custom {
+  --zip-fleece-core: var(--zip-custom-fleece, #141418);
+  --zip-fleece-mid: color-mix(in srgb, var(--zip-custom-fleece, #141418) 84%, #000000);
+  --zip-fleece-edge: color-mix(in srgb, var(--zip-custom-fleece, #141418) 54%, #000000);
+  --zip-tape: color-mix(in srgb, var(--zip-custom-fleece, #141418) 28%, #000000);
+  --zip-stitch: rgba(255, 255, 255, 0.22);
+  --zip-eye-bg: #F3F4F8;
+  --zip-eye-hole: #141418;
+  --zip-rhinestone: #F3F4F6;
+  --zip-mouth-rim: #DCECF9;
+  --zip-embroidery: rgba(255, 255, 255, 0.62);
+  --zip-embroidery-sub: rgba(255, 255, 255, 0.38);
+}
+
+/* --- Left & Right Peeling Fleece Panels --- */
+.hbk-zip-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  will-change: clip-path;
+  pointer-events: none;
+}
+
+.hbk-zip-flap--left {
+  clip-path: polygon(0% 0%, 50% 0%, 50% 100%, 0% 100%);
+}
+
+.hbk-zip-flap--right {
+  clip-path: polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%);
+}
+
+.hbk-zip-flap__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hbk-zip-fleece-base {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 68% 62% at 50% 42%, var(--zip-fleece-core) 0%, var(--zip-fleece-mid) 56%, var(--zip-fleece-edge) 100%);
+}
+
+/* Subtle Heavyweight Cotton Fleece Grain */
+.hbk-zip-fleece-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Overhead Hood Volume Shading & Center Seam Depth */
+.hbk-zip-hood-contour {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, transparent 18%, transparent 46%, rgba(0, 0, 0, 0.24) 50%, transparent 54%, transparent 82%, rgba(0, 0, 0, 0.45) 100%),
+    radial-gradient(ellipse 90% 45% at 50% 100%, rgba(0, 0, 0, 0.55) 0%, transparent 68%);
+}
+
+/* Custom Uploaded Zipped-Hood Image Override */
+.hbk-zip-custom-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hbk-zip-custom-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 78% 72% at 50% 48%, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* Centered Monster Face SVG */
+.hbk-zip-face-svg {
+  position: relative;
+  z-index: 2;
+  width: min(86vw, 560px);
+  height: auto;
+  max-height: 88dvh;
+  display: block;
+}
+
+/* Dynamic Pixel-Exact Metallic Zipper Track SVG */
+.hbk-zip-track-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Interactive Chrome HBK Zipper Slider & Pull Tag */
+.hbk-zip-handle-wrap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate3d(-50%, 14vh, 0);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.hbk-zip-handle {
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  padding: 6px 14px 10px;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+}
+
+.hbk-zip-handle:hover,
+.hbk-zip-handle:focus-visible {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 18px rgba(255, 42, 77, 0.5));
+}
+
+.hbk-zip-handle:focus-visible {
+  outline: 2px solid var(--hbk-lime, #D7FE03);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+.hbk-zip-handle.is-dragging {
+  cursor: grabbing;
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 22px rgba(215, 254, 3, 0.55));
+}
+
+.hbk-zip-pull-svg {
+  width: 68px;
+  height: 120px;
+  display: block;
+  overflow: visible;
+}
+
+.hbk-zip-tag-pendulum {
+  transform-origin: 44px 44px;
+  animation: hbkZipSwing 3.2s ease-in-out infinite;
+}
+
+.hbk-zip-handle:hover .hbk-zip-tag-pendulum,
+.hbk-zip-handle.is-dragging .hbk-zip-tag-pendulum {
+  animation-play-state: paused;
+}
+
+@keyframes hbkZipSwing {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+/* Pulsing Prompt Pill Beneath Zipper Pull */
+.hbk-zip-prompt {
+  pointer-events: auto;
+  cursor: pointer;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(12, 12, 16, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.2s ease;
+}
+
+.hbk-zip-prompt:hover {
+  border-color: var(--hbk-lime, #D7FE03);
+  transform: translateY(2px);
+}
+
+.hbk-zip-prompt__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hbk-lime, #D7FE03);
+  box-shadow: 0 0 10px var(--hbk-lime, #D7FE03);
+  animation: hbkPulseDot 1.6s ease-in-out infinite;
+}
+
+.hbk-zip-prompt__chev {
+  color: var(--hbk-lime, #D7FE03);
+  animation: hbkZipChevBounce 1.4s ease-in-out infinite;
+}
+
+@keyframes hbkZipChevBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+/* Discreet Skip Button */
+.hbk-zip-skip {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(12, 12, 16, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hbk-zip-skip:hover {
+  background: rgba(255, 42, 77, 0.85);
+  border-color: var(--hbk-red, #FF2A4D);
+  color: #FFFFFF;
+}
+
+@media (max-width: 768px) {
+  .hbk-zip-face-svg {
+    width: min(94vw, 440px);
+  }
+  .hbk-zip-pull-svg {
+    width: 62px;
+    height: 110px;
+  }
+  .hbk-zip-prompt {
+    font-size: 0.66rem;
+    padding: 7px 13px;
+    letter-spacing: 0.11em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hbk-zip-tag-pendulum,
+  .hbk-zip-prompt__chev,
+  .hbk-zip-prompt__dot {
+    animation: none !important;
+  }
+}
+
+
 
 

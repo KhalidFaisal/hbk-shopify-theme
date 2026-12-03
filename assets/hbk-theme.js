@@ -890,8 +890,359 @@
     updateOptionAvailability(getSelectedOptions());
   }
 
+  // --- HBK Full-Zip Monster Hoodie Launch Intro (60fps V-Curve Peel + Click & Drag, 100% Silent) ---
+  function initZipperIntro() {
+    const root = document.getElementById('HbkZipIntro');
+    if (!root) return;
+
+    const docEl = document.documentElement;
+    const freq = root.dataset.frequency || 'session';
+    const isReplay = (window.location.search || '').indexOf('replay_intro=1') !== -1;
+
+    if (!isReplay && docEl.classList.contains('hbk-intro-seen')) {
+      root.remove();
+      return;
+    }
+
+    const leftFlap = document.getElementById('HbkZipLeft');
+    const rightFlap = document.getElementById('HbkZipRight');
+    const svg = document.getElementById('HbkZipSvg');
+    const shadowL = document.getElementById('HbkZipShadowL');
+    const shadowR = document.getElementById('HbkZipShadowR');
+    const tapeL = document.getElementById('HbkZipTapeL');
+    const tapeR = document.getElementById('HbkZipTapeR');
+    const teethGroup = document.getElementById('HbkZipTeeth');
+    const handleWrap = document.getElementById('HbkZipHandleWrap');
+    const handleBtn = document.getElementById('HbkZipHandle');
+    const promptEl = document.getElementById('HbkZipPrompt');
+    const skipBtn = document.getElementById('HbkZipSkip');
+
+    if (!leftFlap || !rightFlap || !svg || !handleWrap || !handleBtn) return;
+
+    docEl.classList.add('hbk-intro-locked');
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const TOOTH_STEP = 10;
+    const CURVE_SAMPLES = 18;
+
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
+    let startY = Math.max(58, Math.round(vh * (vh <= 800 ? 0.085 : 0.12)));
+    let endY = vh + 80;
+    let progress = 0;
+    let animRaf = null;
+    let finished = false;
+    let teethPool = [];
+
+    function markSeen() {
+      try {
+        if (freq !== 'always') {
+          sessionStorage.setItem('hbk_zip_intro_seen', '1');
+          localStorage.setItem('hbk_zip_intro_seen_ts', String(Date.now()));
+        }
+      } catch (e) {}
+    }
+
+    function finishIntro(instantFade) {
+      if (finished) return;
+      finished = true;
+      if (animRaf) cancelAnimationFrame(animRaf);
+      markSeen();
+      docEl.classList.remove('hbk-intro-locked');
+      docEl.classList.add('hbk-intro-seen');
+
+      if (instantFade) {
+        root.classList.add('is-fading-out');
+        setTimeout(() => root.remove(), 360);
+      } else {
+        root.style.pointerEvents = 'none';
+        root.classList.add('is-fading-out');
+        setTimeout(() => root.remove(), 340);
+      }
+    }
+
+    function buildTeeth() {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      startY = Math.max(58, Math.round(vh * (vh <= 800 ? 0.085 : 0.12)));
+      endY = vh + 80;
+
+      svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+      teethGroup.innerHTML = '';
+      teethPool = [];
+
+      const count = Math.ceil(vh / TOOTH_STEP) + 2;
+      for (let i = 0; i < count; i++) {
+        const yPos = i * TOOTH_STEP;
+        const side = i % 2 === 0 ? -1 : 1;
+        const rect = document.createElementNS(SVG_NS, 'rect');
+        rect.setAttribute('width', '9');
+        rect.setAttribute('height', '4.6');
+        rect.setAttribute('rx', '1.8');
+        rect.setAttribute('fill', 'url(#hbkChromeTooth)');
+        rect.setAttribute('stroke', 'rgba(12,12,16,0.65)');
+        rect.setAttribute('stroke-width', '0.7');
+        teethGroup.appendChild(rect);
+        teethPool.push({ el: rect, y: yPos, side });
+      }
+    }
+
+    // Compute horizontal peel spread (in px) for a point at vertical coordinate y <= sliderY
+    function spreadAt(y, sliderY, p) {
+      if (p <= 0.0005 || y >= sliderY) return 0;
+      const u = Math.max(0, Math.min(1, (sliderY - y) / Math.max(sliderY, 1)));
+      const maxSpread = vw * 0.58 * Math.pow(Math.min(1, p * 1.12), 0.78);
+      return maxSpread * Math.pow(u, 1.48);
+    }
+
+    function renderProgress(p) {
+      progress = Math.max(0, Math.min(1, p));
+      const cx = vw * 0.5;
+      const sliderY = startY + (endY - startY) * progress;
+      // After 76% unzip, sweep remaining lower flaps cleanly off left/right edges
+      const baseSweep = progress > 0.76 ? ((progress - 0.76) / 0.24) * (vw * 0.58) : 0;
+
+      const leftPts = ['0px 0px'];
+      const rightPts = [];
+      let pathL = '';
+      let pathR = '';
+      let tapePathL = '';
+      let tapePathR = '';
+
+      const clampedSliderY = Math.min(vh, sliderY);
+
+      for (let i = 0; i <= CURVE_SAMPLES; i++) {
+        const frac = i / CURVE_SAMPLES;
+        const y = frac * clampedSliderY;
+        const dx = spreadAt(y, sliderY, progress) + baseSweep;
+        const lx = cx - dx;
+        const rx = cx + dx;
+
+        leftPts.push(`${lx.toFixed(1)}px ${y.toFixed(1)}px`);
+        rightPts.unshift(`${rx.toFixed(1)}px ${y.toFixed(1)}px`);
+
+        const cmd = i === 0 ? 'M' : 'L';
+        pathL += `${cmd}${lx.toFixed(1)},${y.toFixed(1)} `;
+        pathR += `${cmd}${rx.toFixed(1)},${y.toFixed(1)} `;
+        tapePathL += `${cmd}${(lx - 6).toFixed(1)},${y.toFixed(1)} `;
+        tapePathR += `${cmd}${(rx + 6).toFixed(1)},${y.toFixed(1)} `;
+      }
+
+      if (clampedSliderY < vh) {
+        const sealedL = cx - baseSweep;
+        const sealedR = cx + baseSweep;
+        leftPts.push(`${sealedL.toFixed(1)}px ${vh}px`);
+        rightPts.unshift(`${sealedR.toFixed(1)}px ${vh}px`);
+
+        pathL += `L${sealedL.toFixed(1)},${vh}`;
+        pathR += `L${sealedR.toFixed(1)},${vh}`;
+        tapePathL += `L${(sealedL - 6).toFixed(1)},${vh}`;
+        tapePathR += `L${(sealedR + 6).toFixed(1)},${vh}`;
+      }
+
+      leftPts.push(`0px ${vh}px`);
+      rightPts.unshift(`${vw}px ${vh}px`);
+      rightPts.unshift(`${vw}px 0px`);
+
+      leftFlap.style.clipPath = `polygon(${leftPts.join(',')})`;
+      rightFlap.style.clipPath = `polygon(${rightPts.join(',')})`;
+
+      shadowL.setAttribute('d', pathL);
+      shadowR.setAttribute('d', pathR);
+      const shadowOpacity = progress < 0.02 ? 0.25 : Math.min(0.95, 0.25 + progress * 1.4);
+      shadowL.style.opacity = String(shadowOpacity);
+      shadowR.style.opacity = String(shadowOpacity);
+
+      tapeL.setAttribute('d', tapePathL);
+      tapeR.setAttribute('d', tapePathR);
+
+      // Update individual metallic teeth along sealed seam & curved peel edges
+      for (let i = 0; i < teethPool.length; i++) {
+        const t = teethPool[i];
+        let x;
+        let angle = 0;
+
+        if (t.y >= sliderY - 4) {
+          x = cx + t.side * (baseSweep + 2.8) - 4.5;
+        } else {
+          const dx = spreadAt(t.y, sliderY, progress) + baseSweep;
+          const dxNext = spreadAt(Math.min(sliderY, t.y + TOOTH_STEP), sliderY, progress) + baseSweep;
+          const slope = (dx - dxNext) / TOOTH_STEP;
+          angle = Math.atan(slope) * (180 / Math.PI) * t.side;
+          x = cx + t.side * (dx + 2.5) - 4.5;
+        }
+
+        if (x < -24 || x > vw + 24) {
+          t.el.setAttribute('visibility', 'hidden');
+        } else {
+          t.el.setAttribute('visibility', 'visible');
+          t.el.setAttribute('transform', `translate(${x.toFixed(1)}, ${(t.y - 2.3).toFixed(1)}) rotate(${angle.toFixed(1)}, 4.5, 2.3)`);
+        }
+      }
+
+      // Move Chrome HBK Slider & Pull Tab
+      handleWrap.style.transform = `translate3d(-50%, ${(sliderY - 22).toFixed(1)}px, 0)`;
+      if (progress > 0.88) {
+        const fade = String(Math.max(0, 1 - (progress - 0.88) / 0.12));
+        handleWrap.style.opacity = fade;
+        svg.style.opacity = fade;
+      } else {
+        handleWrap.style.opacity = '1';
+        svg.style.opacity = '1';
+      }
+
+      if (promptEl) {
+        const promptAlpha = Math.max(0, 1 - progress * 12);
+        promptEl.style.opacity = String(promptAlpha);
+        promptEl.style.pointerEvents = promptAlpha > 0.2 ? 'auto' : 'none';
+      }
+    }
+
+    function animateTo(target, durationMs, onDone) {
+      if (animRaf) cancelAnimationFrame(animRaf);
+      const from = progress;
+      const startTime = performance.now();
+
+      function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      function step(now) {
+        const raw = Math.min(1, (now - startTime) / Math.max(1, durationMs));
+        const eased = target > from ? easeInOutCubic(raw) : (1 - Math.pow(1 - raw, 3));
+        renderProgress(from + (target - from) * eased);
+        if (raw < 1) {
+          animRaf = requestAnimationFrame(step);
+        } else {
+          animRaf = null;
+          if (onDone) onDone();
+        }
+      }
+
+      animRaf = requestAnimationFrame(step);
+    }
+
+    function triggerFullUnzip() {
+      if (finished) return;
+      if (prefersReducedMotion) {
+        finishIntro(true);
+        return;
+      }
+      const duration = Math.max(380, Math.round((1 - progress) * 1050));
+      animateTo(1, duration, () => finishIntro(false));
+    }
+
+    // Pointer / Touch Click + Drag Physics on HBK Zipper Pull Tag
+    let isPointerDown = false;
+    let hasDragged = false;
+    let dragStartY = 0;
+    let dragStartProgress = 0;
+    let lastClientY = 0;
+    let lastTs = 0;
+    let velocityY = 0;
+
+    handleBtn.addEventListener('pointerdown', (e) => {
+      if (finished) return;
+      if (animRaf) {
+        cancelAnimationFrame(animRaf);
+        animRaf = null;
+      }
+      isPointerDown = true;
+      hasDragged = false;
+      dragStartY = e.clientY;
+      dragStartProgress = progress;
+      lastClientY = e.clientY;
+      lastTs = performance.now();
+      velocityY = 0;
+      handleBtn.classList.add('is-dragging');
+      try { handleBtn.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    handleBtn.addEventListener('pointermove', (e) => {
+      if (!isPointerDown || finished) return;
+      const dy = e.clientY - dragStartY;
+      if (Math.abs(dy) > 6) hasDragged = true;
+      if (!hasDragged) return;
+
+      const now = performance.now();
+      const dt = Math.max(1, now - lastTs);
+      velocityY = (e.clientY - lastClientY) / dt; // px per ms
+      lastClientY = e.clientY;
+      lastTs = now;
+
+      const travel = Math.max(1, endY - startY);
+      const nextP = Math.max(0, Math.min(1, dragStartProgress + dy / travel));
+      renderProgress(nextP);
+    });
+
+    function onPointerEnd(e) {
+      if (!isPointerDown || finished) return;
+      isPointerDown = false;
+      handleBtn.classList.remove('is-dragging');
+      try { handleBtn.releasePointerCapture(e.pointerId); } catch (err) {}
+
+      if (!hasDragged) {
+        triggerFullUnzip();
+      } else if (progress >= 0.35 || velocityY > 0.55) {
+        triggerFullUnzip();
+      } else {
+        // Spring back shut if released early
+        animateTo(0, 300);
+      }
+    }
+
+    handleBtn.addEventListener('pointerup', onPointerEnd);
+    handleBtn.addEventListener('pointercancel', onPointerEnd);
+
+    // Keyboard activation on HBK zipper tag
+    handleBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerFullUnzip();
+      }
+    });
+
+    // Clicking the prompt pill also unzips
+    if (promptEl) {
+      promptEl.addEventListener('click', (e) => {
+        e.preventDefault();
+        triggerFullUnzip();
+      });
+    }
+
+    // Discreet Skip button + Escape key
+    if (skipBtn) {
+      skipBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        finishIntro(true);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!finished && e.key === 'Escape') {
+        finishIntro(true);
+      }
+    });
+
+    // Build initial state & handle viewport resize
+    buildTeeth();
+    renderProgress(0);
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (finished) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        buildTeeth();
+        renderProgress(progress);
+      }, 100);
+    });
+  }
+
   // --- Initialize on DOM Ready ---
   document.addEventListener('DOMContentLoaded', () => {
+    initZipperIntro();
     initEvents();
     initProductOptions();
     initPredictiveSearch();

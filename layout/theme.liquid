@@ -57,6 +57,10 @@
       freeShippingThresholdCents: {{ settings.free_shipping_threshold | default: 75 | times: 100 }},
       currencySymbol: {{ cart.currency.symbol | default: '$' | json }},
       promoCode: {{ settings.promo_code | default: '' | json }},
+      zipperIntro: {
+        enabled: {{ settings.enable_zipper_intro | default: true | json }},
+        frequency: {{ settings.zipper_intro_frequency | default: 'session' | json }}
+      },
       routes: {
         root: {{ routes.root_url | json }},
         cart: {{ routes.cart_url | json }},
@@ -67,6 +71,27 @@
         allProducts: {{ routes.all_products_collection_url | json }}
       }
     };
+    (function () {
+      try {
+        if (!window.HBK_CONFIG.zipperIntro.enabled) return;
+        var q = window.location.search || '';
+        if (q.indexOf('replay_intro=1') !== -1) {
+          sessionStorage.removeItem('hbk_zip_intro_seen');
+          localStorage.removeItem('hbk_zip_intro_seen_ts');
+          return;
+        }
+        var freq = window.HBK_CONFIG.zipperIntro.frequency;
+        if (freq === 'always') return;
+        if (freq === 'session' && sessionStorage.getItem('hbk_zip_intro_seen') === '1') {
+          document.documentElement.classList.add('hbk-intro-seen');
+        } else if (freq === 'daily') {
+          var ts = parseInt(localStorage.getItem('hbk_zip_intro_seen_ts') || '0', 10);
+          if (ts && (Date.now() - ts) < 86400000) {
+            document.documentElement.classList.add('hbk-intro-seen');
+          }
+        }
+      } catch (e) {}
+    })();
   </script>
 
   <!-- Shopify Core Header Scripts -->
@@ -74,6 +99,7 @@
 </head>
 
 <body class="hbk-body template-{{ template.name | handle }}">
+  {% render 'zipper-intro' %}
   <a class="hbk-skip-link visually-hidden" href="#MainContent">Skip to content</a>
 
   <!-- Top Announcement Bar -->
