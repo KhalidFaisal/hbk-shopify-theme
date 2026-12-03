@@ -197,57 +197,98 @@
         id="HbkZipHandle"
         aria-label="Click or pull down the HBK zipper tag to unzip and enter the store"
       >
-        <svg class="hbk-zip-pull-svg" viewBox="0 0 88 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="hbk-zip-pull-svg" viewBox="0 0 120 178" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
-            <linearGradient id="hbkSliderBody" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#F9FAFB"/>
-              <stop offset="28%" stop-color="#C9CFD8"/>
-              <stop offset="60%" stop-color="#6B7280"/>
-              <stop offset="85%" stop-color="#E5E7EB"/>
-              <stop offset="100%" stop-color="#4B5563"/>
-            </linearGradient>
-            <linearGradient id="hbkPullPlate" x1="0" y1="0" x2="1" y2="1">
+            <!-- Polished YKK Slider Chrome Gradient -->
+            <linearGradient id="hbkSliderBody" x1="0.15" y1="0" x2="0.85" y2="1">
               <stop offset="0%" stop-color="#FFFFFF"/>
-              <stop offset="25%" stop-color="#D4D8E0"/>
-              <stop offset="55%" stop-color="#8B93A1"/>
-              <stop offset="82%" stop-color="#E5E7EB"/>
+              <stop offset="22%" stop-color="#D5D9E0"/>
+              <stop offset="48%" stop-color="#7B8290"/>
+              <stop offset="72%" stop-color="#F3F4F6"/>
+              <stop offset="100%" stop-color="#4B525E"/>
+            </linearGradient>
+            <linearGradient id="hbkSliderCrown" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#9CA3AF"/>
+              <stop offset="42%" stop-color="#FFFFFF"/>
+              <stop offset="68%" stop-color="#D1D5DB"/>
               <stop offset="100%" stop-color="#525866"/>
             </linearGradient>
-            <linearGradient id="hbkPullInner" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#1E1E24"/>
-              <stop offset="100%" stop-color="#0C0C10"/>
+            <!-- Solid Die-Cast Brushed Chrome Gradient for HBK Letters -->
+            <linearGradient id="hbkSolidChrome" x1="0.08" y1="0.04" x2="0.92" y2="0.96">
+              <stop offset="0%" stop-color="#F8F9FA"/>
+              <stop offset="24%" stop-color="#D4D7DD"/>
+              <stop offset="44%" stop-color="#FFFFFF"/>
+              <stop offset="64%" stop-color="#A6ADB8"/>
+              <stop offset="84%" stop-color="#E4E7EC"/>
+              <stop offset="100%" stop-color="#7D8491"/>
+            </linearGradient>
+            <linearGradient id="hbkChromeBevel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+              <stop offset="55%" stop-color="#D1D5DB" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#374151" stop-opacity="0.7"/>
             </linearGradient>
             <filter id="hbkMetalShadow" x="-25%" y="-15%" width="150%" height="150%">
-              <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.65"/>
+              <feDropShadow dx="1" dy="7" stdDeviation="5" flood-color="#000000" flood-opacity="0.62"/>
             </filter>
           </defs>
 
           <g filter="url(#hbkMetalShadow)">
-            <!-- Top Metallic Zipper Slider Carriage -->
-            <path d="M27 8 C27 4 30 2 34 2 L54 2 C58 2 61 4 61 8 L58 40 C58 44 54 47 50 47 L38 47 C34 47 30 44 30 40 Z"
-                  fill="url(#hbkSliderBody)" stroke="#1F242D" stroke-width="2"/>
-            <!-- Center Crown Bridge -->
-            <rect x="38" y="10" width="12" height="28" rx="4" fill="#18191F" stroke="#F3F4F6" stroke-width="1.2"/>
+            <!-- 1. Realistic Teardrop Chrome Zipper Slider Carriage -->
+            <path d="M41 19 C41 8 49 3 60 3 C71 3 79 8 79 19 L74 49 C73 56 67 60 60 60 C53 60 47 56 46 49 Z"
+                  fill="url(#hbkSliderBody)" stroke="#23272F" stroke-width="1.8"/>
+            <!-- Recessed Inner Slider Groove -->
+            <path d="M49 20 C49 14 53.5 11 60 11 C66.5 11 71 14 71 20 L67.5 46 C66.8 50.5 64 53 60 53 C56 53 53.2 50.5 52.5 46 Z"
+                  fill="#2C303A" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+            <!-- Raised Center Polished Chrome Bridge -->
+            <path d="M55 11 C55 7.5 57.2 5.5 60 5.5 C62.8 5.5 65 7.5 65 11 L64 43 C64 46 62.2 48 60 48 C57.8 48 56 46 56 43 Z"
+                  fill="url(#hbkSliderCrown)" stroke="#23272F" stroke-width="1.2"/>
 
-            <!-- Swinging HBK Engraved Metal Pull Tab -->
+            <!-- 2. Swinging Connector, Jump Ring & Solid Die-Cut HBK Chrome Charm -->
             <g class="hbk-zip-tag-pendulum">
-              <!-- Hinge Ring -->
-              <rect x="40" y="34" width="8" height="22" rx="4" fill="url(#hbkPullPlate)" stroke="#1F242D" stroke-width="1.5"/>
-              <!-- Main Custom HBK Dog-Tag / Streetwear Pull Tab -->
-              <path d="M20 58 C20 52 25 48 31 48 L57 48 C63 48 68 52 68 58 L64 134 C64 143 56 150 44 150 C32 150 24 143 24 134 Z"
-                    fill="url(#hbkPullPlate)" stroke="#1B1F27" stroke-width="2.2"/>
-              <!-- Recessed Dark Enamel Plate -->
-              <path d="M26 64 C26 60 29 57 33 57 L55 57 C59 57 62 60 62 64 L59 130 C59 137 52 142 44 142 C36 142 29 137 29 130 Z"
-                    fill="url(#hbkPullInner)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
-              <!-- Rivet Cutout Hole -->
-              <circle cx="44" cy="68" r="4.2" fill="url(#hbkPullPlate)" stroke="#111216" stroke-width="1.2"/>
-              <!-- Embossed Metallic HBK Letters (Stacked Vertical Streetwear Style) -->
-              <text x="44" y="96" text-anchor="middle" fill="#FFFFFF" font-family="'Syne', 'Arial Black', sans-serif" font-size="18" font-weight="800" letter-spacing="1.5">HBK</text>
-              <!-- Accent Broken-Heart Dot -->
-              <path d="M44 127 C44 127 34 120 34 113.5 C34 110 36.8 107.5 40 107.5 C42 107.5 43.4 108.6 44 110 C44.6 108.6 46 107.5 48 107.5 C51.2 107.5 54 110 54 113.5 C54 120 44 127 44 127 Z"
-                    fill="var(--hbk-red, #FF2A4D)"/>
-              <!-- Crack Line on Heart -->
-              <polyline points="44,110 42.2,115 45.6,118.5 43.5,124" fill="none" stroke="#0C0C10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Flat Polished Tab Link -->
+              <path d="M54 46 L66 46 L65.2 61.5 C65 65.5 63 68 60 68 C57 68 55 65.5 54.8 61.5 Z"
+                    fill="url(#hbkSliderBody)" stroke="#23272F" stroke-width="1.4"/>
+              <rect x="58" y="51" width="4" height="11" rx="2" fill="#1D2028"/>
+
+              <!-- Circular Chrome Jump Ring -->
+              <circle cx="60" cy="73.5" r="7.2" fill="none" stroke="#23272F" stroke-width="5.2"/>
+              <circle cx="60" cy="73.5" r="7.2" fill="none" stroke="url(#hbkSolidChrome)" stroke-width="3.2"/>
+
+              <!-- Welded Top Bail Loop on Top of the "B" -->
+              <circle cx="60" cy="83.5" r="5" fill="none" stroke="#23272F" stroke-width="4.4"/>
+              <circle cx="60" cy="83.5" r="5" fill="none" stroke="url(#hbkSolidChrome)" stroke-width="2.6"/>
+
+              <!-- 3D Cast Metal Extrusion Depth Layer (Under-Thickness) -->
+              <g transform="translate(1.5, 3.6)" opacity="0.92">
+                <!-- H Extrusion -->
+                <path fill="#3A3F4A" d="M16 94 C16 89.5 24.5 89 25 94 L25.6 121 L35.4 120.5 L35.2 94 C35.2 89 44.2 89 44.4 94 L44.8 156 C44.8 161.5 35.8 161.5 35.6 156 L35.4 132 L25.8 132.5 L26.2 156 C26.2 161.5 17 161.5 16.8 156 Z"/>
+                <!-- B Extrusion -->
+                <path fill="#3A3F4A" fill-rule="evenodd" d="M46.5 92 C46.5 87.5 50 86.5 55.5 86.5 C66 86.5 72.5 92.5 72.5 103.5 C72.5 110.5 69.2 115.5 64.5 118.2 C71.5 121 75.8 128 75.8 138.5 C75.8 152.5 67 161 54.5 161 C49.2 161 46.5 159.2 46.5 155 Z M55.8 97 L55.8 113.5 C60.5 113.5 63.2 110.5 63.2 105.2 C63.2 99.8 60.5 97 55.8 97 Z M55.8 126.5 L55.8 149.8 C61.8 149.8 65.8 145.6 65.8 138.2 C65.8 130.8 61.8 126.5 55.8 126.5 Z"/>
+                <!-- K Extrusion -->
+                <path fill="#3A3F4A" d="M76.5 93.5 C76.5 88.5 85.5 88.5 85.8 93.5 L86 123 C89.5 120 93 114 93.8 106.5 L94.8 94 C95.4 88.8 104 89.5 103.4 95 L102 108.5 C101 118 96.5 125.5 91.5 129.5 L104.2 155 C106.6 159.8 98.5 164 95.8 159 L85.8 137.5 L85.8 156 C85.8 161.2 76.8 161.2 76.8 156 Z"/>
+              </g>
+
+              <!-- MAIN SOLID POLISHED CHROME DIE-CUT HBK LETTERS -->
+              <g stroke="#232730" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+                <!-- Solid Chrome "H" -->
+                <path fill="url(#hbkSolidChrome)" d="M16 94 C16 89.5 24.5 89 25 94 L25.6 121 L35.4 120.5 L35.2 94 C35.2 89 44.2 89 44.4 94 L44.8 156 C44.8 161.5 35.8 161.5 35.6 156 L35.4 132 L25.8 132.5 L26.2 156 C26.2 161.5 17 161.5 16.8 156 Z"/>
+                <!-- Solid Chrome "B" (with authentic small top counter & fuller lower counter) -->
+                <path fill="url(#hbkSolidChrome)" fill-rule="evenodd" d="M46.5 92 C46.5 87.5 50 86.5 55.5 86.5 C66 86.5 72.5 92.5 72.5 103.5 C72.5 110.5 69.2 115.5 64.5 118.2 C71.5 121 75.8 128 75.8 138.5 C75.8 152.5 67 161 54.5 161 C49.2 161 46.5 159.2 46.5 155 Z M55.8 97 L55.8 113.5 C60.5 113.5 63.2 110.5 63.2 105.2 C63.2 99.8 60.5 97 55.8 97 Z M55.8 126.5 L55.8 149.8 C61.8 149.8 65.8 145.6 65.8 138.2 C65.8 130.8 61.8 126.5 55.8 126.5 Z"/>
+                <!-- Solid Chrome "K" (authentic curved upper arm & angled lower leg) -->
+                <path fill="url(#hbkSolidChrome)" d="M76.5 93.5 C76.5 88.5 85.5 88.5 85.8 93.5 L86 123 C89.5 120 93 114 93.8 106.5 L94.8 94 C95.4 88.8 104 89.5 103.4 95 L102 108.5 C101 118 96.5 125.5 91.5 129.5 L104.2 155 C106.6 159.8 98.5 164 95.8 159 L85.8 137.5 L85.8 156 C85.8 161.2 76.8 161.2 76.8 156 Z"/>
+                <!-- Subtle Solid Metal Welds Connecting H-B and B-K -->
+                <rect x="43" y="120" width="5" height="11" rx="2" fill="url(#hbkSolidChrome)" stroke="none"/>
+                <rect x="73.5" y="128" width="5" height="12" rx="2" fill="url(#hbkSolidChrome)" stroke="none"/>
+              </g>
+
+              <!-- Specular Chrome Edge Sheen Highlight -->
+              <g fill="none" stroke="url(#hbkChromeBevel)" stroke-width="1.2" stroke-linecap="round" opacity="0.85">
+                <path d="M18.5 95 L19 154"/>
+                <path d="M37.5 95 L37.8 120"/>
+                <path d="M49 91 C54 88.5 64 89 68 96"/>
+                <path d="M79 94 L79.2 154"/>
+                <path d="M97.2 95 L96 108"/>
+              </g>
             </g>
           </g>
         </svg>

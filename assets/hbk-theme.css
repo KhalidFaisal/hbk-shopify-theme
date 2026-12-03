@@ -4325,7 +4325,7 @@ html.hbk-intro-locked body {
   --zip-fleece-core: #FA65B3;
   --zip-fleece-mid: #E84393;
   --zip-fleece-edge: #A11D5F;
-  --zip-tape: #3A0A22;
+  --zip-tape: #0A0A0D;
   --zip-stitch: rgba(255, 255, 255, 0.32);
   --zip-eye-bg: #FDF7FA;
   --zip-eye-hole: #B83276;
@@ -4499,14 +4499,14 @@ html.hbk-intro-locked body {
 }
 
 .hbk-zip-pull-svg {
-  width: 68px;
-  height: 120px;
+  width: 96px;
+  height: 142px;
   display: block;
   overflow: visible;
 }
 
 .hbk-zip-tag-pendulum {
-  transform-origin: 44px 44px;
+  transform-origin: 60px 48px;
   animation: hbkZipSwing 3.2s ease-in-out infinite;
 }
 
@@ -4604,8 +4604,8 @@ html.hbk-intro-locked body {
     width: min(94vw, 440px);
   }
   .hbk-zip-pull-svg {
-    width: 62px;
-    height: 110px;
+    width: 82px;
+    height: 122px;
   }
   .hbk-zip-prompt {
     font-size: 0.66rem;
