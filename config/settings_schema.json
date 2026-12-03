@@ -197,12 +197,6 @@
         "type": "image_picker",
         "id": "zipper_intro_custom_image",
         "label": "Custom Zipped Hood Image (optional override)"
-      },
-      {
-        "type": "text",
-        "id": "zipper_intro_prompt",
-        "label": "Zipper Pull Prompt Text",
-        "default": "SHOP NOW"
       }
     ]
   }

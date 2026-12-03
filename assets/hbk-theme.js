@@ -914,7 +914,6 @@
     const teethGroup = document.getElementById('HbkZipTeeth');
     const handleWrap = document.getElementById('HbkZipHandleWrap');
     const handleBtn = document.getElementById('HbkZipHandle');
-    const promptEl = document.getElementById('HbkZipPrompt');
     const skipBtn = document.getElementById('HbkZipSkip');
 
     if (!leftFlap || !rightFlap || !svg || !handleWrap || !handleBtn) return;
@@ -1091,12 +1090,6 @@
         handleWrap.style.opacity = '1';
         svg.style.opacity = '1';
       }
-
-      if (promptEl) {
-        const promptAlpha = Math.max(0, 1 - progress * 12);
-        promptEl.style.opacity = String(promptAlpha);
-        promptEl.style.pointerEvents = promptAlpha > 0.2 ? 'auto' : 'none';
-      }
     }
 
     function animateTo(target, durationMs, onDone) {
@@ -1202,14 +1195,6 @@
         triggerFullUnzip();
       }
     });
-
-    // Clicking the prompt pill also unzips
-    if (promptEl) {
-      promptEl.addEventListener('click', (e) => {
-        e.preventDefault();
-        triggerFullUnzip();
-      });
-    }
 
     // Discreet Skip button + Escape key
     if (skipBtn) {

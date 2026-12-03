@@ -16,7 +16,6 @@
 {%- if zip_should_render -%}
   {%- assign zip_colorway = settings.zipper_intro_colorway | default: 'stealth_black' -%}
   {%- assign zip_freq = settings.zipper_intro_frequency | default: 'session' -%}
-  {%- assign zip_prompt = settings.zipper_intro_prompt | default: 'SHOP NOW' -%}
   {%- assign zip_custom_color = settings.zipper_intro_custom_fleece | default: '#141418' -%}
   {%- assign zip_custom_img = settings.zipper_intro_custom_image -%}
   {%- assign zip_brand_loc = settings.brand_location | default: 'LONG ISLAND • NY' -%}
@@ -292,11 +291,6 @@
             </g>
           </g>
         </svg>
-      </button>
-
-      <!-- Clean Unbubbled Label Beneath Zipper Tag (Unified Syne Font) -->
-      <button type="button" class="hbk-zip-prompt" id="HbkZipPrompt">
-        <span class="hbk-zip-prompt__text">{{ zip_prompt | escape }}</span>
       </button>
     </div>
 

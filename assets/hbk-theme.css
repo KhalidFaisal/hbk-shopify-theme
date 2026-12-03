@@ -4520,40 +4520,6 @@ html.hbk-intro-locked body {
   50% { transform: rotate(3.5deg); }
 }
 
-/* Clean Unbubbled Label Beneath Zipper Pull (Matches Syne Footer Typography) */
-.hbk-zip-prompt {
-  pointer-events: auto;
-  cursor: pointer;
-  margin-top: 8px;
-  padding: 6px 10px;
-  background: transparent;
-  border: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255, 255, 255, 0.9);
-  font-family: 'Syne', var(--font-display), sans-serif;
-  font-size: 0.86rem;
-  font-weight: 800;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
-  transition: opacity 0.22s ease, transform 0.22s ease, letter-spacing 0.22s ease, color 0.2s ease;
-}
-
-.hbk-zip-prompt:hover {
-  color: #FFFFFF;
-  letter-spacing: 0.34em;
-  transform: translateY(2px);
-}
-
-.hbk-zip-prompt:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.75);
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-
 /* Discreet Skip Control (Matching Syne Typography) */
 .hbk-zip-skip {
   position: absolute;
@@ -4589,10 +4555,6 @@ html.hbk-intro-locked body {
   .hbk-zip-pull-svg {
     width: 82px;
     height: 122px;
-  }
-  .hbk-zip-prompt {
-    font-size: 0.78rem;
-    letter-spacing: 0.24em;
   }
 }
 
