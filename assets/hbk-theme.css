@@ -4483,11 +4483,11 @@ html.hbk-intro-locked body {
 .hbk-zip-handle:hover,
 .hbk-zip-handle:focus-visible {
   transform: scale(1.06);
-  filter: drop-shadow(0 0 18px rgba(255, 42, 77, 0.5));
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.35));
 }
 
 .hbk-zip-handle:focus-visible {
-  outline: 2px solid var(--hbk-lime, #D7FE03);
+  outline: 2px solid rgba(255, 255, 255, 0.75);
   outline-offset: 4px;
   border-radius: 14px;
 }
@@ -4495,7 +4495,7 @@ html.hbk-intro-locked body {
 .hbk-zip-handle.is-dragging {
   cursor: grabbing;
   transform: scale(1.04);
-  filter: drop-shadow(0 0 22px rgba(215, 254, 3, 0.55));
+  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.45));
 }
 
 .hbk-zip-pull-svg {
@@ -4520,56 +4520,41 @@ html.hbk-intro-locked body {
   50% { transform: rotate(3.5deg); }
 }
 
-/* Pulsing Prompt Pill Beneath Zipper Pull */
+/* Clean Unbubbled Label Beneath Zipper Pull (Matches Syne Footer Typography) */
 .hbk-zip-prompt {
   pointer-events: auto;
   cursor: pointer;
-  margin-top: 6px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(12, 12, 16, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #FFFFFF;
-  font-family: var(--font-heading);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: 'Syne', var(--font-display), sans-serif;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-  transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.2s ease;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+  transition: opacity 0.22s ease, transform 0.22s ease, letter-spacing 0.22s ease, color 0.2s ease;
 }
 
 .hbk-zip-prompt:hover {
-  border-color: var(--hbk-lime, #D7FE03);
+  color: #FFFFFF;
+  letter-spacing: 0.34em;
   transform: translateY(2px);
 }
 
-.hbk-zip-prompt__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--hbk-lime, #D7FE03);
-  box-shadow: 0 0 10px var(--hbk-lime, #D7FE03);
-  animation: hbkPulseDot 1.6s ease-in-out infinite;
+.hbk-zip-prompt:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
-.hbk-zip-prompt__chev {
-  color: var(--hbk-lime, #D7FE03);
-  animation: hbkZipChevBounce 1.4s ease-in-out infinite;
-}
-
-@keyframes hbkZipChevBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(3px); }
-}
-
-/* Discreet Skip Button */
+/* Discreet Skip Control (Matching Syne Typography) */
 .hbk-zip-skip {
   position: absolute;
   top: max(18px, env(safe-area-inset-top));
@@ -4578,25 +4563,23 @@ html.hbk-intro-locked body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgba(12, 12, 16, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: rgba(255, 255, 255, 0.78);
-  font-family: var(--font-heading);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: 'Syne', var(--font-display), sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .hbk-zip-skip:hover {
-  background: rgba(255, 42, 77, 0.85);
-  border-color: var(--hbk-red, #FF2A4D);
   color: #FFFFFF;
+  transform: translateX(2px);
 }
 
 @media (max-width: 768px) {
@@ -4608,16 +4591,13 @@ html.hbk-intro-locked body {
     height: 122px;
   }
   .hbk-zip-prompt {
-    font-size: 0.66rem;
-    padding: 7px 13px;
-    letter-spacing: 0.11em;
+    font-size: 0.78rem;
+    letter-spacing: 0.24em;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hbk-zip-tag-pendulum,
-  .hbk-zip-prompt__chev,
-  .hbk-zip-prompt__dot {
+  .hbk-zip-tag-pendulum {
     animation: none !important;
   }
 }

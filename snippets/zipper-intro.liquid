@@ -16,7 +16,7 @@
 {%- if zip_should_render -%}
   {%- assign zip_colorway = settings.zipper_intro_colorway | default: 'stealth_black' -%}
   {%- assign zip_freq = settings.zipper_intro_frequency | default: 'session' -%}
-  {%- assign zip_prompt = settings.zipper_intro_prompt | default: 'CLICK OR PULL TO UNZIP' -%}
+  {%- assign zip_prompt = settings.zipper_intro_prompt | default: 'SHOP NOW' -%}
   {%- assign zip_custom_color = settings.zipper_intro_custom_fleece | default: '#141418' -%}
   {%- assign zip_custom_img = settings.zipper_intro_custom_image -%}
   {%- assign zip_brand_loc = settings.brand_location | default: 'LONG ISLAND • NY' -%}
@@ -111,8 +111,8 @@
         <!-- Subtle Embroidered Streetwear Footer Tag Split Across Seam -->
         <text x="256" y="618" text-anchor="end" fill="var(--zip-embroidery, rgba(255,255,255,0.42))" font-family="'Syne', sans-serif" font-size="14" font-weight="800" letter-spacing="4">HEART BREAK</text>
         <text x="344" y="618" text-anchor="start" fill="var(--zip-embroidery, rgba(255,255,255,0.42))" font-family="'Syne', sans-serif" font-size="14" font-weight="800" letter-spacing="4">KIDS APPAREL</text>
-        <text x="256" y="640" text-anchor="end" fill="var(--zip-embroidery-sub, rgba(255,255,255,0.22))" font-family="'Space Grotesk', sans-serif" font-size="10" font-weight="600" letter-spacing="3">{{ zip_brand_loc | upcase | escape }}</text>
-        <text x="344" y="640" text-anchor="start" fill="var(--zip-embroidery-sub, rgba(255,255,255,0.22))" font-family="'Space Grotesk', sans-serif" font-size="10" font-weight="600" letter-spacing="3">EST. 2017</text>
+        <text x="256" y="640" text-anchor="end" fill="var(--zip-embroidery-sub, rgba(255,255,255,0.22))" font-family="'Syne', sans-serif" font-size="10" font-weight="700" letter-spacing="3">{{ zip_brand_loc | upcase | escape }}</text>
+        <text x="344" y="640" text-anchor="start" fill="var(--zip-embroidery-sub, rgba(255,255,255,0.22))" font-family="'Syne', sans-serif" font-size="10" font-weight="700" letter-spacing="3">EST. 2017</text>
       </svg>
     {%- endif -%}
   {%- endcapture -%}
@@ -294,14 +294,10 @@
         </svg>
       </button>
 
-      <!-- Prompt Pill Beneath Zipper Tag -->
-      <div class="hbk-zip-prompt" id="HbkZipPrompt">
-        <span class="hbk-zip-prompt__dot" aria-hidden="true"></span>
+      <!-- Clean Unbubbled Label Beneath Zipper Tag (Unified Syne Font) -->
+      <button type="button" class="hbk-zip-prompt" id="HbkZipPrompt">
         <span class="hbk-zip-prompt__text">{{ zip_prompt | escape }}</span>
-        <svg class="hbk-zip-prompt__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </div>
+      </button>
     </div>
 
     <!-- Discreet Skip Control -->

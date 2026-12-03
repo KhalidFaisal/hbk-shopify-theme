@@ -202,7 +202,7 @@
         "type": "text",
         "id": "zipper_intro_prompt",
         "label": "Zipper Pull Prompt Text",
-        "default": "CLICK OR PULL TO UNZIP"
+        "default": "SHOP NOW"
       }
     ]
   }

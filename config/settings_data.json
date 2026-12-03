@@ -32,7 +32,7 @@
     "zipper_intro_frequency": "session",
     "zipper_intro_colorway": "stealth_black",
     "zipper_intro_custom_fleece": "#141418",
-    "zipper_intro_prompt": "CLICK OR PULL TO UNZIP",
+    "zipper_intro_prompt": "SHOP NOW",
     "blocks": {
       "yoast-seo-metatags": {
         "type": "shopify://apps/yoast-seo-seo-for-everyone/blocks/metatags/7c777011-bc88-4743-a24e-64336e1e5b46",
