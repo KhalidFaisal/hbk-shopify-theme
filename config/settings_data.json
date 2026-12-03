@@ -30,7 +30,7 @@
     "enable_zipper_intro": true,
     "zipper_intro_scope": "home_only",
     "zipper_intro_frequency": "session",
-    "zipper_intro_colorway": "monster_pink",
+    "zipper_intro_colorway": "stealth_black",
     "zipper_intro_custom_fleece": "#141418",
     "content_for_index": [],
     "blocks": {
