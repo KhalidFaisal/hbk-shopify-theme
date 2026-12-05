@@ -1,14 +1,19 @@
 {% comment %}
   Hero Banner Section
-  100% Dynamic: all headlines, CTAs, image, badge, and optional drop countdown configured via Shopify Theme Editor.
+  100% Dynamic: supports minimal editorial cover mode (photo + CTA button only) or full text/countdown mode via Shopify Theme Editor.
 {% endcomment %}
 
-<section class="hbk-hero" id="HbkHero">
-  <!-- Hero Background Media with Dark Streetwear Overlay -->
+{%- assign is_minimal_cover = false -%}
+{%- if section.settings.badge_text == blank and section.settings.heading == blank and section.settings.subheading == blank and section.settings.show_countdown != true -%}
+  {%- assign is_minimal_cover = true -%}
+{%- endif -%}
+
+<section class="hbk-hero{% if is_minimal_cover %} hbk-hero--minimal{% endif %}" id="HbkHero">
+  <!-- Hero Background Media -->
   <div class="hbk-hero__bg">
     {% if section.settings.image != blank %}
-      <img 
-        src="{{ section.settings.image | image_url: width: 2000 }}" 
+      <img
+        src="{{ section.settings.image | image_url: width: 2000 }}"
         alt="{{ section.settings.heading | default: shop.name | escape }}"
         class="hbk-hero__img"
       >
@@ -29,9 +34,11 @@
       {% endif %}
 
       <!-- Main Headline -->
-      <h1 class="hbk-hero__title">
-        {{ section.settings.heading | default: shop.name | escape }}
-      </h1>
+      {% if section.settings.heading != blank %}
+        <h1 class="hbk-hero__title">
+          {{ section.settings.heading | escape }}
+        </h1>
+      {% endif %}
 
       <!-- Subheadline -->
       {% if section.settings.subheading != blank %}
@@ -40,19 +47,21 @@
         </p>
       {% endif %}
 
-      <!-- Dual Action Buttons -->
-      <div class="hbk-hero__actions">
-        {% if section.settings.button_text != blank %}
-          <a href="{{ section.settings.button_link | default: '/collections/new-arrivals' }}" class="hbk-btn hbk-btn--primary hbk-btn--glow">
-            {{ section.settings.button_text | escape }}
-          </a>
-        {% endif %}
-        {% if section.settings.secondary_button_text != blank %}
-          <a href="{{ section.settings.secondary_button_link | default: '/pages/about-us' }}" class="hbk-btn hbk-btn--glass">
-            {{ section.settings.secondary_button_text | escape }}
-          </a>
-        {% endif %}
-      </div>
+      <!-- Action Button(s) -->
+      {% if section.settings.button_text != blank or section.settings.secondary_button_text != blank %}
+        <div class="hbk-hero__actions">
+          {% if section.settings.button_text != blank %}
+            <a href="{{ section.settings.button_link | default: '/collections/new-arrivals' }}" class="hbk-btn hbk-btn--primary hbk-btn--glow">
+              {{ section.settings.button_text | escape }}
+            </a>
+          {% endif %}
+          {% if section.settings.secondary_button_text != blank %}
+            <a href="{{ section.settings.secondary_button_link | default: '/pages/about-us' }}" class="hbk-btn hbk-btn--glass">
+              {{ section.settings.secondary_button_text | escape }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
 
       <!-- Optional Urgency Drop Countdown -->
       {% if section.settings.show_countdown %}
@@ -88,20 +97,17 @@
     {
       "type": "text",
       "id": "badge_text",
-      "label": "Top Status Badge",
-      "default": "LIMITED EDITION DROP // LIVE NOW"
+      "label": "Top Status Badge (optional)"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "Heading",
-      "default": "HBK MONSTER COLLECTION"
+      "label": "Heading (optional)"
     },
     {
       "type": "textarea",
       "id": "subheading",
-      "label": "Subheading",
-      "default": "Born in Long Island. Driven by raw street hustle and iconic graphic energy."
+      "label": "Subheading (optional)"
     },
     {
       "type": "text",
@@ -117,8 +123,7 @@
     {
       "type": "text",
       "id": "secondary_button_text",
-      "label": "Secondary Button Text",
-      "default": "ABOUT US"
+      "label": "Secondary Button Text (optional)"
     },
     {
       "type": "url",
@@ -129,7 +134,7 @@
       "type": "checkbox",
       "id": "show_countdown",
       "label": "Show Drop Countdown Timer",
-      "default": true
+      "default": false
     },
     {
       "type": "text",

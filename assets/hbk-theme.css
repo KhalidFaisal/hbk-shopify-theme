@@ -25,8 +25,8 @@
   --hbk-text-dim: #636366;
   
   --font-display: 'Syne', sans-serif;
-  --font-heading: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-heading: 'Syne', sans-serif;
+  --font-body: 'Syne', sans-serif;
   
   /* Layout & Spacing */
   --header-height: 80px;
@@ -106,8 +106,14 @@ img {
   display: block;
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
+}
+
+button {
   cursor: pointer;
   border: none;
   background: none;
@@ -805,6 +811,31 @@ button {
   background: linear-gradient(90deg, rgba(12, 12, 14, 0.95) 0%, rgba(12, 12, 14, 0.75) 50%, rgba(12, 12, 14, 0.4) 100%);
 }
 
+/* Minimal Editorial Cover Mode (Clean Full-Bleed Photo + Single CTA) */
+.hbk-hero--minimal {
+  min-height: 82vh;
+  align-items: flex-end;
+  padding: 60px 0 56px;
+}
+
+.hbk-hero--minimal .hbk-hero__img {
+  object-position: center 20%;
+}
+
+.hbk-hero--minimal .hbk-hero__overlay {
+  background: linear-gradient(180deg, rgba(12, 12, 14, 0.14) 0%, rgba(12, 12, 14, 0.04) 52%, rgba(12, 12, 14, 0.72) 100%);
+}
+
+.hbk-hero--minimal .hbk-hero__content {
+  margin: 0 auto;
+  text-align: center;
+}
+
+.hbk-hero--minimal .hbk-hero__actions {
+  justify-content: center;
+  margin-bottom: 0;
+}
+
 .hbk-hero__container {
   position: relative;
   z-index: 2;
@@ -944,6 +975,21 @@ button {
     padding: 12px 18px;
     font-size: 0.85rem;
   }
+  .hbk-hero--minimal {
+    min-height: 74vh;
+    padding: 40px 0 38px;
+  }
+  .hbk-hero--minimal .hbk-hero__actions {
+    margin-bottom: 0;
+    align-items: center;
+  }
+  .hbk-hero--minimal .hbk-hero__actions .hbk-btn {
+    flex: none;
+    width: auto;
+    min-width: 230px;
+    padding: 14px 28px;
+    font-size: 0.9rem;
+  }
   .hbk-hero__countdown-box {
     width: 100%;
     max-width: 100%;
@@ -967,6 +1013,11 @@ button {
   .hbk-hero__actions .hbk-btn {
     width: 100%;
     flex: none;
+  }
+  .hbk-hero--minimal .hbk-hero__actions .hbk-btn {
+    width: auto;
+    min-width: 220px;
+    max-width: 100%;
   }
   .hbk-hero__title {
     font-size: clamp(1.4rem, 6.8vw, 1.8rem);
