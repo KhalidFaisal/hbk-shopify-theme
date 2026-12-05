@@ -798,6 +798,12 @@ button {
   background: radial-gradient(circle at 70% 30%, #2a1118 0%, #0c0c0e 65%);
 }
 
+.hbk-hero__picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .hbk-hero__img {
   width: 100%;
   height: 100%;
@@ -813,17 +819,47 @@ button {
 
 /* Minimal Editorial Cover Mode (Clean Full-Bleed Photo + Single CTA) */
 .hbk-hero--minimal {
-  min-height: 82vh;
+  min-height: 70vh;
   align-items: flex-end;
-  padding: 60px 0 56px;
+  padding: 60px 0 48px;
 }
 
-.hbk-hero--minimal .hbk-hero__img {
-  object-position: center 20%;
+/* When a cover image is uploaded in minimal mode, naturally adapt to Desktop (1920x600) & Mobile (800x1200/square) aspect ratios without awkward cropping */
+.hbk-hero--minimal.hbk-hero--has-image {
+  display: block;
+  min-height: 0;
+  padding: 0;
+}
+
+.hbk-hero--minimal.hbk-hero--has-image .hbk-hero__bg {
+  position: relative;
+  inset: auto;
+  width: 100%;
+}
+
+.hbk-hero--minimal.hbk-hero--has-image .hbk-hero__picture {
+  height: auto;
+}
+
+.hbk-hero--minimal.hbk-hero--has-image .hbk-hero__img {
+  width: 100%;
+  height: auto;
+  max-height: 85vh;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hbk-hero--minimal.hbk-hero--has-image .hbk-hero__container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 40px;
 }
 
 .hbk-hero--minimal .hbk-hero__overlay {
-  background: linear-gradient(180deg, rgba(12, 12, 14, 0.14) 0%, rgba(12, 12, 14, 0.04) 52%, rgba(12, 12, 14, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(12, 12, 14, 0.08) 0%, rgba(12, 12, 14, 0.02) 58%, rgba(12, 12, 14, 0.68) 100%);
 }
 
 .hbk-hero--minimal .hbk-hero__content {
@@ -976,8 +1012,18 @@ button {
     font-size: 0.85rem;
   }
   .hbk-hero--minimal {
-    min-height: 74vh;
+    min-height: 68vh;
     padding: 40px 0 38px;
+  }
+  .hbk-hero--minimal.hbk-hero--has-image {
+    min-height: 0;
+    padding: 0;
+  }
+  .hbk-hero--minimal.hbk-hero--has-image .hbk-hero__img {
+    max-height: 82vh;
+  }
+  .hbk-hero--minimal.hbk-hero--has-image .hbk-hero__container {
+    padding-bottom: 28px;
   }
   .hbk-hero--minimal .hbk-hero__actions {
     margin-bottom: 0;

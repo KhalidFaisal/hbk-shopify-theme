@@ -1,22 +1,40 @@
 {% comment %}
   Hero Banner Section
-  100% Dynamic: supports minimal editorial cover mode (photo + CTA button only) or full text/countdown mode via Shopify Theme Editor.
+  100% Dynamic: supports separate Desktop (e.g. 1920x600) & Mobile (e.g. 800x1200 or square) cover images,
+  plus minimal editorial cover mode (photo + single CTA) or full text/countdown mode via Shopify Theme Editor.
 {% endcomment %}
+
+{%- assign desktop_img = section.settings.image -%}
+{%- assign mobile_img = section.settings.mobile_image | default: desktop_img -%}
+{%- assign primary_img = desktop_img | default: mobile_img -%}
 
 {%- assign is_minimal_cover = false -%}
 {%- if section.settings.badge_text == blank and section.settings.heading == blank and section.settings.subheading == blank and section.settings.show_countdown != true -%}
   {%- assign is_minimal_cover = true -%}
 {%- endif -%}
 
-<section class="hbk-hero{% if is_minimal_cover %} hbk-hero--minimal{% endif %}" id="HbkHero">
-  <!-- Hero Background Media -->
+<section class="hbk-hero{% if is_minimal_cover %} hbk-hero--minimal{% endif %}{% if primary_img != blank %} hbk-hero--has-image{% endif %}" id="HbkHero">
+  <!-- Responsive Hero Cover Media (Desktop + Mobile) -->
   <div class="hbk-hero__bg">
-    {% if section.settings.image != blank %}
-      <img
-        src="{{ section.settings.image | image_url: width: 2000 }}"
-        alt="{{ section.settings.heading | default: shop.name | escape }}"
-        class="hbk-hero__img"
-      >
+    {% if primary_img != blank %}
+      <picture class="hbk-hero__picture">
+        {% if mobile_img != blank %}
+          <source
+            media="(max-width: 768px)"
+            srcset="{{ mobile_img | image_url: width: 600 }} 600w, {{ mobile_img | image_url: width: 900 }} 900w, {{ mobile_img | image_url: width: 1200 }} 1200w"
+            sizes="100vw"
+          >
+        {% endif %}
+        <img
+          src="{{ primary_img | image_url: width: 1920 }}"
+          srcset="{{ primary_img | image_url: width: 900 }} 900w, {{ primary_img | image_url: width: 1440 }} 1440w, {{ primary_img | image_url: width: 1920 }} 1920w, {{ primary_img | image_url: width: 2400 }} 2400w"
+          sizes="100vw"
+          alt="{{ section.settings.heading | default: shop.name | escape }}"
+          class="hbk-hero__img"
+          loading="eager"
+          fetchpriority="high"
+        >
+      </picture>
     {% else %}
       <div class="hbk-hero__fallback-bg"></div>
     {% endif %}
@@ -92,7 +110,14 @@
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Hero Background Image"
+      "label": "Desktop Image (e.g. 1920x600)",
+      "info": "Recommended landscape size: 1920x600px (or 16:9)."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile Image (e.g. 800x1200 or square)",
+      "info": "Optional — falls back to Desktop Image if left blank."
     },
     {
       "type": "text",
