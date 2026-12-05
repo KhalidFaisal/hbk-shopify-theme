@@ -12,7 +12,8 @@
     "hero": {
       "type": "hero-banner",
       "settings": {
-        "image": "shopify://shop_images/SliderP_7c2ce295-02a4-40e9-a12c-270e279dc7da.jpg",
+        "image": "shopify://shop_images/SliderN.jpg",
+        "mobile_image": "shopify://shop_images/WhatsApp_Image_2026-12-05_at_10.36.56_AM.jpg",
         "badge_text": "",
         "heading": "",
         "subheading": "",
