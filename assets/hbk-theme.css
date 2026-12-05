@@ -1255,6 +1255,10 @@ button {
   margin-bottom: 8px;
 }
 
+.hbk-col-card__title:last-child {
+  margin-bottom: 0;
+}
+
 .hbk-col-card__link {
   font-family: var(--font-heading);
   font-size: 0.82rem;

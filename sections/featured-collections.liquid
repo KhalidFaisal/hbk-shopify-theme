@@ -55,13 +55,7 @@
               <div class="hbk-col-card__overlay"></div>
             </div>
             <div class="hbk-col-card__content">
-              {% if block.settings.badge != blank %}
-                <span class="hbk-col-card__badge">{{ block.settings.badge | escape }}</span>
-              {% elsif b_col != blank and b_col.products_count > 0 %}
-                <span class="hbk-col-card__badge">{{ b_col.products_count }} {% if b_col.products_count == 1 %}ITEM{% else %}ITEMS{% endif %}</span>
-              {% endif %}
               <h3 class="hbk-col-card__title">{{ b_title | upcase | escape }}</h3>
-              <span class="hbk-col-card__link">SHOP {{ b_title | upcase | escape }} &rarr;</span>
             </div>
           </a>
         {% endfor %}
@@ -102,9 +96,7 @@
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">{{ col.products_count }} {% if col.products_count == 1 %}STYLE{% else %}STYLES{% endif %}</span>
                 <h3 class="hbk-col-card__title">{{ col.title | upcase | escape }}</h3>
-                <span class="hbk-col-card__link">SHOP {{ col.title | upcase | escape }} &rarr;</span>
               </div>
             </a>
           {% endif %}

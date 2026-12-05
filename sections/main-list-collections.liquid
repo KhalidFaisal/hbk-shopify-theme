@@ -102,9 +102,7 @@
               <div class="hbk-col-card__overlay"></div>
             </div>
             <div class="hbk-col-card__content">
-              <span class="hbk-col-card__badge">{{ col_badge }}</span>
               <h3 class="hbk-col-card__title">{{ col_title | escape }}</h3>
-              <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
             </div>
           </a>
         {% endfor %}
@@ -172,15 +170,7 @@
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">
-                  {% if collection.all_products_count > 0 %}
-                    {{ collection.all_products_count }} {{ collection.all_products_count | pluralize: 'ITEM', 'ITEMS' }}
-                  {% else %}
-                    DROP COLLECTION
-                  {% endif %}
-                </span>
                 <h3 class="hbk-col-card__title">{{ collection.title | escape }}</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
           {% endfor %}
@@ -193,9 +183,7 @@
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">MOST POPULAR</span>
                 <h3 class="hbk-col-card__title">HOODIES</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
 
@@ -205,9 +193,7 @@
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">STAPLES</span>
                 <h3 class="hbk-col-card__title">SHIRTS</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
 
@@ -217,9 +203,7 @@
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">FULL SETS</span>
                 <h3 class="hbk-col-card__title">SWEATSUITS</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
 
@@ -229,9 +213,7 @@
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">ESSENTIALS</span>
                 <h3 class="hbk-col-card__title">SHORTS</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
 
@@ -241,9 +223,7 @@
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">YOUTH DROP</span>
                 <h3 class="hbk-col-card__title">KIDS</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
 
@@ -253,9 +233,7 @@
                 <div class="hbk-col-card__overlay"></div>
               </div>
               <div class="hbk-col-card__content">
-                <span class="hbk-col-card__badge">LIMITED VAULT</span>
                 <h3 class="hbk-col-card__title">ACCESSORIES</h3>
-                <span class="hbk-col-card__link">SHOP CATEGORY &rarr;</span>
               </div>
             </a>
           {% endif %}
