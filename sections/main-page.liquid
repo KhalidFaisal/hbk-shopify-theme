@@ -328,8 +328,12 @@
           </div>
           <div class="hbk-contact-meta" style="margin-top: 28px;">
             <div class="hbk-contact-meta__item">
-              <span class="hbk-contact-meta__label">PROCESSING TIME</span>
-              <strong>{{ section.settings.processing_time | default: '2–4 Business Days (Excl. Pre-Orders)' | escape }}</strong>
+              <span class="hbk-contact-meta__label">STAGE 1: PROCESSING TIME</span>
+              <strong>{{ section.settings.processing_time | default: '3–5 Business Days (Excl. Pre-Orders)' | escape }}</strong>
+            </div>
+            <div class="hbk-contact-meta__item">
+              <span class="hbk-contact-meta__label">STAGE 2: SHIPPING TRANSIT &amp; TOTAL DELIVERY</span>
+              <strong>{{ section.settings.shipping_transit | default: '5–7 Business Days Transit (8–12 Business Days Total)' | escape }}</strong>
             </div>
             <div class="hbk-contact-meta__item">
               <span class="hbk-contact-meta__label">CARRIER UPDATES</span>
@@ -461,8 +465,14 @@
     {
       "type": "text",
       "id": "processing_time",
-      "label": "Order Processing Time Note",
-      "default": "2–4 Business Days (Excl. Pre-Orders)"
+      "label": "Stage 1: Order Processing Time Note",
+      "default": "3–5 Business Days (Excl. Pre-Orders)"
+    },
+    {
+      "type": "text",
+      "id": "shipping_transit",
+      "label": "Stage 2: Shipping Transit & Total Delivery Note",
+      "default": "5–7 Business Days Transit (8–12 Business Days Total)"
     },
     {
       "type": "text",
