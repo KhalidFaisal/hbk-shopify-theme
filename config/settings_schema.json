@@ -87,14 +87,13 @@
       {
         "type": "text",
         "id": "promo_code",
-        "label": "Active Promo Code (leave blank to hide promo chips)",
-        "default": "HBK25"
+        "label": "Public Promo Code (leave blank to require email signup for first-order discount)"
       },
       {
         "type": "text",
         "id": "promo_description",
         "label": "Promo Code Offer Text",
-        "default": "25% Off Sitewide"
+        "default": "25% Off First Order After Subscribing"
       },
       {
         "type": "checkbox",

@@ -203,6 +203,10 @@
         <div class="hbk-mobile-drawer__promo">
           <span class="hbk-tag hbk-tag--lime">PROMO</span> Use Code <strong>{{ settings.promo_code | escape }}</strong>{% if settings.promo_description != blank %} for {{ settings.promo_description | escape }}{% endif %}
         </div>
+      {% else %}
+        <a href="#HbkSubscribe" class="hbk-mobile-drawer__promo" onclick="document.getElementById('HbkMobileDrawer')?.classList.remove('active')" style="display: block; text-decoration: none; color: inherit;">
+          <span class="hbk-tag hbk-tag--lime">FIRST ORDER</span> Subscribe for <strong>25% Off</strong> your first order &rarr;
+        </a>
       {% endif %}
     </div>
   </div>

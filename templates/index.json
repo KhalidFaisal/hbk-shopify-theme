@@ -60,8 +60,8 @@
     "promo": {
       "type": "promo-banner",
       "settings": {
-        "tag": "EXCLUSIVE PROMO",
-        "heading": "GET 25% OFF YOUR NEXT DROP",
+        "tag": "FIRST-TIME ORDER OFFER",
+        "heading": "GET 25% OFF YOUR FIRST ORDER",
         "description": "",
         "promo_code": "",
         "button_text": "SHOP NOW",

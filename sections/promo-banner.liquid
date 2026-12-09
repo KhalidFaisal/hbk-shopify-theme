@@ -13,14 +13,14 @@
         {% if section.settings.tag != blank %}
           <span class="hbk-tag hbk-tag--lime">{{ section.settings.tag | escape }}</span>
         {% endif %}
-        <h2 class="hbk-promo__title">{{ section.settings.heading | default: 'EXCLUSIVE DROP OFFER' | escape }}</h2>
+        <h2 class="hbk-promo__title">{{ section.settings.heading | default: 'GET 25% OFF YOUR FIRST ORDER' | escape }}</h2>
         <p class="hbk-promo__desc">
           {% if section.settings.description != blank %}
             {{ section.settings.description | escape }}
           {% elsif active_code != blank %}
             Apply code <strong class="hbk-code-highlight">{{ active_code | escape }}</strong> at checkout{% if settings.promo_description != blank %} for {{ settings.promo_description | escape }}{% endif %}.
           {% else %}
-            Explore our latest limited-edition streetwear drops engineered for everyday wear.
+            Subscribe to our email list to unlock <strong>25% off your first order</strong>, plus early access to limited drops and restock alerts.
           {% endif %}
         </p>
         <div class="hbk-promo__actions">
@@ -28,6 +28,10 @@
             <button type="button" class="hbk-btn hbk-btn--primary js-copy-code" data-code="{{ active_code | escape }}">
               <span class="js-copy-text">COPY CODE: {{ active_code | escape }}</span>
             </button>
+          {% else %}
+            <a href="#HbkSubscribe" class="hbk-btn hbk-btn--primary">
+              SUBSCRIBE FOR 25% OFF &rarr;
+            </a>
           {% endif %}
           <a href="{{ section.settings.button_link | default: '/collections/new-arrivals' }}" class="hbk-btn hbk-btn--glass">
             {{ section.settings.button_text | default: 'SHOP NOW' | escape }}
@@ -62,7 +66,7 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "GET 25% OFF YOUR NEXT DROP"
+      "default": "GET 25% OFF YOUR FIRST ORDER"
     },
     {
       "type": "textarea",

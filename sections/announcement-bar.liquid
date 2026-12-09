@@ -11,10 +11,13 @@
   {%- assign msg_2 = section.settings.text_2 | default: 'NEW DROP IS LIVE — LIMITED RUNS' -%}
   {%- if section.settings.text_3 != blank -%}
     {%- assign msg_3 = section.settings.text_3 -%}
+    {%- assign msg_3_is_subscribe = false -%}
   {%- elsif settings.promo_code != blank -%}
     {%- capture msg_3 -%}USE CODE {{ settings.promo_code }} FOR {{ settings.promo_description | default: 'EXCLUSIVE SAVINGS' | upcase }}{%- endcapture -%}
+    {%- assign msg_3_is_subscribe = false -%}
   {%- else -%}
-    {%- assign msg_3 = shop.name | upcase -%}
+    {%- assign msg_3 = 'SUBSCRIBE FOR 25% OFF YOUR FIRST ORDER' -%}
+    {%- assign msg_3_is_subscribe = true -%}
   {%- endif -%}
 
   <div class="hbk-announcement-bar" role="region" aria-label="Announcement">
@@ -24,13 +27,21 @@
         <span class="hbk-announcement-bar__dot">&bull;</span>
         <span>{{ msg_2 | escape }}</span>
         <span class="hbk-announcement-bar__dot">&bull;</span>
-        <span>{{ msg_3 | escape }}</span>
+        {% if msg_3_is_subscribe %}
+          <a href="#HbkSubscribe" style="color: inherit; text-decoration: none;">{{ msg_3 | escape }}</a>
+        {% else %}
+          <span>{{ msg_3 | escape }}</span>
+        {% endif %}
         <span class="hbk-announcement-bar__dot">&bull;</span>
         <span>{{ msg_1 | escape }}</span>
         <span class="hbk-announcement-bar__dot">&bull;</span>
         <span>{{ msg_2 | escape }}</span>
         <span class="hbk-announcement-bar__dot">&bull;</span>
-        <span>{{ msg_3 | escape }}</span>
+        {% if msg_3_is_subscribe %}
+          <a href="#HbkSubscribe" style="color: inherit; text-decoration: none;">{{ msg_3 | escape }}</a>
+        {% else %}
+          <span>{{ msg_3 | escape }}</span>
+        {% endif %}
       </div>
     </div>
   </div>

@@ -13,11 +13,11 @@
   <div class="hbk-container">
     <!-- Top Newsletter Row (Only Newsletter Form in Theme) -->
     {% if section.settings.show_newsletter %}
-      <div class="hbk-footer__newsletter-box">
+      <div class="hbk-footer__newsletter-box" id="HbkSubscribe">
         <div class="hbk-footer__newsletter-info">
-          <span class="hbk-tag hbk-tag--lime">{{ section.settings.newsletter_tag | default: 'VIP ACCESS' | escape }}</span>
-          <h3 class="hbk-footer__newsletter-title">{{ section.settings.newsletter_heading | default: 'UNLOCK 15% OFF YOUR NEXT DROP' | escape }}</h3>
-          <p class="hbk-footer__newsletter-sub">{{ section.settings.newsletter_subtext | default: 'Get secret drop dates, early restock alerts, and exclusive private discounts.' | escape }}</p>
+          <span class="hbk-tag hbk-tag--lime">{{ section.settings.newsletter_tag | default: 'FIRST-TIME ORDER OFFER' | escape }}</span>
+          <h3 class="hbk-footer__newsletter-title">{{ section.settings.newsletter_heading | default: 'GET 25% OFF YOUR FIRST ORDER' | escape }}</h3>
+          <p class="hbk-footer__newsletter-sub">{{ section.settings.newsletter_subtext | default: 'Subscribe for 25% off your first order, plus secret drop dates and early restock alerts.' | escape }}</p>
         </div>
 
         {% form 'customer', class: 'hbk-newsletter-form', id: 'HbkFooterNewsletter' %}
@@ -36,7 +36,7 @@
             </button>
           </div>
           {% if form.posted_successfully? %}
-            <p style="color: var(--hbk-lime); font-size: 0.85rem; margin-top: 10px; font-weight: 700;">Subscribed! Welcome to the VIP drop list.</p>
+            <p style="color: var(--hbk-lime); font-size: 0.85rem; margin-top: 10px; font-weight: 700;">Subscribed! Check your inbox for your 25% off first-order welcome discount.</p>
           {% endif %}
           {% if form.errors %}
             <p style="color: #ff6b81; font-size: 0.85rem; margin-top: 10px;">{{ form.errors | default_errors }}</p>
@@ -206,19 +206,19 @@
       "type": "text",
       "id": "newsletter_tag",
       "label": "Newsletter Tag",
-      "default": "VIP ACCESS"
+      "default": "FIRST-TIME ORDER OFFER"
     },
     {
       "type": "text",
       "id": "newsletter_heading",
       "label": "Newsletter Heading",
-      "default": "UNLOCK 15% OFF YOUR NEXT DROP"
+      "default": "GET 25% OFF YOUR FIRST ORDER"
     },
     {
       "type": "textarea",
       "id": "newsletter_subtext",
       "label": "Newsletter Subtext",
-      "default": "Get secret drop dates, early restock alerts, and exclusive private discounts."
+      "default": "Subscribe for 25% off your first order, plus secret drop dates and early restock alerts."
     },
     {
       "type": "textarea",
