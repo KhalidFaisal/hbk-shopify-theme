@@ -607,7 +607,7 @@ button {
   background: var(--hbk-red);
   color: #FFFFFF;
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 700;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -1589,7 +1589,7 @@ button {
 .hbk-card__price {
   font-family: var(--font-heading);
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #FFFFFF;
 }
 
@@ -2186,7 +2186,7 @@ button {
 .hbk-cart-item__price {
   font-family: var(--font-heading);
   font-size: 0.95rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #FFFFFF;
   margin-top: 4px;
 }
@@ -2414,7 +2414,7 @@ button {
     background: var(--hbk-red);
     color: #FFFFFF;
     font-size: 0.6rem;
-    font-weight: 900;
+    font-weight: 700;
     width: 16px;
     height: 16px;
     border-radius: 50%;
@@ -2599,6 +2599,10 @@ button {
   border-radius: 50%;
   background: var(--hbk-surface);
   border: 1px solid var(--hbk-border);
+  background-origin: border-box;
+  background-clip: border-box;
+  background-repeat: no-repeat;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2625,7 +2629,7 @@ button {
 /* Authentic Platform Brand Accents on Hover */
 .hbk-social-link--instagram:hover,
 .hbk-social-link[aria-label="Instagram"]:hover {
-  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%) border-box no-repeat;
   border-color: transparent;
   color: #FFFFFF;
   box-shadow: 0 0 18px rgba(214, 36, 159, 0.55);
@@ -3154,7 +3158,7 @@ button {
 .hbk-pdp__price {
   font-family: var(--font-heading);
   font-size: 1.8rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #FFFFFF;
 }
 
