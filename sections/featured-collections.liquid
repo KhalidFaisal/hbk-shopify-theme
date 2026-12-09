@@ -4,6 +4,7 @@
 {% endcomment %}
 
 {%- assign max_cols = section.settings.max_collections | default: 4 -%}
+{%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
 
 <section class="hbk-section" id="HbkCollections">
   <div class="hbk-container">
@@ -62,6 +63,10 @@
       {% else %}
         {%- assign shown_count = 0 -%}
         {% for col in collections %}
+          {%- assign col_handle_lc = col.handle | downcase -%}
+          {% if hidden_cols contains col_handle_lc %}
+            {% continue %}
+          {% endif %}
           {% if col.products_count > 0 and shown_count < max_cols %}
             {%- assign shown_count = shown_count | plus: 1 -%}
             {%- assign col_img = col.featured_image | default: col.image | default: col.products.first.featured_image -%}

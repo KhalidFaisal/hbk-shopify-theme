@@ -6,6 +6,7 @@
 
 {%- assign current_path = request.path -%}
 {%- assign nav_menu = linklists[section.settings.main_menu] -%}
+{%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
 {%- assign brand_title = settings.brand_name | default: shop.name -%}
 {%- assign brand_sub = settings.brand_location -%}
 
@@ -42,6 +43,10 @@
       <ul class="hbk-nav-list">
         {% if nav_menu != blank and nav_menu.links.size > 0 %}
           {% for link in nav_menu.links %}
+            {%- assign link_handle = link.object.handle | default: link.url | split: '/' | last | downcase -%}
+            {% if hidden_cols contains link_handle %}
+              {% continue %}
+            {% endif %}
             {%- assign has_children = false -%}
             {%- if link.links.size > 0 -%}
               {%- assign has_children = true -%}
@@ -56,15 +61,21 @@
               {% if link.links.size > 0 %}
                 <div class="hbk-dropdown">
                   {% for child in link.links %}
-                    <a href="{{ child.url }}" class="hbk-dropdown-link">{{ child.title | escape }}</a>
+                    {%- assign child_handle = child.object.handle | default: child.url | split: '/' | last | downcase -%}
+                    {% unless hidden_cols contains child_handle %}
+                      <a href="{{ child.url }}" class="hbk-dropdown-link">{{ child.title | escape }}</a>
+                    {% endunless %}
                   {% endfor %}
                 </div>
               {% elsif link.url == '/collections' and section.settings.auto_catalog_dropdown %}
                 <div class="hbk-dropdown">
                   <a href="/collections" class="hbk-dropdown-link">Full Catalog</a>
-                  {% for col in collections limit: 12 %}
+                  {% for col in collections limit: 15 %}
+                    {%- assign col_handle_lc = col.handle | downcase -%}
                     {% if col.all_products_count > 0 %}
-                      <a href="{{ col.url }}" class="hbk-dropdown-link">{{ col.title | escape }}</a>
+                      {% unless hidden_cols contains col_handle_lc %}
+                        <a href="{{ col.url }}" class="hbk-dropdown-link">{{ col.title | escape }}</a>
+                      {% endunless %}
                     {% endif %}
                   {% endfor %}
                 </div>
@@ -89,9 +100,12 @@
             </a>
             <div class="hbk-dropdown">
               <a href="/collections" class="hbk-dropdown-link">Full Catalog</a>
-              {% for col in collections limit: 12 %}
+              {% for col in collections limit: 15 %}
+                {%- assign col_handle_lc = col.handle | downcase -%}
                 {% if col.all_products_count > 0 %}
-                  <a href="{{ col.url }}" class="hbk-dropdown-link">{{ col.title | escape }}</a>
+                  {% unless hidden_cols contains col_handle_lc %}
+                    <a href="{{ col.url }}" class="hbk-dropdown-link">{{ col.title | escape }}</a>
+                  {% endunless %}
                 {% endif %}
               {% endfor %}
             </div>
@@ -154,11 +168,14 @@
       <ul class="hbk-mobile-nav__list">
         {% if nav_menu != blank and nav_menu.links.size > 0 %}
           {% for link in nav_menu.links %}
-            <li>
-              <a href="{{ link.url }}" class="hbk-mobile-nav__link {% if link.active or current_path == link.url %}active{% endif %}">
-                {{ link.title | upcase | escape }}
-              </a>
-            </li>
+            {%- assign link_handle = link.object.handle | default: link.url | split: '/' | last | downcase -%}
+            {% unless hidden_cols contains link_handle %}
+              <li>
+                <a href="{{ link.url }}" class="hbk-mobile-nav__link {% if link.active or current_path == link.url %}active{% endif %}">
+                  {{ link.title | upcase | escape }}
+                </a>
+              </li>
+            {% endunless %}
           {% endfor %}
         {% else %}
           <li><a href="{{ routes.root_url }}" class="hbk-mobile-nav__link {% if current_path == '/' %}active{% endif %}">HOME</a></li>

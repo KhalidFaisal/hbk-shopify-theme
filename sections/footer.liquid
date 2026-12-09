@@ -90,18 +90,25 @@
       </div>
 
       <!-- Col 2: Shop Navigation (Dynamic Menu or Live Collections) -->
+      {%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
       <div class="hbk-footer__col">
         <h4 class="hbk-footer__heading">{{ section.settings.shop_heading | default: 'SHOP DROPS' | escape }}</h4>
         <ul class="hbk-footer__links">
           {% if shop_menu != blank and shop_menu.links.size > 0 %}
             {% for link in shop_menu.links %}
-              <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+              {%- assign link_handle = link.object.handle | default: link.url | split: '/' | last | downcase -%}
+              {% unless hidden_cols contains link_handle %}
+                <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+              {% endunless %}
             {% endfor %}
           {% else %}
             <li><a href="/collections">Catalog</a></li>
-            {% for col in collections limit: 8 %}
+            {% for col in collections limit: 12 %}
+              {%- assign col_handle_lc = col.handle | downcase -%}
               {% if col.all_products_count > 0 %}
-                <li><a href="{{ col.url }}">{{ col.title | escape }}</a></li>
+                {% unless hidden_cols contains col_handle_lc %}
+                  <li><a href="{{ col.url }}">{{ col.title | escape }}</a></li>
+                {% endunless %}
               {% endif %}
             {% endfor %}
           {% endif %}

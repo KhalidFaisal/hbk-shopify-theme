@@ -3,6 +3,8 @@
   Renders at /collections to showcase all HBK drops, categories, and archive collections.
 {% endcomment %}
 
+{%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
+
 <section class="hbk-section hbk-collection-page hbk-list-collections-page" id="HbkListCollections">
   <div class="hbk-container">
     <!-- Header Banner -->
@@ -37,7 +39,6 @@
         <a href="/collections/sweatpants" class="hbk-pill">SWEATPANTS</a>
         <a href="/collections/tracksuit" class="hbk-pill">TRACKSUIT</a>
         <a href="/collections/kids" class="hbk-pill">KIDS</a>
-        <a href="/collections/hbk-accessories" class="hbk-pill">ACCESSORIES</a>
       </div>
 
       <div class="hbk-sort-wrap">
@@ -55,7 +56,6 @@
           <option value="/collections/sweatpants">Sweatpants</option>
           <option value="/collections/tracksuit">Tracksuit</option>
           <option value="/collections/kids">Kids</option>
-          <option value="/collections/hbk-accessories">Accessories</option>
         </select>
       </div>
     </div>
@@ -128,6 +128,10 @@
         <div class="hbk-collections-grid" style="--col-desktop: {{ section.settings.columns_desktop | default: 4 }};">
           {% assign rendered_count = 0 %}
           {% for collection in sorted_collections %}
+            {%- assign col_handle_lc = collection.handle | downcase -%}
+            {% if hidden_cols contains col_handle_lc %}
+              {% continue %}
+            {% endif %}
             {% if section.settings.filter_empty and collection.all_products_count == 0 %}
               {% continue %}
             {% endif %}
@@ -224,16 +228,6 @@
               </div>
               <div class="hbk-col-card__content">
                 <h3 class="hbk-col-card__title">KIDS</h3>
-              </div>
-            </a>
-
-            <a href="/collections/hbk-accessories" class="hbk-col-card">
-              <div class="hbk-col-card__img-wrap">
-                <img src="https://cdn.shopify.com/s/files/1/0382/0034/4708/collections/image.jpg?v=1708437740" alt="Accessories" class="hbk-col-card__img" loading="lazy">
-                <div class="hbk-col-card__overlay"></div>
-              </div>
-              <div class="hbk-col-card__content">
-                <h3 class="hbk-col-card__title">ACCESSORIES</h3>
               </div>
             </a>
           {% endif %}

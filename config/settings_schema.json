@@ -113,6 +113,13 @@
         "id": "popular_search_terms",
         "label": "Popular Search Terms (comma-separated)",
         "default": "Monster, Graffiti, Hoodie, Sweatsuit, Kids"
+      },
+      {
+        "type": "text",
+        "id": "hidden_collection_handles",
+        "label": "Hidden Collections (comma-separated handles)",
+        "default": "hbk-accessories, accessories",
+        "info": "Hide empty or paused collections from navigation, category grids, and filters. Clear a handle to show it again."
       }
     ]
   },

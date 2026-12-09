@@ -20,21 +20,28 @@
     </div>
 
     <!-- Toolbar: Dynamic Collection Filter Pills & Native Shopify Sort Dropdown -->
+    {%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
     <div class="hbk-collection-toolbar">
       <div class="hbk-filter-pills">
         <a href="/collections" class="hbk-pill">CATALOG</a>
         {% if filter_menu != blank and filter_menu.links.size > 0 %}
           {% for link in filter_menu.links %}
-            <a href="{{ link.url }}" class="hbk-pill {% if link.active or request.path == link.url %}active{% endif %}">
-              {{ link.title | upcase | escape }}
-            </a>
+            {%- assign link_handle = link.object.handle | default: link.url | split: '/' | last | downcase -%}
+            {% unless hidden_cols contains link_handle %}
+              <a href="{{ link.url }}" class="hbk-pill {% if link.active or request.path == link.url %}active{% endif %}">
+                {{ link.title | upcase | escape }}
+              </a>
+            {% endunless %}
           {% endfor %}
         {% else %}
-          {% for col in collections limit: 12 %}
+          {% for col in collections limit: 15 %}
+            {%- assign col_handle_lc = col.handle | downcase -%}
             {% if col.all_products_count > 0 %}
-              <a href="{{ col.url }}" class="hbk-pill {% if collection.handle == col.handle %}active{% endif %}">
-                {{ col.title | upcase | escape }}
-              </a>
+              {% unless hidden_cols contains col_handle_lc %}
+                <a href="{{ col.url }}" class="hbk-pill {% if collection.handle == col.handle %}active{% endif %}">
+                  {{ col.title | upcase | escape }}
+                </a>
+              {% endunless %}
             {% endif %}
           {% endfor %}
         {% endif %}
