@@ -179,22 +179,17 @@ button {
 .hbk-btn--primary {
   background: var(--hbk-red);
   color: #FFFFFF;
-  box-shadow: 0 4px 20px var(--hbk-red-glow);
+  box-shadow: none;
 }
 
 .hbk-btn--primary:hover {
   background: #E61E40;
   transform: translateY(-2px);
-  box-shadow: 0 8px 30px var(--hbk-red-glow);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
 
 .hbk-btn--glow {
-  animation: hbkGlowPulse 3s infinite alternate;
-}
-
-@keyframes hbkGlowPulse {
-  0% { box-shadow: 0 4px 15px rgba(255, 42, 77, 0.4); }
-  100% { box-shadow: 0 6px 30px rgba(255, 42, 77, 0.8); }
+  animation: none;
 }
 
 .hbk-btn--glass {
@@ -230,7 +225,7 @@ button {
 
 .hbk-btn--lime:hover {
   background: #BEF002;
-  box-shadow: 0 4px 20px var(--hbk-lime-glow);
+  box-shadow: none;
 }
 
 .hbk-btn--sm {
@@ -279,13 +274,13 @@ button {
   height: 8px;
   border-radius: 50%;
   background: var(--hbk-lime);
-  box-shadow: 0 0 10px var(--hbk-lime);
+  box-shadow: none;
   animation: hbkPulse 1.8s infinite;
 }
 
 .hbk-pulse-dot--red {
   background: var(--hbk-red);
-  box-shadow: 0 0 10px var(--hbk-red);
+  box-shadow: none;
 }
 
 @keyframes hbkPulse {
@@ -619,7 +614,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px var(--hbk-red-glow);
+  box-shadow: none;
 }
 
 @media (max-width: 768px) {
@@ -1549,7 +1544,7 @@ button {
   background: var(--hbk-red);
   border-color: var(--hbk-red);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(255, 42, 77, 0.35);
+  box-shadow: none;
 }
 
 .hbk-card__add-btn--soldout {
@@ -3282,7 +3277,7 @@ button {
   background: color-mix(in srgb, var(--swatch-ring, var(--swatch-color, #FF2A4D)) 22%, #16161A);
   border-color: var(--swatch-ring, var(--swatch-color, var(--hbk-red)));
   color: #FFFFFF;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--swatch-ring, var(--swatch-color, #FF2A4D)) 40%, transparent);
+  box-shadow: none;
 }
 
 .hbk-color-pill.selected {
@@ -3290,8 +3285,7 @@ button {
   background: color-mix(in srgb, var(--swatch-ring, var(--swatch-color, #FF2A4D)) 28%, #141418);
   border-color: var(--swatch-ring, var(--swatch-color, var(--hbk-red)));
   color: #FFFFFF;
-  box-shadow: 0 0 0 1px var(--swatch-ring, var(--swatch-color, var(--hbk-red))),
-              0 0 16px color-mix(in srgb, var(--swatch-ring, var(--swatch-color, #FF2A4D)) 45%, transparent);
+  box-shadow: 0 0 0 1px var(--swatch-ring, var(--swatch-color, var(--hbk-red)));
 }
 
 .hbk-color-pill:hover .hbk-color-pill__swatch,
@@ -3668,7 +3662,7 @@ button {
   background: var(--hbk-red);
   color: #fff;
   border-color: var(--hbk-red);
-  box-shadow: 0 0 16px rgba(255, 42, 77, 0.4);
+  box-shadow: none;
 }
 
 .hbk-sort-wrap {
@@ -3805,7 +3799,7 @@ button {
   background: var(--hbk-red) !important;
   color: #ffffff !important;
   border-color: var(--hbk-red) !important;
-  box-shadow: 0 0 16px rgba(255, 42, 77, 0.45) !important;
+  box-shadow: none !important;
   cursor: default;
   pointer-events: none;
 }
@@ -4175,7 +4169,7 @@ button {
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
   cursor: pointer !important;
-  box-shadow: 0 6px 20px rgba(255, 42, 77, 0.35) !important;
+  box-shadow: none !important;
   transition: all var(--transition-fast) !important;
 }
 
@@ -4184,7 +4178,7 @@ button {
 .hbk-tracking-embed button:hover {
   background: #ff4261 !important;
   transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(255, 42, 77, 0.45) !important;
+  box-shadow: none !important;
 }
 
 .hbk-tracking-embed #YQContainer {
