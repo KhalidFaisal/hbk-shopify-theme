@@ -1782,7 +1782,8 @@ button {
 
   .hbk-size-pills:not(.hbk-color-pills) {
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 5px;
+    max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -1793,10 +1794,11 @@ button {
   }
 
   .hbk-size-pills:not(.hbk-color-pills) .hbk-size-pill {
-    flex: 1 0 auto;
-    min-width: 40px;
-    padding: 9px 10px;
-    font-size: 0.8rem;
+    flex: 1 1 0;
+    min-width: 34px;
+    padding: 9px 4px;
+    font-size: 0.78rem;
+    text-align: center;
     white-space: nowrap;
   }
 
@@ -3288,28 +3290,33 @@ button {
    ========================================================================== */
 .hbk-pdp {
   padding: 60px 0 100px;
+  overflow-x: clip;
 }
 
 .hbk-pdp__layout {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 60px;
   align-items: start;
 }
 
 @media (max-width: 992px) {
   .hbk-pdp__layout {
-    grid-template-columns: 1fr;
-    gap: 40px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
   }
 }
 
 .hbk-pdp__gallery {
   outline: none;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .hbk-pdp__main-image-wrap {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   background: var(--hbk-surface);
   border: 1px solid var(--hbk-border);
   border-radius: var(--radius-lg);
@@ -3402,6 +3409,8 @@ button {
   display: flex;
   gap: 10px;
   margin-top: 14px;
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   padding-bottom: 4px;
   scroll-snap-type: x proximity;
@@ -3456,6 +3465,10 @@ button {
 }
 
 @media (max-width: 768px) {
+  .hbk-pdp {
+    padding: 24px 0 72px;
+  }
+
   .hbk-pdp__nav-btn {
     width: 34px;
     height: 34px;
@@ -3482,19 +3495,29 @@ button {
   }
 
   .hbk-pdp__thumb-btn {
-    flex: 0 0 62px;
-    width: 62px;
+    flex: 0 0 60px;
+    width: 60px;
   }
 }
 
 .hbk-pdp__info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hbk-pdp__form,
+.hbk-pdp__options,
+.hbk-pdp__option-block {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .hbk-pdp__badge-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 12px;
 }
@@ -3513,6 +3536,8 @@ button {
   text-transform: uppercase;
   line-height: 1.1;
   margin-bottom: 16px;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .hbk-pdp__price-wrap {
@@ -3607,11 +3632,19 @@ button {
   transition: all var(--transition-fast);
 }
 
-.hbk-size-pill:hover, .hbk-size-pill.selected {
+.hbk-size-pill.selected {
   background: var(--hbk-red);
   border-color: var(--hbk-red);
   color: #FFFFFF;
-  transform: translateY(-2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hbk-size-pill:hover {
+    background: var(--hbk-red);
+    border-color: var(--hbk-red);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+  }
 }
 
 /* Product Page Color Select Pills (Actual Color Accent + Swatch Dot) */
@@ -3668,6 +3701,33 @@ button {
 .hbk-size-pill.sold-out {
   opacity: 0.42;
   text-decoration: line-through;
+}
+
+@media (max-width: 768px) {
+  .hbk-pdp__title {
+    font-size: clamp(1.35rem, 6.2vw, 1.75rem);
+    line-height: 1.15;
+  }
+
+  .hbk-pdp__price {
+    font-size: 1.45rem;
+  }
+
+  .hbk-pdp__scarcity {
+    max-width: 100%;
+    font-size: 0.8rem;
+  }
+
+  .hbk-size-pills.hbk-color-pills {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hbk-color-pill {
+    padding: 8px 11px 8px 8px;
+    font-size: 0.78rem;
+    gap: 7px;
+  }
 }
 
 .hbk-pdp__submit-row {

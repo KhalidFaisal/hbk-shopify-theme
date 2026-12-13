@@ -420,9 +420,9 @@
         }
       }
 
-      // 10. Legacy PDP Image Thumbnail Swap (fallback if #HbkPdpGallery controller is absent)
+      // 10. Legacy PDP Image Thumbnail Swap (fallback if .hbk-pdp__gallery controller is absent)
       const thumbBtn = e.target.closest('.hbk-pdp__thumb-btn');
-      if (thumbBtn && !thumbBtn.closest('#HbkPdpGallery')) {
+      if (thumbBtn && !thumbBtn.closest('.hbk-pdp__gallery')) {
         const mainImg = document.getElementById('HbkMainProductImg');
         const newSrc = thumbBtn.dataset.imgSrc;
         if (mainImg && newSrc) {
@@ -717,19 +717,135 @@
 
   // --- PDP Multi-Image Color-Filtered Gallery (Arrows, Counter, Swipe & Keyboard) ---
   function initPdpGallery() {
-    const galleryEl = document.getElementById('HbkPdpGallery');
-    const stageEl = document.getElementById('HbkPdpStage');
+    const galleryEl = document.getElementById('HbkPdpGallery') || document.querySelector('.hbk-pdp__gallery');
+    const stageEl = document.getElementById('HbkPdpStage') || galleryEl?.querySelector('.hbk-pdp__main-image-wrap');
     const mainImg = document.getElementById('HbkMainProductImg');
     if (!galleryEl || !mainImg) return null;
 
-    const thumbsWrap = document.getElementById('HbkPdpThumbs');
+    const thumbsWrap = document.getElementById('HbkPdpThumbs') || galleryEl.querySelector('.hbk-pdp__thumbs');
     const counterEl = document.getElementById('HbkPdpGalleryCounter');
     const prevBtn = galleryEl.querySelector('.js-pdp-gallery-prev');
     const nextBtn = galleryEl.querySelector('.js-pdp-gallery-next');
     const allThumbs = thumbsWrap ? Array.from(thumbsWrap.querySelectorAll('.hbk-pdp__thumb-btn')) : [];
 
-    const filterEnabled = galleryEl.dataset.filterByColor === 'true';
-    const colorOptIndex = parseInt(galleryEl.dataset.colorOptIndex || '0', 10);
+    let colorOptIndex = parseInt(galleryEl.dataset.colorOptIndex || '0', 10);
+    if (!colorOptIndex) {
+      const colorPills = document.querySelector('#HbkProductOptions .hbk-color-pills');
+      const colorGroup = colorPills ? colorPills.closest('[data-option-group]') : null;
+      if (colorGroup) colorOptIndex = parseInt(colorGroup.dataset.optionGroup || '0', 10);
+    }
+
+    const filterEnabled = galleryEl.dataset.filterByColor === 'false' ? false : colorOptIndex > 0;
+
+    function normalizeColor(str) {
+      return String(str || '').trim().toLowerCase();
+    }
+
+    function normalizeImgKey(url) {
+      if (!url) return '';
+      try {
+        const clean = String(url).split('?')[0];
+        const parts = clean.split('/');
+        return (parts[parts.length - 1] || '').toLowerCase();
+      } catch (err) {
+        return '';
+      }
+    }
+
+    // Client-side failsafe: ensure every thumbnail has a valid color group even if Liquid attrs were absent/unmatched
+    function ensureThumbColorGroups() {
+      if (!allThumbs.length || !colorOptIndex) return false;
+
+      const existingColors = new Set();
+      allThumbs.forEach(btn => {
+        const c = normalizeColor(btn.dataset.mediaColor);
+        if (c && c !== '__all__') existingColors.add(c);
+      });
+      if (existingColors.size >= 2) return false;
+
+      const jsonEl = document.getElementById('HbkProductVariantsJson');
+      if (!jsonEl) return false;
+      let variants = [];
+      try {
+        variants = JSON.parse(jsonEl.textContent || '[]');
+      } catch (err) {
+        return false;
+      }
+      if (!variants.length) return false;
+
+      const mediaIdToColor = new Map();
+      const imgKeyToColor = new Map();
+      const colorValues = [];
+      const anchoredColors = new Set();
+
+      variants.forEach(v => {
+        const col = String(v['option' + colorOptIndex] || '').trim();
+        if (!col) return;
+        if (!colorValues.includes(col)) colorValues.push(col);
+        if (v.featured_media_id) {
+          mediaIdToColor.set(String(v.featured_media_id), col);
+          anchoredColors.add(normalizeColor(col));
+        }
+        const imgKey = normalizeImgKey(v.featured_image);
+        if (imgKey) {
+          imgKeyToColor.set(imgKey, col);
+          anchoredColors.add(normalizeColor(col));
+        }
+      });
+
+      const sortedColors = colorValues.slice().sort((a, b) => b.length - a.length);
+      let currentSeqColor = '';
+      let assignedAny = false;
+
+      allThumbs.forEach(btn => {
+        const mid = btn.dataset.mediaId ? String(btn.dataset.mediaId) : '';
+        const imgKey = normalizeImgKey(btn.dataset.imgSrc || btn.querySelector('img')?.src || '');
+        const directColor = (mid && mediaIdToColor.get(mid)) || (imgKey && imgKeyToColor.get(imgKey)) || '';
+
+        if (directColor) {
+          btn.dataset.mediaColor = directColor;
+          currentSeqColor = directColor;
+          assignedAny = true;
+          return;
+        }
+
+        const altRaw = (btn.dataset.imgAlt || btn.querySelector('img')?.alt || '').toLowerCase().trim();
+        const altPadded = ' ' + altRaw.replace(/[-_/|,.\(\)\[\]]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+        const isShared = altRaw === 'all' || altRaw === 'shared' || altRaw.includes('[all]') ||
+          altPadded.includes(' all colors ') || altPadded.includes(' shared ') ||
+          altPadded.includes(' size chart ') || altPadded.includes(' size guide ');
+
+        if (isShared) {
+          btn.dataset.mediaColor = '__all__';
+          return;
+        }
+
+        let altColor = '';
+        for (let i = 0; i < sortedColors.length; i++) {
+          const c = sortedColors[i];
+          const cPadded = ' ' + c.toLowerCase().replace(/[-_/]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+          if (altPadded.includes(cPadded)) {
+            altColor = c;
+            break;
+          }
+        }
+
+        if (altColor) {
+          btn.dataset.mediaColor = altColor;
+          currentSeqColor = altColor;
+          assignedAny = true;
+        } else if (currentSeqColor && anchoredColors.size >= 2) {
+          btn.dataset.mediaColor = currentSeqColor;
+          assignedAny = true;
+        } else {
+          btn.dataset.mediaColor = '__all__';
+        }
+      });
+
+      return assignedAny;
+    }
+
+    const computedClientGroups = ensureThumbColorGroups();
 
     function getVisibleThumbs() {
       return allThumbs.filter(btn => !btn.hidden);
@@ -768,7 +884,7 @@
         }
       });
 
-      setMainImage(thumb.dataset.imgSrc, thumb.dataset.imgAlt);
+      setMainImage(thumb.dataset.imgSrc, thumb.dataset.imgAlt || thumb.querySelector('img')?.alt);
 
       if (counterEl && visible.length > 0) {
         counterEl.textContent = `${(idx >= 0 ? idx : 0) + 1} / ${visible.length}`;
@@ -782,6 +898,7 @@
     }
 
     function filterByColor(colorName, preferredMediaId, fallbackImgUrl) {
+      const targetColorNorm = normalizeColor(colorName);
       galleryEl.dataset.activeColor = colorName || '';
 
       if (!allThumbs.length) {
@@ -789,11 +906,11 @@
         return;
       }
 
-      if (filterEnabled && colorName) {
+      if (filterEnabled && targetColorNorm) {
         let matchCount = 0;
         allThumbs.forEach(btn => {
           const group = btn.dataset.mediaColor || '__all__';
-          const matches = group === colorName || group === '__all__';
+          const matches = normalizeColor(group) === targetColorNorm || group === '__all__';
           btn.hidden = !matches;
           if (matches) matchCount += 1;
         });
@@ -812,8 +929,14 @@
       if (preferredMediaId) {
         targetThumb = visible.find(btn => String(btn.dataset.mediaId) === String(preferredMediaId)) || null;
       }
-      if (!targetThumb && colorName) {
-        targetThumb = visible.find(btn => btn.dataset.mediaColor === colorName) || null;
+      if (!targetThumb && fallbackImgUrl) {
+        const targetKey = normalizeImgKey(fallbackImgUrl);
+        if (targetKey) {
+          targetThumb = visible.find(btn => normalizeImgKey(btn.dataset.imgSrc) === targetKey) || null;
+        }
+      }
+      if (!targetThumb && targetColorNorm) {
+        targetThumb = visible.find(btn => normalizeColor(btn.dataset.mediaColor) === targetColorNorm) || null;
       }
       if (!targetThumb && visible.length > 0) {
         targetThumb = visible[0];
@@ -904,6 +1027,7 @@
     return {
       colorOptIndex,
       filterEnabled,
+      computedClientGroups,
       filterByColor,
       selectByMediaId,
       step
@@ -1103,8 +1227,21 @@
       applyVariant(matched, selected);
     });
 
-    // Run initial availability marking
-    updateOptionAvailability(getSelectedOptions());
+    // Run initial availability marking & ensure initial color gallery filter is synced
+    const initialSelected = getSelectedOptions();
+    updateOptionAvailability(initialSelected);
+    if (pdpGallery && pdpGallery.colorOptIndex > 0) {
+      const initialColor = initialSelected['option' + pdpGallery.colorOptIndex] || '';
+      const initialVariant = findMatchingVariant(initialSelected);
+      if (initialColor && (pdpGallery.computedClientGroups || !lastFilteredColor)) {
+        pdpGallery.filterByColor(
+          initialColor,
+          initialVariant ? initialVariant.featured_media_id : null,
+          initialVariant ? initialVariant.featured_image : null
+        );
+        lastFilteredColor = initialColor;
+      }
+    }
   }
 
   // --- HBK Full-Zip Monster Hoodie Launch Intro (60fps V-Curve Peel + Click & Drag, 100% Silent) ---
