@@ -637,27 +637,27 @@
     {
       "type": "checkbox",
       "id": "filter_gallery_by_color",
-      "label": "Filter Gallery Images by Selected Color",
+      "label": "Filter gallery by selected color",
       "default": true,
-      "info": "Dynamically displays only the selected colorway's photos (plus any shared photos tagged 'all', 'shared', or 'size chart')."
+      "info": "Shows only the selected colorway's photos plus any shared photos tagged 'all', 'shared', or 'size chart'."
     },
     {
       "type": "select",
       "id": "media_grouping_mode",
-      "label": "Color Image Grouping Mode",
+      "label": "Color image grouping mode",
       "default": "auto",
       "options": [
         {
           "value": "auto",
-          "label": "Smart Auto (Alt Text + Drag-and-Drop Order)"
+          "label": "Auto (Alt text + image order)"
         },
         {
           "value": "alt_only",
-          "label": "Alt Text & Variant Image Only"
+          "label": "Alt text & variant image only"
         },
         {
           "value": "sequential",
-          "label": "Drag-and-Drop Order Only"
+          "label": "Image order only"
         }
       ],
       "info": "Place each color's extra photos right after its variant image in Shopify Admin, or include the color name in image Alt Text."
@@ -669,12 +669,14 @@
     {
       "type": "page",
       "id": "size_chart_page",
-      "label": "Size Chart Page (defaults to /pages/size-chart)"
+      "label": "Size chart page",
+      "info": "Defaults to /pages/size-chart if left blank."
     },
     {
       "type": "textarea",
       "id": "shipping_note",
-      "label": "Custom Shipping & Returns Summary (leave blank for default 2-stage timeline + 30-day returns)"
+      "label": "Custom shipping & returns note",
+      "info": "Leave blank to show the default 2-stage delivery timeline (8–12 business days) and 30-day returns policy."
     },
     {
       "type": "header",
@@ -683,43 +685,43 @@
     {
       "type": "checkbox",
       "id": "show_trust_badges",
-      "label": "Show Trust Badges",
+      "label": "Show trust badges",
       "default": true
     },
     {
       "type": "text",
       "id": "trust_1_title",
-      "label": "Badge 1 Title",
+      "label": "Badge 1 title",
       "default": "8–12 Day Total Delivery"
     },
     {
       "type": "text",
       "id": "trust_1_sub",
-      "label": "Badge 1 Subtitle",
+      "label": "Badge 1 subtitle",
       "default": "3–5d Processing + 5–7d Shipping"
     },
     {
       "type": "text",
       "id": "trust_2_title",
-      "label": "Badge 2 Title",
+      "label": "Badge 2 title",
       "default": "30-Day Returns"
     },
     {
       "type": "text",
       "id": "trust_2_sub",
-      "label": "Badge 2 Subtitle",
+      "label": "Badge 2 subtitle",
       "default": "Within 30 Days of Delivery"
     },
     {
       "type": "text",
       "id": "trust_3_title",
-      "label": "Badge 3 Title",
+      "label": "Badge 3 title",
       "default": "100% Authentic"
     },
     {
       "type": "text",
       "id": "trust_3_sub",
-      "label": "Badge 3 Subtitle",
+      "label": "Badge 3 subtitle",
       "default": "Long Island Original"
     }
   ]
