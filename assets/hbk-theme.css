@@ -3581,7 +3581,7 @@ button {
 .hbk-option-label {
   font-family: var(--font-heading);
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.05em;
   margin-bottom: 10px;
   display: block;
@@ -3627,7 +3627,7 @@ button {
   color: #FFFFFF;
   font-family: var(--font-heading);
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: 700;
   border-radius: var(--radius-sm);
   transition: all var(--transition-fast);
 }
@@ -3772,14 +3772,25 @@ button {
 
 .hbk-qty-input {
   width: 44px;
+  padding: 0;
   text-align: center;
   background: transparent;
   border: none;
   color: #FFFFFF;
   font-family: var(--font-heading);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.95rem;
   outline: none;
+  overflow: hidden;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.hbk-qty-input::-webkit-outer-spin-button,
+.hbk-qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
 }
 
 .hbk-pdp__trust-grid {
