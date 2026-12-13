@@ -71,6 +71,34 @@
     },
 
     // Fetch current cart from Shopify Cart API
+    lastCart: null,
+    noticeTimer: null,
+
+    getVariantQtyInCart(variantId) {
+      if (!this.lastCart || !Array.isArray(this.lastCart.items)) return 0;
+      return this.lastCart.items.reduce((sum, item) => {
+        const id = item.variant_id || item.id;
+        return String(id) === String(variantId) ? sum + (Number(item.quantity) || 0) : sum;
+      }, 0);
+    },
+
+    showNotice(message) {
+      if (!DOM.cartItemsContainer || !message) return;
+      let notice = DOM.cartItemsContainer.querySelector('.hbk-cart-notice');
+      if (!notice) {
+        notice = document.createElement('div');
+        notice.className = 'hbk-cart-notice';
+        notice.setAttribute('role', 'alert');
+        DOM.cartItemsContainer.prepend(notice);
+      }
+      notice.textContent = message;
+      notice.hidden = false;
+      clearTimeout(this.noticeTimer);
+      this.noticeTimer = setTimeout(() => {
+        if (notice) notice.hidden = true;
+      }, 5000);
+    },
+
     async refresh() {
       try {
         const response = await fetch(`${CONFIG.routes.cart}.js`);
@@ -82,7 +110,7 @@
       }
     },
 
-    // Add item via AJAX
+    // Add item via AJAX (strictly respects Shopify 422 stock limits)
     async addItem(variantId, quantity = 1, extraData = {}) {
       try {
         const response = await fetch(`${CONFIG.routes.cartAdd}.js`, {
@@ -94,15 +122,38 @@
         if (response.ok) {
           await this.refresh();
           this.open();
-        } else {
-          // Fallback simulation for local preview mode
-          this.simulateLocalAdd(extraData, quantity);
-          this.open();
+          return { ok: true };
         }
+
+        // Shopify rejected the add (e.g. 422 max inventory exceeded / sold out)
+        if (response.status >= 400 && response.status < 500) {
+          let errMsg = 'Maximum available stock reached for this item.';
+          try {
+            const errData = await response.json();
+            if (errData && (errData.description || errData.message)) {
+              errMsg = errData.description || errData.message;
+            }
+          } catch (parseErr) {}
+
+          await this.refresh();
+          if (typeof extraData.onError === 'function') {
+            extraData.onError(errMsg);
+          } else {
+            this.open();
+            this.showNotice(errMsg);
+          }
+          return { ok: false, error: errMsg };
+        }
+
+        // Non-4xx fallback for offline preview
+        this.simulateLocalAdd(extraData, quantity);
+        this.open();
+        return { ok: false };
       } catch (err) {
         // Fallback simulation for local preview mode
         this.simulateLocalAdd(extraData, quantity);
         this.open();
+        return { ok: false };
       }
     },
 
@@ -127,7 +178,7 @@
       await this.setLineQuantity(lineKey, 0);
     },
 
-    // Core Shopify /cart/change.js updater
+    // Core Shopify /cart/change.js updater (strictly respects Shopify 422 stock limits)
     async setLineQuantity(lineKey, quantity) {
       try {
         const response = await fetch(`${CONFIG.routes.cartChange}.js`, {
@@ -139,11 +190,28 @@
         if (response.ok) {
           const updatedCart = await response.json();
           this.renderCart(updatedCart);
-        } else {
-          this.simulateLocalQtyChange(lineKey, quantity);
+          return { ok: true };
         }
+
+        if (response.status >= 400 && response.status < 500) {
+          let errMsg = 'Maximum available stock reached for this item.';
+          try {
+            const errData = await response.json();
+            if (errData && (errData.description || errData.message)) {
+              errMsg = errData.description || errData.message;
+            }
+          } catch (parseErr) {}
+
+          await this.refresh();
+          this.showNotice(errMsg);
+          return { ok: false, error: errMsg };
+        }
+
+        this.simulateLocalQtyChange(lineKey, quantity);
+        return { ok: false };
       } catch (err) {
         this.simulateLocalQtyChange(lineKey, quantity);
+        return { ok: false };
       }
     },
 
@@ -171,6 +239,7 @@
 
     // Render Cart HTML
     renderCart(cart) {
+      this.lastCart = cart;
       // Update badge counts
       DOM.cartCountBadges.forEach(badge => {
         badge.textContent = cart.item_count;
@@ -463,6 +532,53 @@
       }
     });
 
+    // PDP Quantity Helpers (enforce real Shopify inventory cap)
+    function showPdpQtyNote(message) {
+      const noteEl = document.getElementById('HbkPdpQtyNote');
+      if (!noteEl) return;
+      if (message) {
+        noteEl.textContent = message;
+        noteEl.hidden = false;
+      } else {
+        noteEl.textContent = '';
+        noteEl.hidden = true;
+      }
+    }
+
+    function getPdpMaxQty() {
+      const input = document.getElementById('HbkPdpQty');
+      if (!input || !input.hasAttribute('max')) return null;
+      const parsed = parseInt(input.getAttribute('max'), 10);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    }
+
+    function syncPdpQtyState(showCapWarning) {
+      const input = document.getElementById('HbkPdpQty');
+      if (!input) return 1;
+      const minusBtn = document.getElementById('HbkPdpQtyMinus');
+      const plusBtn = document.getElementById('HbkPdpQtyPlus');
+      const addBtn = document.getElementById('HbkAddToCartBtn');
+      const isSoldOut = Boolean(addBtn && addBtn.disabled);
+      const maxQty = getPdpMaxQty();
+
+      let val = parseInt(input.value || '1', 10);
+      if (Number.isNaN(val) || val < 1) val = 1;
+
+      if (maxQty !== null && val > maxQty) {
+        val = maxQty;
+        if (showCapWarning) {
+          showPdpQtyNote(`Only ${maxQty} available in stock.`);
+        }
+      } else if (showCapWarning) {
+        showPdpQtyNote('');
+      }
+
+      input.value = val;
+      if (minusBtn) minusBtn.disabled = isSoldOut || val <= 1;
+      if (plusBtn) plusBtn.disabled = isSoldOut || (maxQty !== null && val >= maxQty);
+      return val;
+    }
+
     // Handle PDP Add To Cart Form (only intercepts Add to Cart button, never Shopify Buy with Shop)
     const pdpForm = document.getElementById('HbkAddToCartForm');
     if (pdpForm) {
@@ -473,7 +589,27 @@
 
         const variantId = document.getElementById('HbkVariantId')?.value;
         if (!variantId) return;
-        const qty = parseInt(document.getElementById('HbkPdpQty')?.value || '1', 10);
+
+        const maxQty = getPdpMaxQty();
+        let qty = syncPdpQtyState(true);
+
+        if (maxQty !== null) {
+          const inCart = CartDrawer.getVariantQtyInCart(variantId);
+          const remaining = Math.max(0, maxQty - inCart);
+          if (remaining <= 0) {
+            showPdpQtyNote(`All ${maxQty} available already in your cart.`);
+            return;
+          }
+          if (qty > remaining) {
+            const input = document.getElementById('HbkPdpQty');
+            if (input) input.value = remaining;
+            syncPdpQtyState(false);
+            showPdpQtyNote(`Only ${remaining} more available (${inCart} already in your cart).`);
+            return;
+          }
+        }
+
+        showPdpQtyNote('');
         const title = document.querySelector('.hbk-pdp__title')?.textContent || CONFIG.shopName;
         const price = document.getElementById('HbkPdpPrice')?.textContent || '';
         const img = document.getElementById('HbkMainProductImg')?.src || '';
@@ -485,21 +621,45 @@
           productTitle: title,
           variantTitle: selectedOpts || '',
           price,
-          img
+          img,
+          onError: (msg) => showPdpQtyNote(msg)
         });
       });
     }
 
-    // PDP Quantity Buttons
-    document.querySelectorAll('.js-pdp-qty-change').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const input = document.getElementById('HbkPdpQty');
-        if (!input) return;
-        const delta = parseInt(btn.dataset.delta || '1', 10);
-        const current = parseInt(input.value || '1', 10);
-        input.value = Math.max(1, current + delta);
+    // PDP Quantity Buttons & Manual Input Clamping
+    const pdpQtyInput = document.getElementById('HbkPdpQty');
+    if (pdpQtyInput) {
+      document.querySelectorAll('.js-pdp-qty-change').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          const delta = parseInt(btn.dataset.delta || '1', 10);
+          const current = parseInt(pdpQtyInput.value || '1', 10) || 1;
+          const maxQty = getPdpMaxQty();
+          const next = current + delta;
+          if (maxQty !== null && next > maxQty) {
+            pdpQtyInput.value = maxQty;
+            syncPdpQtyState(false);
+            showPdpQtyNote(`Only ${maxQty} available in stock.`);
+            return;
+          }
+          pdpQtyInput.value = Math.max(1, next);
+          syncPdpQtyState(true);
+        });
       });
-    });
+
+      pdpQtyInput.addEventListener('input', () => {
+        const raw = pdpQtyInput.value.trim();
+        if (raw === '') return;
+        syncPdpQtyState(true);
+      });
+
+      pdpQtyInput.addEventListener('change', () => {
+        syncPdpQtyState(true);
+      });
+
+      syncPdpQtyState(false);
+    }
 
     // Close on Escape Key
     document.addEventListener('keydown', (e) => {
@@ -1117,6 +1277,10 @@
           addBtn.disabled = true;
           addBtn.textContent = 'UNAVAILABLE';
         }
+        const qtyMinus = document.getElementById('HbkPdpQtyMinus');
+        const qtyPlus = document.getElementById('HbkPdpQtyPlus');
+        if (qtyMinus) qtyMinus.disabled = true;
+        if (qtyPlus) qtyPlus.disabled = true;
         if (dynCheckout) dynCheckout.style.display = 'none';
         if (stockEl) {
           stockEl.innerHTML = '<span class="hbk-pulse-dot hbk-pulse-dot--red"></span><span><strong>Unavailable</strong> in this combination</span>';
@@ -1169,6 +1333,36 @@
       if (addBtn) {
         addBtn.disabled = !variant.available;
         addBtn.innerHTML = variant.available ? 'ADD TO STASH &rarr;' : 'SOLD OUT';
+      }
+
+      // Sync PDP Quantity Stepper max cap with selected variant's live Shopify stock
+      const qtyInput = document.getElementById('HbkPdpQty');
+      const qtyMinus = document.getElementById('HbkPdpQtyMinus');
+      const qtyPlus = document.getElementById('HbkPdpQtyPlus');
+      const qtyNote = document.getElementById('HbkPdpQtyNote');
+      if (qtyNote) {
+        qtyNote.textContent = '';
+        qtyNote.hidden = true;
+      }
+      if (qtyInput) {
+        const isTrackedDeny = variant.inventory_management === 'shopify' && variant.inventory_policy !== 'continue';
+        const maxStock = isTrackedDeny ? Math.max(0, Number(variant.inventory_quantity || 0)) : null;
+
+        if (maxStock !== null && maxStock > 0) {
+          qtyInput.setAttribute('max', String(maxStock));
+        } else {
+          qtyInput.removeAttribute('max');
+        }
+
+        let currentQty = parseInt(qtyInput.value || '1', 10);
+        if (Number.isNaN(currentQty) || currentQty < 1) currentQty = 1;
+        if (maxStock !== null && maxStock > 0 && currentQty > maxStock) {
+          currentQty = maxStock;
+        }
+        qtyInput.value = currentQty;
+
+        if (qtyMinus) qtyMinus.disabled = !variant.available || currentQty <= 1;
+        if (qtyPlus) qtyPlus.disabled = !variant.available || (maxStock !== null && currentQty >= maxStock);
       }
 
       if (dynCheckout) {

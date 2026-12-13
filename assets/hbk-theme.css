@@ -2428,8 +2428,35 @@ button {
 .hbk-qty-btn {
   width: 28px;
   height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--hbk-text);
   font-weight: 700;
+  cursor: pointer;
+  transition: opacity var(--transition-fast), color var(--transition-fast);
+}
+
+.hbk-qty-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.hbk-cart-notice {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 42, 77, 0.14);
+  border: 1px solid rgba(255, 42, 77, 0.45);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hbk-cart-notice[hidden] {
+  display: none;
 }
 
 .hbk-qty-val {
@@ -3791,6 +3818,18 @@ button {
   -webkit-appearance: none;
   appearance: none;
   margin: 0;
+}
+
+.hbk-pdp__qty-note {
+  margin-top: 8px;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--hbk-red);
+}
+
+.hbk-pdp__qty-note[hidden] {
+  display: none;
 }
 
 .hbk-pdp__trust-grid {

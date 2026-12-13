@@ -412,14 +412,34 @@
             </div>
           {% endunless %}
 
-          <!-- Quantity Stepper -->
+          <!-- Quantity Stepper (Capped to Real Shopify Stock) -->
+          {%- assign initial_max_qty = nil -%}
+          {%- if current_variant.inventory_management == 'shopify' and current_variant.inventory_policy != 'continue' -%}
+            {%- assign initial_max_qty = current_variant.inventory_quantity | at_least: 0 -%}
+          {%- endif -%}
           <div class="hbk-pdp__qty-row">
             <label class="hbk-option-label" for="HbkPdpQty">QUANTITY:</label>
             <div class="hbk-qty-stepper">
-              <button type="button" class="hbk-qty-btn js-pdp-qty-change" data-delta="-1" aria-label="Decrease quantity">-</button>
-              <input type="number" name="quantity" id="HbkPdpQty" value="1" min="1" class="hbk-qty-input">
-              <button type="button" class="hbk-qty-btn js-pdp-qty-change" data-delta="1" aria-label="Increase quantity">+</button>
+              <button type="button" class="hbk-qty-btn js-pdp-qty-change" id="HbkPdpQtyMinus" data-delta="-1" aria-label="Decrease quantity" disabled>-</button>
+              <input
+                type="number"
+                name="quantity"
+                id="HbkPdpQty"
+                value="1"
+                min="1"
+                {% if initial_max_qty != nil and initial_max_qty > 0 %}max="{{ initial_max_qty }}"{% endif %}
+                class="hbk-qty-input"
+              >
+              <button
+                type="button"
+                class="hbk-qty-btn js-pdp-qty-change"
+                id="HbkPdpQtyPlus"
+                data-delta="1"
+                aria-label="Increase quantity"
+                {% if initial_max_qty != nil and initial_max_qty <= 1 %}disabled{% endif %}
+              >+</button>
             </div>
+            <div class="hbk-pdp__qty-note" id="HbkPdpQtyNote" role="status" aria-live="polite" hidden></div>
           </div>
 
           <!-- Add to Cart + Official Shopify Buy with Shop Button -->
@@ -462,6 +482,7 @@
                 "save_formatted": {% if v.compare_at_price > v.price %}{{ v.compare_at_price | minus: v.price | money | json }}{% else %}null{% endif %},
                 "sku": {{ v.sku | json }},
                 "inventory_management": {{ v.inventory_management | json }},
+                "inventory_policy": {{ v.inventory_policy | json }},
                 "inventory_quantity": {{ v.inventory_quantity | json }},
                 "featured_media_id": {% if v.featured_media %}{{ v.featured_media.id | json }}{% else %}null{% endif %},
                 "featured_image": {% if v.featured_media %}{{ v.featured_media | image_url: width: 1000 | json }}{% elsif v.featured_image %}{{ v.featured_image | image_url: width: 1000 | json }}{% else %}null{% endif %}
