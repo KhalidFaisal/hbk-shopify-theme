@@ -1225,10 +1225,343 @@
     });
   }
 
+  // =========================================================================
+  // 8. INTERACTIVE PRODUCT CARDS (IN-CARD COLOR SWITCH & TWO-STEP QUICK ADD)
+  // =========================================================================
+  function initProductCards() {
+    function getCardData(card) {
+      if (card._hbkCardData !== undefined) return card._hbkCardData;
+      const script = card.querySelector('.js-card-variants-json');
+      if (!script) {
+        card._hbkCardData = null;
+        return null;
+      }
+      try {
+        card._hbkCardData = JSON.parse(script.textContent);
+      } catch (err) {
+        card._hbkCardData = null;
+      }
+      return card._hbkCardData;
+    }
+
+    function findCardVariant(variants, color, size, preferAvailable) {
+      if (!Array.isArray(variants) || !variants.length) return null;
+      const matches = variants.filter((v) => {
+        const colorOk = !color || v.color === color;
+        const sizeOk = !size || v.size === size;
+        return colorOk && sizeOk;
+      });
+      if (!matches.length) return null;
+      if (preferAvailable) {
+        const avail = matches.find((v) => v.available);
+        if (avail) return avail;
+      }
+      return matches[0];
+    }
+
+    function setSizeHeading(card, text) {
+      const heading = card.querySelector('.js-card-size-heading');
+      if (heading) heading.textContent = text;
+    }
+
+    function clearCardSizeSelection(card) {
+      delete card.dataset.selectedSize;
+      delete card.dataset.selectedVariantId;
+      card.querySelectorAll('.js-card-size-select').forEach((btn) => {
+        btn.classList.remove('is-selected');
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      const addBtn = card.querySelector('.js-card-add-btn');
+      if (addBtn) {
+        addBtn.classList.remove('is-ready');
+        addBtn.setAttribute('title', 'Add to cart');
+        const chip = addBtn.querySelector('.js-card-size-chip');
+        if (chip) {
+          chip.textContent = '';
+          chip.hidden = true;
+        }
+      }
+      setSizeHeading(card, card.classList.contains('is-size-prompt-open') ? 'SELECT A SIZE FIRST:' : 'SELECT SIZE:');
+    }
+
+    function armCardForSize(card, variant, sizeVal) {
+      card.dataset.selectedSize = sizeVal;
+      card.dataset.selectedVariantId = String(variant.id);
+
+      card.querySelectorAll('.js-card-size-select').forEach((btn) => {
+        const isMatch = btn.dataset.sizeValue === sizeVal && !btn.disabled;
+        btn.classList.toggle('is-selected', isMatch);
+        btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+      });
+
+      const addBtn = card.querySelector('.js-card-add-btn');
+      if (addBtn) {
+        addBtn.classList.add('is-ready');
+        addBtn.dataset.variantId = String(variant.id);
+        if (variant.title) addBtn.dataset.variantTitle = variant.title;
+        if (variant.priceFormatted) addBtn.dataset.price = variant.priceFormatted;
+        if (variant.img200) addBtn.dataset.img = variant.img200;
+        addBtn.setAttribute('title', `Add size ${sizeVal} to cart`);
+        addBtn.setAttribute('aria-label', `Add size ${sizeVal} to cart`);
+
+        const chip = addBtn.querySelector('.js-card-size-chip');
+        if (chip) {
+          chip.textContent = sizeVal;
+          chip.hidden = false;
+        }
+      }
+
+      setSizeHeading(card, `SIZE ${sizeVal} SELECTED — TAP CART`);
+    }
+
+    function closeOpenSizePrompts(exceptCard) {
+      document.querySelectorAll('.hbk-card.is-size-prompt-open').forEach((openCard) => {
+        if (openCard === exceptCard) return;
+        openCard.classList.remove('is-size-prompt-open');
+        if (openCard.dataset.selectedSize) {
+          setSizeHeading(openCard, `SIZE ${openCard.dataset.selectedSize} SELECTED — TAP CART`);
+        } else {
+          setSizeHeading(openCard, 'SELECT SIZE:');
+        }
+      });
+    }
+
+    function applyColorSwitch(card, newColor) {
+      const data = getCardData(card);
+      if (!data || !Array.isArray(data.variants)) return;
+
+      if (!card.dataset.initialColor) {
+        card.dataset.initialColor = card.dataset.selectedColor || '';
+      }
+
+      const prevSize = card.dataset.selectedSize || '';
+      const matchedPrevSize = prevSize
+        ? findCardVariant(data.variants, newColor, prevSize, true)
+        : null;
+      const hasAvailPrevSize = Boolean(matchedPrevSize && matchedPrevSize.available);
+      const displayVariant = hasAvailPrevSize
+        ? matchedPrevSize
+        : findCardVariant(data.variants, newColor, '', true);
+
+      if (!displayVariant) return;
+
+      card.dataset.selectedColor = newColor;
+
+      // 1. Active swatch dot highlight
+      card.querySelectorAll('.js-card-color-select').forEach((dot) => {
+        const isActive = dot.dataset.colorValue === newColor;
+        dot.classList.toggle('hbk-swatch-dot--active', isActive);
+        dot.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+
+      // 2. Title & product links
+      const baseTitle = data.baseTitle || '';
+      const titleText = newColor && !baseTitle.toLowerCase().includes(newColor.toLowerCase())
+        ? `${baseTitle} — ${newColor}`
+        : baseTitle;
+
+      const titleLink = card.querySelector('.js-card-title-link');
+      if (titleLink && titleText) titleLink.textContent = titleText;
+
+      if (displayVariant.url) {
+        card.querySelectorAll('.js-card-link').forEach((link) => {
+          link.setAttribute('href', displayVariant.url);
+        });
+      }
+
+      // 3. Primary image & prevent cross-color hover flash
+      const colorImgVariant = displayVariant.img600
+        ? displayVariant
+        : data.variants.find((v) => v.color === newColor && v.img600);
+      const primaryImg = card.querySelector('.js-card-primary-img');
+      if (primaryImg && colorImgVariant && colorImgVariant.img600) {
+        primaryImg.src = colorImgVariant.img600;
+        if (titleText) primaryImg.alt = titleText;
+      }
+      const addBtnForImg = card.querySelector('.js-card-add-btn');
+      if (addBtnForImg && colorImgVariant && colorImgVariant.img200) {
+        addBtnForImg.dataset.img = colorImgVariant.img200;
+      }
+      const secondaryImg = card.querySelector('.js-card-secondary-img');
+      if (secondaryImg) {
+        secondaryImg.style.display = newColor === card.dataset.initialColor ? '' : 'none';
+      }
+
+      // 4. Price, compare-at price, and sale badge
+      const priceEl = card.querySelector('.js-card-price');
+      if (priceEl && displayVariant.priceFormatted) {
+        priceEl.textContent = displayVariant.priceFormatted;
+      }
+      const compareEl = card.querySelector('.js-card-compare-price');
+      const isOnSale = Boolean(
+        displayVariant.comparePrice && displayVariant.comparePrice > displayVariant.price
+      );
+      if (compareEl) {
+        if (isOnSale && displayVariant.compareFormatted) {
+          compareEl.textContent = displayVariant.compareFormatted;
+          compareEl.hidden = false;
+        } else {
+          compareEl.textContent = '';
+          compareEl.hidden = true;
+        }
+      }
+      const saleBadge = card.querySelector('.js-card-sale-badge');
+      if (saleBadge) {
+        saleBadge.hidden = !isOnSale;
+      }
+
+      // 5. Refresh size availability buttons for the newly selected color
+      if (data.hasSizes) {
+        card.querySelectorAll('.js-card-size-select').forEach((sizeBtn) => {
+          const sz = sizeBtn.dataset.sizeValue;
+          const v = findCardVariant(data.variants, newColor, sz, true);
+          if (v && v.available) {
+            sizeBtn.disabled = false;
+            sizeBtn.classList.remove('hbk-size-btn--soldout');
+            sizeBtn.dataset.variantId = String(v.id);
+            sizeBtn.removeAttribute('title');
+          } else {
+            sizeBtn.disabled = true;
+            sizeBtn.classList.add('hbk-size-btn--soldout');
+            delete sizeBtn.dataset.variantId;
+            sizeBtn.setAttribute('title', 'Sold Out');
+          }
+        });
+
+        if (hasAvailPrevSize) {
+          armCardForSize(card, matchedPrevSize, prevSize);
+        } else {
+          clearCardSizeSelection(card);
+        }
+      } else {
+        // Color-only product (no sizes): immediately update cart button payload
+        const addBtn = card.querySelector('.js-card-add-btn');
+        if (addBtn) {
+          addBtn.dataset.variantId = String(displayVariant.id);
+          if (displayVariant.title) addBtn.dataset.variantTitle = displayVariant.title;
+          if (displayVariant.priceFormatted) addBtn.dataset.price = displayVariant.priceFormatted;
+          if (displayVariant.img200) addBtn.dataset.img = displayVariant.img200;
+          if (titleText) addBtn.setAttribute('aria-label', `Add ${titleText} to cart`);
+        }
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      // A. In-card color swatch click
+      const colorBtn = e.target.closest('.js-card-color-select');
+      if (colorBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const card = colorBtn.closest('.hbk-card');
+        if (!card) return;
+        const newColor = colorBtn.dataset.colorValue;
+        if (newColor) applyColorSwitch(card, newColor);
+        return;
+      }
+
+      // B. In-card size select click (select-only; does NOT add to cart)
+      const sizeBtn = e.target.closest('.js-card-size-select');
+      if (sizeBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (sizeBtn.disabled || sizeBtn.classList.contains('hbk-size-btn--soldout')) return;
+        const card = sizeBtn.closest('.hbk-card');
+        if (!card) return;
+
+        const sizeVal = sizeBtn.dataset.sizeValue;
+        const data = getCardData(card);
+        const activeColor = card.dataset.selectedColor || '';
+        let variant = data
+          ? findCardVariant(data.variants, activeColor, sizeVal, true)
+          : null;
+
+        if (!variant && sizeBtn.dataset.variantId) {
+          const addBtn = card.querySelector('.js-card-add-btn');
+          variant = {
+            id: sizeBtn.dataset.variantId,
+            title: activeColor ? `${activeColor} / ${sizeVal}` : sizeVal,
+            priceFormatted: addBtn?.dataset.price || '',
+            img200: addBtn?.dataset.img || ''
+          };
+        }
+        if (!variant) return;
+
+        armCardForSize(card, variant, sizeVal);
+        return;
+      }
+
+      // C. Close size prompt tray button
+      const closeBtn = e.target.closest('.js-card-size-close');
+      if (closeBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const card = closeBtn.closest('.hbk-card');
+        if (card) {
+          card.classList.remove('is-size-prompt-open');
+          if (card.dataset.selectedSize) {
+            setSizeHeading(card, `SIZE ${card.dataset.selectedSize} SELECTED — TAP CART`);
+          } else {
+            setSizeHeading(card, 'SELECT SIZE:');
+          }
+        }
+        return;
+      }
+
+      // D. Icon-only Add-to-Cart button click
+      const addBtn = e.target.closest('.js-card-add-btn');
+      if (addBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (addBtn.disabled) return;
+        const card = addBtn.closest('.hbk-card');
+        if (!card) return;
+
+        const hasSizes = card.dataset.hasSizes === 'true';
+
+        // If product has sizes and none is selected yet -> open the size picker tray
+        if (hasSizes && !card.dataset.selectedSize) {
+          closeOpenSizePrompts(card);
+          card.classList.add('is-size-prompt-open');
+          setSizeHeading(card, 'SELECT A SIZE FIRST:');
+          return;
+        }
+
+        // Size is selected (or product has no sizes) -> add to cart
+        const variantId = card.dataset.selectedVariantId || addBtn.dataset.variantId;
+        if (!variantId) return;
+
+        const productTitle = addBtn.dataset.productTitle || CONFIG.shopName;
+        const variantTitle = addBtn.dataset.variantTitle || '';
+        const price = addBtn.dataset.price || '';
+        const img = addBtn.dataset.img || '';
+
+        CartDrawer.addItem(variantId, 1, { productTitle, variantTitle, price, img });
+
+        // Reset card prompt & selection after adding
+        card.classList.remove('is-size-prompt-open');
+        if (hasSizes) {
+          clearCardSizeSelection(card);
+        }
+        return;
+      }
+
+      // E. Clicking outside any open card closes its size prompt tray
+      const clickedCard = e.target.closest('.hbk-card');
+      closeOpenSizePrompts(clickedCard);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeOpenSizePrompts(null);
+      }
+    });
+  }
+
   // --- Initialize on DOM Ready ---
   document.addEventListener('DOMContentLoaded', () => {
     initZipperIntro();
     initEvents();
+    initProductCards();
     initProductOptions();
     initPredictiveSearch();
     initCountdown();

@@ -1444,13 +1444,13 @@ button {
   font-size: 0.85rem;
 }
 
-/* Quick Add Size Overlay */
+/* Quick Add Size Overlay (Select-Only Tray; Customer Presses Cart Icon to Add) */
 .hbk-card__quick-add {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(12, 12, 14, 0.94);
+  background: rgba(12, 12, 14, 0.95);
   backdrop-filter: blur(12px);
   padding: 12px;
   transform: translateY(100%);
@@ -1461,8 +1461,16 @@ button {
   gap: 8px;
 }
 
-.hbk-card:hover .hbk-card__quick-add {
+.hbk-card:hover .hbk-card__quick-add,
+.hbk-card.is-size-prompt-open .hbk-card__quick-add {
   transform: translateY(0);
+}
+
+.hbk-card__quick-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .hbk-card__quick-title {
@@ -1471,6 +1479,40 @@ button {
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--hbk-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.hbk-card.is-size-prompt-open .hbk-card__quick-title {
+  color: var(--hbk-red);
+}
+
+.hbk-card__quick-close {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--hbk-text-muted);
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+}
+
+.hbk-card.is-size-prompt-open .hbk-card__quick-close {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hbk-card__quick-close:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .hbk-card__sizes {
@@ -1491,22 +1533,25 @@ button {
   font-weight: 700;
   border-radius: var(--radius-sm);
   text-align: center;
-  transition: all var(--transition-fast);
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.hbk-size-btn:hover {
+.hbk-size-btn:hover:not(:disabled),
+.hbk-size-btn.is-selected {
   background: var(--hbk-red);
   border-color: var(--hbk-red);
   color: #FFFFFF;
 }
 
-.hbk-size-btn--soldout {
+.hbk-size-btn--soldout,
+.hbk-size-btn:disabled {
   opacity: 0.3;
   text-decoration: line-through;
   cursor: not-allowed;
 }
 
-/* Card Content Details (Explicit Titles & Prices) */
+/* Card Content Details (Explicit Titles & Compact Interactive Footer) */
 .hbk-card__content {
   padding: 16px;
   display: flex;
@@ -1515,47 +1560,97 @@ button {
   flex-grow: 1;
 }
 
-.hbk-card__cta {
+.hbk-card__footer-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 8px;
+}
+
+.hbk-card__meta-left {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hbk-card__cta {
+  margin-top: 0;
+  padding-top: 0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
 }
 
 .hbk-card__add-btn {
-  width: 100%;
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 14px;
   border-radius: var(--radius-sm);
-  background: rgba(255, 42, 77, 0.12);
-  border: 1px solid rgba(255, 42, 77, 0.45);
+  background: rgba(255, 42, 77, 0.14);
+  border: 1px solid rgba(255, 42, 77, 0.5);
   color: #ffffff;
-  font-family: var(--font-heading);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
 }
 
-.hbk-card__add-btn:hover {
+.hbk-card__add-btn:hover:not(:disabled),
+.hbk-card__add-btn.is-ready:not(:disabled) {
   background: var(--hbk-red);
   border-color: var(--hbk-red);
   color: #ffffff;
   box-shadow: none;
 }
 
+.hbk-card__add-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
 .hbk-card__add-btn--soldout {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--hbk-border);
+  color: var(--hbk-text-dim);
   opacity: 0.45;
   cursor: not-allowed;
 }
 
 .hbk-card__add-btn--soldout:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.04);
   border-color: var(--hbk-border);
   box-shadow: none;
+}
+
+.hbk-card__size-chip {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0C0C0E;
+  border: 1.5px solid var(--hbk-surface-card, #141418);
+  font-family: var(--font-heading);
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  letter-spacing: 0.02em;
+}
+
+.hbk-card__size-chip[hidden] {
+  display: none;
 }
 
 .hbk-card__category {
@@ -1582,8 +1677,9 @@ button {
 .hbk-card__price-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 0;
 }
 
 .hbk-card__price {
@@ -1599,20 +1695,28 @@ button {
   text-decoration: line-through;
 }
 
+.hbk-card__compare-price[hidden] {
+  display: none;
+}
+
 .hbk-card__swatches {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 7px;
+  margin-top: 2px;
 }
 
 .hbk-swatch-dot {
   display: inline-block;
   width: 14px;
   height: 14px;
+  padding: 0;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.35);
+  appearance: none;
+  -webkit-appearance: none;
   transition: transform var(--transition-fast), border-color var(--transition-fast);
   cursor: pointer;
 }
@@ -1626,6 +1730,37 @@ button {
   border-color: rgba(255, 255, 255, 0.85);
   box-shadow: 0 0 0 2px var(--hbk-surface-card, #141418), 0 0 0 3.5px #FFFFFF;
   transform: scale(1.08);
+}
+
+@media (max-width: 768px) {
+  .hbk-card__content {
+    padding: 12px;
+    gap: 4px;
+  }
+
+  .hbk-card__footer-row {
+    gap: 8px;
+    padding-top: 6px;
+  }
+
+  .hbk-card__price {
+    font-size: 0.96rem;
+  }
+
+  .hbk-card__add-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .hbk-card__add-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .hbk-swatch-dot {
+    width: 13px;
+    height: 13px;
+  }
 }
 
 .hbk-center-cta {
