@@ -1,21 +1,103 @@
 {% comment %}
   HBK Streetwear Product Card Snippet
-  Solves the critical audit issue where products had no title or price.
-  Features: Badges, Secondary Hover Image, Title, Price, Color Swatches, and 1-Click Quick Add.
+  Supports both standard product cards and color-scoped variant cards (when rendered via product-card-grid-item).
+  Optional parameters:
+    - color_variant: First available variant for this specific colorway
+    - selected_color: Color option value string (e.g. "Pink")
+    - color_opt_index: Option position (1, 2, or 3) for Color
+    - color_media: Variant featured_media for this colorway
 {% endcomment %}
 
-{% assign current_variant = product.selected_or_first_available_variant %}
-{% assign featured_media = product.featured_media %}
-{% assign hover_media = product.media[1] | default: featured_media %}
+{%- assign current_variant = color_variant | default: product.selected_or_first_available_variant -%}
+{%- assign card_url = product.url -%}
+{%- assign card_price = product.price -%}
+{%- assign card_compare_price = product.compare_at_price -%}
+{%- assign card_title = product.title -%}
 
-<div class="hbk-card" data-product-id="{{ product.id }}" data-handle="{{ product.handle }}" data-product-type="{{ product.type | downcase | escape }}">
+{%- if color_variant != blank -%}
+  {%- assign card_url = color_variant.url -%}
+  {%- assign card_price = color_variant.price -%}
+  {%- assign card_compare_price = color_variant.compare_at_price -%}
+{%- endif -%}
+
+{%- if selected_color != blank -%}
+  {%- assign title_lc = product.title | downcase -%}
+  {%- assign color_lc = selected_color | downcase | strip -%}
+  {%- unless title_lc contains color_lc -%}
+    {%- assign card_title = product.title | append: ' — ' | append: selected_color -%}
+  {%- endunless -%}
+{%- endif -%}
+
+{%- assign featured_media = color_media | default: current_variant.featured_media | default: product.featured_media -%}
+{%- assign hover_media = nil -%}
+
+{%- if selected_color != blank -%}
+  {%- comment -%}
+    Prevent cross-color hover flash: only pick a secondary image that belongs to this color
+    (matching alt text or immediate next media not assigned to another color variant).
+  {%- endcomment -%}
+  {%- assign other_color_media_ids = '' -%}
+  {%- for v in product.variants -%}
+    {%- assign v_is_other_color = false -%}
+    {%- if color_opt_index == 1 and v.option1 != selected_color -%}
+      {%- assign v_is_other_color = true -%}
+    {%- elsif color_opt_index == 2 and v.option2 != selected_color -%}
+      {%- assign v_is_other_color = true -%}
+    {%- elsif color_opt_index == 3 and v.option3 != selected_color -%}
+      {%- assign v_is_other_color = true -%}
+    {%- endif -%}
+    {%- if v_is_other_color and v.featured_media != blank -%}
+      {%- assign m_token = '|' | append: v.featured_media.id | append: '|' -%}
+      {%- unless other_color_media_ids contains m_token -%}
+        {%- assign other_color_media_ids = other_color_media_ids | append: m_token -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- for m in product.media -%}
+    {%- if featured_media == blank or m.id != featured_media.id -%}
+      {%- assign m_token = '|' | append: m.id | append: '|' -%}
+      {%- unless other_color_media_ids contains m_token -%}
+        {%- assign m_alt_lc = m.alt | downcase -%}
+        {%- if m_alt_lc contains color_lc -%}
+          {%- assign hover_media = m -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if hover_media == nil and featured_media != blank -%}
+    {%- assign next_pos = featured_media.position | plus: 1 -%}
+    {%- for m in product.media -%}
+      {%- if m.position == next_pos -%}
+        {%- assign m_token = '|' | append: m.id | append: '|' -%}
+        {%- unless other_color_media_ids contains m_token -%}
+          {%- assign hover_media = m -%}
+        {%- endunless -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- else -%}
+  {%- assign hover_media = product.media[1] | default: featured_media -%}
+{%- endif -%}
+
+<div
+  class="hbk-card"
+  data-hbk-card="1"
+  data-product-id="{{ product.id }}"
+  data-handle="{{ product.handle }}"
+  data-product-type="{{ product.type | downcase | escape }}"
+  {% if selected_color != blank %}data-color="{{ selected_color | escape }}"{% endif %}
+>
   <!-- Media Wrapper -->
   <div class="hbk-card__media-wrap">
     <!-- Badges -->
     <div class="hbk-card__badges">
-      {% if product.compare_at_price > product.price %}
+      {% if card_compare_price > card_price %}
         <span class="hbk-tag hbk-tag--sale">SALE</span>
-      {% elsif product.tags contains 'limited' or product.tags contains 'Limited' or forloop.index < 4 %}
+      {% elsif product.tags contains 'limited' or product.tags contains 'Limited' %}
         <span class="hbk-tag hbk-tag--drop">LIMITED DROP</span>
       {% endif %}
     </div>
@@ -26,11 +108,11 @@
     </button>
 
     <!-- Product Link & Images -->
-    <a href="{{ product.url }}" class="hbk-card__img-link">
+    <a href="{{ card_url }}" class="hbk-card__img-link">
       {% if featured_media %}
         <img 
           src="{{ featured_media | image_url: width: 600 }}" 
-          alt="{{ product.title | escape }}"
+          alt="{{ card_title | escape }}"
           class="hbk-card__img hbk-card__img--primary"
           loading="lazy"
           width="600"
@@ -39,7 +121,7 @@
         {% if hover_media and hover_media.id != featured_media.id %}
           <img 
             src="{{ hover_media | image_url: width: 600 }}" 
-            alt="{{ product.title | escape }} alternate view"
+            alt="{{ card_title | escape }} alternate view"
             class="hbk-card__img hbk-card__img--secondary"
             loading="lazy"
             width="600"
@@ -51,7 +133,7 @@
       {% endif %}
     </a>
 
-    <!-- Quick Size Add Overlay (Desktop Hover & Mobile Tap) -->
+    <!-- Quick Size Add Overlay (Scoped to Selected Color When Split) -->
     <div class="hbk-card__quick-add">
       {% if product.has_only_default_variant %}
         <div class="hbk-card__quick-title">QUICK ADD:</div>
@@ -64,7 +146,7 @@
               data-product-title="{{ product.title | escape }}"
               data-variant-title="{{ current_variant.title | escape }}"
               data-price="{{ current_variant.price | money }}"
-              data-img="{{ featured_media | image_url: width: 200 }}"
+              data-img="{% if featured_media %}{{ featured_media | image_url: width: 200 }}{% endif %}"
             >
               ADD TO STASH +
             </button>
@@ -92,13 +174,28 @@
             {%- for size_val in size_option.values limit: 8 -%}
               {%- assign matched_variant = nil -%}
               {%- for v in product.variants -%}
+                {%- assign v_size_ok = false -%}
                 {%- if size_opt_index == 1 and v.option1 == size_val -%}
-                  {%- assign matched_variant = v -%}
-                  {%- if v.available -%}{%- break -%}{%- endif -%}
+                  {%- assign v_size_ok = true -%}
                 {%- elsif size_opt_index == 2 and v.option2 == size_val -%}
-                  {%- assign matched_variant = v -%}
-                  {%- if v.available -%}{%- break -%}{%- endif -%}
+                  {%- assign v_size_ok = true -%}
                 {%- elsif size_opt_index == 3 and v.option3 == size_val -%}
+                  {%- assign v_size_ok = true -%}
+                {%- endif -%}
+
+                {%- assign v_color_ok = true -%}
+                {%- if selected_color != blank -%}
+                  {%- assign v_color_ok = false -%}
+                  {%- if color_opt_index == 1 and v.option1 == selected_color -%}
+                    {%- assign v_color_ok = true -%}
+                  {%- elsif color_opt_index == 2 and v.option2 == selected_color -%}
+                    {%- assign v_color_ok = true -%}
+                  {%- elsif color_opt_index == 3 and v.option3 == selected_color -%}
+                    {%- assign v_color_ok = true -%}
+                  {%- endif -%}
+                {%- endif -%}
+
+                {%- if v_size_ok and v_color_ok -%}
                   {%- assign matched_variant = v -%}
                   {%- if v.available -%}{%- break -%}{%- endif -%}
                 {%- endif -%}
@@ -111,7 +208,7 @@
                   data-product-title="{{ product.title | escape }}"
                   data-variant-title="{{ matched_variant.title | escape }}"
                   data-price="{{ matched_variant.price | money }}"
-                  data-img="{{ featured_media | image_url: width: 200 }}"
+                  data-img="{% if featured_media %}{{ featured_media | image_url: width: 200 }}{% endif %}"
                 >
                   {{ size_val }}
                 </button>
@@ -119,6 +216,22 @@
                 <span class="hbk-size-btn hbk-size-btn--soldout" title="Sold Out">{{ size_val }}</span>
               {% endif %}
             {%- endfor -%}
+          {% elsif selected_color != blank %}
+            {% if current_variant.available %}
+              <button
+                type="button"
+                class="hbk-size-btn js-quick-add"
+                data-variant-id="{{ current_variant.id }}"
+                data-product-title="{{ product.title | escape }}"
+                data-variant-title="{{ current_variant.title | escape }}"
+                data-price="{{ current_variant.price | money }}"
+                data-img="{% if featured_media %}{{ featured_media | image_url: width: 200 }}{% endif %}"
+              >
+                ADD {{ selected_color | upcase | escape }} +
+              </button>
+            {% else %}
+              <span class="hbk-size-btn hbk-size-btn--soldout">SOLD OUT</span>
+            {% endif %}
           {% else %}
             {% for variant in product.variants limit: 8 %}
               {% if variant.available %}
@@ -129,7 +242,7 @@
                   data-product-title="{{ product.title | escape }}"
                   data-variant-title="{{ variant.title | escape }}"
                   data-price="{{ variant.price | money }}"
-                  data-img="{{ featured_media | image_url: width: 200 }}"
+                  data-img="{% if featured_media %}{{ featured_media | image_url: width: 200 }}{% endif %}"
                 >
                   {{ variant.title }}
                 </button>
@@ -148,43 +261,71 @@
     <!-- Category / Drop tag -->
     <div class="hbk-card__category">{{ product.type | default: 'STREETWEAR' }}</div>
 
-    <!-- Product Title -->
+    <!-- Product Title (Color Appended Directly When Split) -->
     <h3 class="hbk-card__title">
-      <a href="{{ product.url }}">{{ product.title }}</a>
+      <a href="{{ card_url }}">{{ card_title | escape }}</a>
     </h3>
 
     <!-- Price Section -->
     <div class="hbk-card__price-row">
-      <span class="hbk-card__price">{{ product.price | money }}</span>
-      {% if product.compare_at_price > product.price %}
-        <span class="hbk-card__compare-price">{{ product.compare_at_price | money }}</span>
+      <span class="hbk-card__price">{{ card_price | money }}</span>
+      {% if card_compare_price > card_price %}
+        <span class="hbk-card__compare-price">{{ card_compare_price | money }}</span>
       {% endif %}
     </div>
 
-    <!-- Color Swatches Preview if options contain Color -->
-    {% assign has_colors = false %}
+    <!-- All Available Color Swatches (Active Card Color Highlighted, Siblings Link to Variant) -->
     {% for option in product.options_with_values %}
-      {% assign option_name = option.name | downcase %}
-      {% if option_name contains 'color' or option_name contains 'colour' %}
-        {% assign has_colors = true %}
-        <div class="hbk-card__swatches">
-          {% for value in option.values limit: 5 %}
-            {%- capture card_swatch -%}{% render 'color-swatch-value', value: value %}{%- endcapture -%}
-            {%- assign card_swatch = card_swatch | strip -%}
-            {%- assign color_slug = value | downcase | replace: ' ', '-' -%}
-            <span
-              class="hbk-swatch-dot hbk-swatch-dot--{{ color_slug }}"
-              title="{{ value | escape }}"
-              style="{% if value.swatch.image %}background-image: url('{{ value.swatch.image | image_url: width: 32 }}'); background-size: cover;{% else %}background: {{ card_swatch }};{% endif %}"
-            ></span>
-          {% endfor %}
-        </div>
-      {% endif %}
+      {%- assign option_name = option.name | downcase -%}
+      {%- if option_name contains 'color' or option_name contains 'colour' -%}
+        {%- assign swatch_opt_pos = option.position -%}
+        {%- capture swatches_html -%}
+          {%- for value in option.values limit: 8 -%}
+            {%- assign swatch_variant = nil -%}
+            {%- for v in product.variants -%}
+              {%- if v.available -%}
+                {%- if swatch_opt_pos == 1 and v.option1 == value -%}
+                  {%- assign swatch_variant = v -%}
+                  {%- break -%}
+                {%- elsif swatch_opt_pos == 2 and v.option2 == value -%}
+                  {%- assign swatch_variant = v -%}
+                  {%- break -%}
+                {%- elsif swatch_opt_pos == 3 and v.option3 == value -%}
+                  {%- assign swatch_variant = v -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if swatch_variant != nil -%}
+              {%- capture card_swatch -%}{% render 'color-swatch-value', value: value %}{%- endcapture -%}
+              {%- assign card_swatch = card_swatch | strip -%}
+              {%- assign color_slug = value | downcase | replace: ' ', '-' -%}
+              {%- assign is_active_swatch = false -%}
+              {%- if selected_color != blank and value == selected_color -%}
+                {%- assign is_active_swatch = true -%}
+              {%- endif -%}
+              <a
+                href="{{ swatch_variant.url }}"
+                class="hbk-swatch-dot hbk-swatch-dot--{{ color_slug }}{% if is_active_swatch %} hbk-swatch-dot--active{% endif %}"
+                title="{{ value | escape }}"
+                aria-label="View {{ product.title | escape }} in {{ value | escape }}"
+                {% if is_active_swatch %}aria-current="true"{% endif %}
+                style="{% if value.swatch.image %}background-image: url('{{ value.swatch.image | image_url: width: 32 }}'); background-size: cover;{% else %}background: {{ card_swatch }};{% endif %}"
+              ></a>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if swatches_html != blank -%}
+          <div class="hbk-card__swatches">
+            {{ swatches_html }}
+          </div>
+        {%- endif -%}
+      {%- endif -%}
     {% endfor %}
 
     <!-- Always-Visible Quick Add To Cart Button -->
     <div class="hbk-card__cta">
-      {% if product.available and current_variant.available %}
+      {% if current_variant.available %}
         <button
           type="button"
           class="hbk-card__add-btn js-quick-add"

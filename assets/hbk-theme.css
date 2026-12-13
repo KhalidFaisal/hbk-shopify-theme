@@ -1602,15 +1602,30 @@ button {
 .hbk-card__swatches {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .hbk-swatch-dot {
-  width: 12px;
-  height: 12px;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  cursor: pointer;
+}
+
+.hbk-swatch-dot:hover {
+  transform: scale(1.18);
+  border-color: #FFFFFF;
+}
+
+.hbk-swatch-dot--active {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 2px var(--hbk-surface-card, #141418), 0 0 0 3.5px #FFFFFF;
+  transform: scale(1.08);
 }
 
 .hbk-center-cta {

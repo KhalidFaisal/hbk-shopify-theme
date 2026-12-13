@@ -65,7 +65,7 @@
       <!-- Product Grid -->
       <div class="hbk-products-grid">
         {% for product in collection.products %}
-          {% render 'product-card', product: product %}
+          {% render 'product-card-grid-item', product: product %}
         {% else %}
           <div class="hbk-no-products">
             <div class="hbk-no-products__icon">

@@ -119,6 +119,13 @@
         "label": "Hidden Collections (comma-separated handles)",
         "default": "hbk-accessories, accessories",
         "info": "Hide empty or paused collections from navigation, category grids, and filters. Clear a handle to show it again."
+      },
+      {
+        "type": "checkbox",
+        "id": "split_color_variants",
+        "label": "Show Each Available Color as Its Own Product Card",
+        "default": true,
+        "info": "Splits multi-color products into individual cards in collection, homepage, and search grids while keeping all variants grouped under the original Shopify product."
       }
     ]
   },

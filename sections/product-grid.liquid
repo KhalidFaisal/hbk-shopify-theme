@@ -46,8 +46,18 @@
     <!-- Product Grid -->
     <div class="hbk-products-grid" id="HbkProductsGrid">
       {% if active_collection and active_collection.products.size > 0 %}
+        {%- assign emitted_cards = 0 -%}
         {% for product in active_collection.products limit: prod_limit %}
-          {% render 'product-card', product: product %}
+          {%- assign slots_left = prod_limit | minus: emitted_cards -%}
+          {% if slots_left <= 0 %}
+            {% break %}
+          {% endif %}
+          {%- capture cards_html -%}
+            {% render 'product-card-grid-item', product: product, max_cards: slots_left %}
+          {%- endcapture -%}
+          {%- assign cards_added = cards_html | split: 'data-hbk-card="1"' | size | minus: 1 -%}
+          {%- assign emitted_cards = emitted_cards | plus: cards_added -%}
+          {{ cards_html }}
         {% endfor %}
       {% endif %}
     </div>

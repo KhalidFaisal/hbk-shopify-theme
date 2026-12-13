@@ -51,7 +51,7 @@
           <div class="hbk-products-grid">
             {% for item in search.results %}
               {% if item.object_type == 'product' %}
-                {% render 'product-card', product: item %}
+                {% render 'product-card-grid-item', product: item %}
               {% else %}
                 <a href="{{ item.url }}" class="hbk-card hbk-search-page__generic-card">
                   <div class="hbk-card__content">

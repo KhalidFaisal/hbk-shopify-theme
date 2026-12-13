@@ -1,0 +1,75 @@
+{%- comment -%}
+  Product Card Grid Item Router
+  Splits multi-color Shopify products into one individual product card per AVAILABLE color
+  while keeping all variants grouped under the original Shopify product.
+  Accepts:
+    - product: Shopify product object (required)
+    - max_cards: Optional integer cap on emitted cards (used by homepage/recommendation grids)
+{%- endcomment -%}
+
+{%- assign should_split = settings.split_color_variants -%}
+{%- assign color_option = nil -%}
+{%- assign color_opt_index = 0 -%}
+
+{%- if should_split != false and product.has_only_default_variant == false -%}
+  {%- for opt in product.options_with_values -%}
+    {%- assign opt_name_lc = opt.name | downcase -%}
+    {%- if opt_name_lc contains 'color' or opt_name_lc contains 'colour' -%}
+      {%- assign color_option = opt -%}
+      {%- assign color_opt_index = opt.position -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- if color_option != blank and color_option.values.size > 1 -%}
+  {%- assign local_emitted = 0 -%}
+  {%- for color_val in color_option.values -%}
+    {%- if max_cards != blank and local_emitted >= max_cards -%}
+      {%- break -%}
+    {%- endif -%}
+
+    {%- assign matched_color_variant = nil -%}
+    {%- assign matched_color_media = nil -%}
+
+    {%- for v in product.variants -%}
+      {%- assign v_matches_color = false -%}
+      {%- if color_opt_index == 1 and v.option1 == color_val -%}
+        {%- assign v_matches_color = true -%}
+      {%- elsif color_opt_index == 2 and v.option2 == color_val -%}
+        {%- assign v_matches_color = true -%}
+      {%- elsif color_opt_index == 3 and v.option3 == color_val -%}
+        {%- assign v_matches_color = true -%}
+      {%- endif -%}
+
+      {%- if v_matches_color -%}
+        {%- if matched_color_media == nil and v.featured_media != blank -%}
+          {%- assign matched_color_media = v.featured_media -%}
+        {%- endif -%}
+        {%- if matched_color_variant == nil and v.available -%}
+          {%- assign matched_color_variant = v -%}
+          {%- if v.featured_media != blank -%}
+            {%- assign matched_color_media = v.featured_media -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if matched_color_variant != nil -%}
+      {%- assign local_emitted = local_emitted | plus: 1 -%}
+      {%- render 'product-card',
+        product: product,
+        color_variant: matched_color_variant,
+        selected_color: color_val,
+        color_opt_index: color_opt_index,
+        color_media: matched_color_media
+      -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if local_emitted == 0 -%}
+    {%- render 'product-card', product: product -%}
+  {%- endif -%}
+{%- else -%}
+  {%- render 'product-card', product: product -%}
+{%- endif -%}
