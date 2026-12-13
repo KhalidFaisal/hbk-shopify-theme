@@ -140,7 +140,13 @@
     </div>
 
     <!-- Wishlist Button -->
-    <button type="button" class="hbk-card__wishlist" aria-label="Add to wishlist" onclick="this.classList.toggle('active')">
+    <button
+      type="button"
+      class="hbk-card__wishlist js-card-wishlist"
+      data-wishlist-key="{{ product.id }}{% if active_color != blank %}-{{ active_color | handleize }}{% endif %}"
+      aria-label="Add to favorites"
+      aria-pressed="false"
+    >
       {% render 'icon-heart' %}
     </button>
 

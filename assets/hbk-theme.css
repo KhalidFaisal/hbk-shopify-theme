@@ -1355,12 +1355,6 @@ button {
   position: relative;
 }
 
-.hbk-card:hover {
-  border-color: var(--hbk-border-hover);
-  transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-}
-
 .hbk-card__media-wrap {
   position: relative;
   width: 100%;
@@ -1393,13 +1387,18 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
   transition: all var(--transition-fast);
 }
 
-.hbk-card__wishlist:hover, .hbk-card__wishlist.active {
+.hbk-card__wishlist.active {
   color: var(--hbk-red);
-  background: #000000;
-  transform: scale(1.1);
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.hbk-card__wishlist.active svg,
+.hbk-card__wishlist.active path {
+  fill: currentColor;
 }
 
 .hbk-card__img-link {
@@ -1421,13 +1420,31 @@ button {
   opacity: 0;
 }
 
-.hbk-card:hover .hbk-card__img--primary {
-  transform: scale(1.05);
-}
+@media (hover: hover) and (pointer: fine) {
+  .hbk-card:hover {
+    border-color: var(--hbk-border-hover);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
 
-.hbk-card:hover .hbk-card__img--secondary {
-  opacity: 1;
-  transform: scale(1.05);
+  .hbk-card__wishlist:hover {
+    color: var(--hbk-red);
+    background: #000000;
+    transform: scale(1.1);
+  }
+
+  .hbk-card:hover .hbk-card__img--primary {
+    transform: scale(1.05);
+  }
+
+  .hbk-card:hover .hbk-card__img--secondary {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+
+  .hbk-card__media-wrap:hover .hbk-card__quick-add {
+    transform: translateY(0);
+  }
 }
 
 .hbk-card__placeholder {
@@ -1461,7 +1478,6 @@ button {
   gap: 8px;
 }
 
-.hbk-card:hover .hbk-card__quick-add,
 .hbk-card.is-size-prompt-open .hbk-card__quick-add {
   transform: translateY(0);
 }
@@ -1733,6 +1749,57 @@ button {
 }
 
 @media (max-width: 768px) {
+  .hbk-card__quick-add {
+    padding: 8px 6px;
+    gap: 5px;
+  }
+
+  .hbk-card__quick-title {
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+  }
+
+  .hbk-card__sizes {
+    flex-wrap: nowrap;
+    gap: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .hbk-card__sizes::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hbk-size-btn {
+    flex: 1 1 0;
+    min-width: 22px;
+    padding: 5px 2px;
+    font-size: 0.64rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .hbk-size-pills:not(.hbk-color-pills) {
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .hbk-size-pills:not(.hbk-color-pills)::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hbk-size-pills:not(.hbk-color-pills) .hbk-size-pill {
+    flex: 1 0 auto;
+    min-width: 40px;
+    padding: 9px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
   .hbk-card__content {
     padding: 12px;
     gap: 4px;

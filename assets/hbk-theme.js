@@ -1229,6 +1229,47 @@
   // 8. INTERACTIVE PRODUCT CARDS (IN-CARD COLOR SWITCH & TWO-STEP QUICK ADD)
   // =========================================================================
   function initProductCards() {
+    const WISHLIST_STORAGE_KEY = 'hbk_wishlist_v1';
+
+    function slugifyColor(str) {
+      return String(str || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function loadWishlist() {
+      try {
+        const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (err) {
+        return new Set();
+      }
+    }
+
+    function saveWishlist(set) {
+      try {
+        localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(Array.from(set)));
+      } catch (err) {}
+    }
+
+    function syncWishlistButtons(favSet) {
+      const favorites = favSet || loadWishlist();
+      document.querySelectorAll('.js-card-wishlist').forEach((btn) => {
+        const key = btn.dataset.wishlistKey;
+        if (!key) return;
+        const isFav = favorites.has(key);
+        btn.classList.toggle('active', isFav);
+        btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+        btn.setAttribute('aria-label', isFav ? 'Remove from favorites' : 'Add to favorites');
+      });
+    }
+
+    // Restore favorited hearts on load
+    syncWishlistButtons();
+
     function getCardData(card) {
       if (card._hbkCardData !== undefined) return card._hbkCardData;
       const script = card.querySelector('.js-card-variants-json');
@@ -1444,9 +1485,43 @@
           if (titleText) addBtn.setAttribute('aria-label', `Add ${titleText} to cart`);
         }
       }
+      // 6. Sync favorite heart key & filled state for the newly selected color
+      const wishlistBtn = card.querySelector('.js-card-wishlist');
+      if (wishlistBtn && card.dataset.productId) {
+        const colorSlug = slugifyColor(newColor);
+        const nextKey = colorSlug ? `${card.dataset.productId}-${colorSlug}` : card.dataset.productId;
+        wishlistBtn.dataset.wishlistKey = nextKey;
+        const isFav = loadWishlist().has(nextKey);
+        wishlistBtn.classList.toggle('active', isFav);
+        wishlistBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+        wishlistBtn.setAttribute('aria-label', isFav ? 'Remove from favorites' : 'Add to favorites');
+      }
     }
 
     document.addEventListener('click', (e) => {
+      // 0. Favorite / Wishlist heart click (fills heart solid & persists)
+      const wishlistBtn = e.target.closest('.js-card-wishlist');
+      if (wishlistBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const key = wishlistBtn.dataset.wishlistKey;
+        if (!key) {
+          const next = !wishlistBtn.classList.contains('active');
+          wishlistBtn.classList.toggle('active', next);
+          wishlistBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+          return;
+        }
+        const favorites = loadWishlist();
+        if (favorites.has(key)) {
+          favorites.delete(key);
+        } else {
+          favorites.add(key);
+        }
+        saveWishlist(favorites);
+        syncWishlistButtons(favorites);
+        return;
+      }
+
       // A. In-card color swatch click
       const colorBtn = e.target.closest('.js-card-color-select');
       if (colorBtn) {
