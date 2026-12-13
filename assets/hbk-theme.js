@@ -420,9 +420,9 @@
         }
       }
 
-      // 10. PDP Image Thumbnail Swap
+      // 10. Legacy PDP Image Thumbnail Swap (fallback if #HbkPdpGallery controller is absent)
       const thumbBtn = e.target.closest('.hbk-pdp__thumb-btn');
-      if (thumbBtn) {
+      if (thumbBtn && !thumbBtn.closest('#HbkPdpGallery')) {
         const mainImg = document.getElementById('HbkMainProductImg');
         const newSrc = thumbBtn.dataset.imgSrc;
         if (mainImg && newSrc) {
@@ -715,8 +715,203 @@
     }
   }
 
+  // --- PDP Multi-Image Color-Filtered Gallery (Arrows, Counter, Swipe & Keyboard) ---
+  function initPdpGallery() {
+    const galleryEl = document.getElementById('HbkPdpGallery');
+    const stageEl = document.getElementById('HbkPdpStage');
+    const mainImg = document.getElementById('HbkMainProductImg');
+    if (!galleryEl || !mainImg) return null;
+
+    const thumbsWrap = document.getElementById('HbkPdpThumbs');
+    const counterEl = document.getElementById('HbkPdpGalleryCounter');
+    const prevBtn = galleryEl.querySelector('.js-pdp-gallery-prev');
+    const nextBtn = galleryEl.querySelector('.js-pdp-gallery-next');
+    const allThumbs = thumbsWrap ? Array.from(thumbsWrap.querySelectorAll('.hbk-pdp__thumb-btn')) : [];
+
+    const filterEnabled = galleryEl.dataset.filterByColor === 'true';
+    const colorOptIndex = parseInt(galleryEl.dataset.colorOptIndex || '0', 10);
+
+    function getVisibleThumbs() {
+      return allThumbs.filter(btn => !btn.hidden);
+    }
+
+    function syncControls(visibleCount) {
+      const hasMultiple = visibleCount > 1;
+      if (prevBtn) prevBtn.hidden = !hasMultiple;
+      if (nextBtn) nextBtn.hidden = !hasMultiple;
+      if (counterEl) counterEl.hidden = !hasMultiple;
+      if (thumbsWrap) thumbsWrap.hidden = !hasMultiple;
+    }
+
+    function setMainImage(src, alt) {
+      if (!src) return;
+      if (mainImg.src !== src) {
+        mainImg.classList.add('is-swapping');
+        mainImg.src = src;
+        setTimeout(() => mainImg.classList.remove('is-swapping'), 160);
+      }
+      if (alt) mainImg.alt = alt;
+    }
+
+    function selectThumb(thumb, scrollIntoView) {
+      if (!thumb) return;
+      const visible = getVisibleThumbs();
+      const idx = visible.indexOf(thumb);
+
+      allThumbs.forEach(b => {
+        const isCurrent = b === thumb;
+        b.classList.toggle('active', isCurrent);
+        if (isCurrent) {
+          b.setAttribute('aria-current', 'true');
+        } else {
+          b.removeAttribute('aria-current');
+        }
+      });
+
+      setMainImage(thumb.dataset.imgSrc, thumb.dataset.imgAlt);
+
+      if (counterEl && visible.length > 0) {
+        counterEl.textContent = `${(idx >= 0 ? idx : 0) + 1} / ${visible.length}`;
+      }
+
+      if (scrollIntoView && thumbsWrap && !thumbsWrap.hidden) {
+        try {
+          thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        } catch (err) {}
+      }
+    }
+
+    function filterByColor(colorName, preferredMediaId, fallbackImgUrl) {
+      galleryEl.dataset.activeColor = colorName || '';
+
+      if (!allThumbs.length) {
+        if (fallbackImgUrl) setMainImage(fallbackImgUrl);
+        return;
+      }
+
+      if (filterEnabled && colorName) {
+        let matchCount = 0;
+        allThumbs.forEach(btn => {
+          const group = btn.dataset.mediaColor || '__all__';
+          const matches = group === colorName || group === '__all__';
+          btn.hidden = !matches;
+          if (matches) matchCount += 1;
+        });
+        // Safety fallback: never leave the gallery empty
+        if (matchCount === 0) {
+          allThumbs.forEach(btn => { btn.hidden = false; });
+        }
+      } else {
+        allThumbs.forEach(btn => { btn.hidden = false; });
+      }
+
+      const visible = getVisibleThumbs();
+      syncControls(visible.length);
+
+      let targetThumb = null;
+      if (preferredMediaId) {
+        targetThumb = visible.find(btn => String(btn.dataset.mediaId) === String(preferredMediaId)) || null;
+      }
+      if (!targetThumb && colorName) {
+        targetThumb = visible.find(btn => btn.dataset.mediaColor === colorName) || null;
+      }
+      if (!targetThumb && visible.length > 0) {
+        targetThumb = visible[0];
+      }
+
+      if (targetThumb) {
+        selectThumb(targetThumb, false);
+        if (thumbsWrap && !thumbsWrap.hidden) {
+          try {
+            targetThumb.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'start' });
+          } catch (err) {}
+        }
+      } else if (fallbackImgUrl) {
+        setMainImage(fallbackImgUrl);
+      }
+    }
+
+    function selectByMediaId(mediaId, fallbackImgUrl) {
+      const visible = getVisibleThumbs();
+      const target = mediaId
+        ? visible.find(btn => String(btn.dataset.mediaId) === String(mediaId))
+        : null;
+      if (target) {
+        selectThumb(target, true);
+      } else if (fallbackImgUrl) {
+        setMainImage(fallbackImgUrl);
+      }
+    }
+
+    function step(delta) {
+      const visible = getVisibleThumbs();
+      if (visible.length <= 1) return;
+      let activeIdx = visible.findIndex(btn => btn.classList.contains('active'));
+      if (activeIdx < 0) activeIdx = 0;
+      const nextIdx = (activeIdx + delta + visible.length) % visible.length;
+      selectThumb(visible[nextIdx], true);
+    }
+
+    // Thumbnail clicks
+    if (thumbsWrap) {
+      thumbsWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('.hbk-pdp__thumb-btn');
+        if (!btn || btn.hidden) return;
+        selectThumb(btn, true);
+      });
+    }
+
+    // Prev / Next arrow buttons
+    if (prevBtn) prevBtn.addEventListener('click', () => step(-1));
+    if (nextBtn) nextBtn.addEventListener('click', () => step(1));
+
+    // Keyboard navigation when focused inside gallery
+    galleryEl.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        step(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        step(1);
+      }
+    });
+
+    // Touch swipe on main image stage (mobile)
+    if (stageEl) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let trackingTouch = false;
+
+      stageEl.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target.closest('.hbk-pdp__nav-btn')) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        trackingTouch = true;
+      }, { passive: true });
+
+      stageEl.addEventListener('touchend', (e) => {
+        if (!trackingTouch || !e.changedTouches || !e.changedTouches.length) return;
+        trackingTouch = false;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          step(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+
+    return {
+      colorOptIndex,
+      filterEnabled,
+      filterByColor,
+      selectByMediaId,
+      step
+    };
+  }
+
   // --- Dynamic Shopify Multi-Option Variant Resolver (PDP) ---
-  function initProductOptions() {
+  function initProductOptions(pdpGallery) {
     const jsonEl = document.getElementById('HbkProductVariantsJson');
     const optionsWrap = document.getElementById('HbkProductOptions');
     if (!jsonEl || !optionsWrap) return;
@@ -738,6 +933,10 @@
     const addBtn = document.getElementById('HbkAddToCartBtn');
     const dynCheckout = document.getElementById('HbkDynamicCheckout');
     const mainImg = document.getElementById('HbkMainProductImg');
+
+    const galleryEl = document.getElementById('HbkPdpGallery');
+    let lastFilteredColor = galleryEl ? (galleryEl.dataset.activeColor || '') : '';
+    let lastVariantMediaId = null;
 
     function getSelectedOptions() {
       const selected = {};
@@ -780,8 +979,16 @@
       });
     }
 
-    function applyVariant(variant) {
+    function applyVariant(variant, selectedOpts) {
       if (!variant) {
+        if (pdpGallery && pdpGallery.colorOptIndex > 0 && selectedOpts) {
+          const fallbackColor = selectedOpts['option' + pdpGallery.colorOptIndex] || '';
+          if (fallbackColor && fallbackColor !== lastFilteredColor) {
+            const anyOfColor = variants.find(v => v['option' + pdpGallery.colorOptIndex] === fallbackColor && v.featured_media_id);
+            pdpGallery.filterByColor(fallbackColor, anyOfColor ? anyOfColor.featured_media_id : null, anyOfColor ? anyOfColor.featured_image : null);
+            lastFilteredColor = fallbackColor;
+          }
+        }
         if (addBtn) {
           addBtn.disabled = true;
           addBtn.textContent = 'UNAVAILABLE';
@@ -844,7 +1051,17 @@
         dynCheckout.style.display = variant.available ? '' : 'none';
       }
 
-      if (mainImg && variant.featured_image) {
+      if (pdpGallery && pdpGallery.colorOptIndex > 0) {
+        const selectedColor = variant['option' + pdpGallery.colorOptIndex] || '';
+        if (selectedColor && selectedColor !== lastFilteredColor) {
+          pdpGallery.filterByColor(selectedColor, variant.featured_media_id, variant.featured_image);
+          lastFilteredColor = selectedColor;
+          lastVariantMediaId = variant.featured_media_id || null;
+        }
+      } else if (pdpGallery && variant.featured_media_id && variant.featured_media_id !== lastVariantMediaId) {
+        pdpGallery.selectByMediaId(variant.featured_media_id, variant.featured_image);
+        lastVariantMediaId = variant.featured_media_id;
+      } else if (mainImg && variant.featured_image && !pdpGallery) {
         mainImg.src = variant.featured_image;
       }
 
@@ -883,7 +1100,7 @@
       const selected = getSelectedOptions();
       const matched = findMatchingVariant(selected);
       updateOptionAvailability(selected);
-      applyVariant(matched);
+      applyVariant(matched, selected);
     });
 
     // Run initial availability marking
@@ -1637,7 +1854,8 @@
     initZipperIntro();
     initEvents();
     initProductCards();
-    initProductOptions();
+    const pdpGallery = initPdpGallery();
+    initProductOptions(pdpGallery);
     initPredictiveSearch();
     initCountdown();
     CartDrawer.refresh();

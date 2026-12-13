@@ -12,13 +12,185 @@
 {%- assign free_ship_amt = settings.free_shipping_threshold | default: 75 -%}
 {%- assign currency_sym = cart.currency.symbol | default: '$' -%}
 
+{%- comment -%}
+  Detect Color option & pre-assign every media item to a colorway (or __all__ for shared images).
+  3-tier Smart Auto resolver:
+    1. Direct variant featured_media assignment
+    2. Word-boundary Alt-Text color match (longest color wins; "all"/"shared"/"size chart" -> __all__)
+    3. Sequential Shopify Admin drag-and-drop grouping (when 2+ colors have anchors)
+{%- endcomment -%}
+{%- assign pdp_color_option = nil -%}
+{%- assign pdp_color_opt_index = 0 -%}
+{%- unless product.has_only_default_variant -%}
+  {%- for opt in product.options_with_values -%}
+    {%- assign opt_lc = opt.name | downcase -%}
+    {%- if opt_lc contains 'color' or opt_lc contains 'colour' -%}
+      {%- assign pdp_color_option = opt -%}
+      {%- assign pdp_color_opt_index = opt.position -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}
+
+{%- assign active_pdp_color = '' -%}
+{%- if pdp_color_option != blank and current_variant != blank -%}
+  {%- if pdp_color_opt_index == 1 -%}
+    {%- assign active_pdp_color = current_variant.option1 -%}
+  {%- elsif pdp_color_opt_index == 2 -%}
+    {%- assign active_pdp_color = current_variant.option2 -%}
+  {%- elsif pdp_color_opt_index == 3 -%}
+    {%- assign active_pdp_color = current_variant.option3 -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign filter_gallery_by_color = true -%}
+{%- if section.settings.filter_gallery_by_color == false or pdp_color_option == blank -%}
+  {%- assign filter_gallery_by_color = false -%}
+{%- endif -%}
+{%- assign media_grouping_mode = section.settings.media_grouping_mode | default: 'auto' -%}
+
+{%- assign anchored_colors_seen = '' -%}
+{%- assign anchored_color_count = 0 -%}
+{%- if pdp_color_option != blank -%}
+  {%- for v in product.variants -%}
+    {%- if v.featured_media != blank -%}
+      {%- assign v_col = '' -%}
+      {%- if pdp_color_opt_index == 1 -%}{%- assign v_col = v.option1 -%}
+      {%- elsif pdp_color_opt_index == 2 -%}{%- assign v_col = v.option2 -%}
+      {%- elsif pdp_color_opt_index == 3 -%}{%- assign v_col = v.option3 -%}
+      {%- endif -%}
+      {%- if v_col != blank -%}
+        {%- assign col_token = '<<<' | append: v_col | append: '>>>' -%}
+        {%- unless anchored_colors_seen contains col_token -%}
+          {%- assign anchored_colors_seen = anchored_colors_seen | append: col_token -%}
+          {%- assign anchored_color_count = anchored_color_count | plus: 1 -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- assign media_color_map = '' -%}
+{%- assign current_seq_color = '' -%}
+{%- assign initial_match_count = 0 -%}
+{%- assign first_color_media = nil -%}
+
+{%- for media in product.media -%}
+  {%- assign resolved_color = '__all__' -%}
+  {%- if pdp_color_option != blank -%}
+    {%- assign direct_variant_color = '' -%}
+    {%- for v in product.variants -%}
+      {%- if v.featured_media != blank and v.featured_media.id == media.id -%}
+        {%- if pdp_color_opt_index == 1 -%}{%- assign direct_variant_color = v.option1 -%}
+        {%- elsif pdp_color_opt_index == 2 -%}{%- assign direct_variant_color = v.option2 -%}
+        {%- elsif pdp_color_opt_index == 3 -%}{%- assign direct_variant_color = v.option3 -%}
+        {%- endif -%}
+        {%- if direct_variant_color != blank -%}{%- break -%}{%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if direct_variant_color != blank -%}
+      {%- assign resolved_color = direct_variant_color -%}
+      {%- assign current_seq_color = direct_variant_color -%}
+    {%- else -%}
+      {%- assign alt_lc = media.alt | downcase | strip -%}
+      {%- assign alt_padded = alt_lc | replace: '-', ' ' | replace: '_', ' ' | replace: '/', ' ' | replace: '|', ' ' | replace: ',', ' ' | replace: '.', ' ' | replace: '(', ' ' | replace: ')', ' ' -%}
+      {%- assign alt_padded = alt_padded | replace: '[', ' ' -%}
+      {%- assign alt_padded = alt_padded | replace: ']', ' ' | prepend: ' ' | append: ' ' -%}
+
+      {%- assign is_explicit_shared = false -%}
+      {%- if alt_lc == 'all' or alt_lc == 'shared' or alt_lc contains '[all]' or alt_padded contains ' all colors ' or alt_padded contains ' shared ' or alt_padded contains ' size chart ' or alt_padded contains ' size guide ' -%}
+        {%- assign is_explicit_shared = true -%}
+      {%- endif -%}
+
+      {%- assign matched_alt_color = '' -%}
+      {%- if is_explicit_shared == false and media_grouping_mode != 'sequential' and alt_lc != blank -%}
+        {%- assign best_alt_len = 0 -%}
+        {%- for col_val in pdp_color_option.values -%}
+          {%- assign col_lc = col_val | downcase | strip -%}
+          {%- assign col_padded = col_lc | replace: '-', ' ' | replace: '_', ' ' | replace: '/', ' ' | prepend: ' ' | append: ' ' -%}
+          {%- if col_lc != blank and alt_padded contains col_padded -%}
+            {%- if col_lc.size > best_alt_len -%}
+              {%- assign matched_alt_color = col_val -%}
+              {%- assign best_alt_len = col_lc.size -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- if is_explicit_shared -%}
+        {%- assign resolved_color = '__all__' -%}
+      {%- elsif matched_alt_color != blank -%}
+        {%- assign resolved_color = matched_alt_color -%}
+        {%- if media_grouping_mode == 'auto' -%}
+          {%- assign current_seq_color = matched_alt_color -%}
+        {%- endif -%}
+      {%- elsif media_grouping_mode != 'alt_only' and current_seq_color != blank and anchored_color_count >= 2 -%}
+        {%- assign resolved_color = current_seq_color -%}
+      {%- else -%}
+        {%- assign resolved_color = '__all__' -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- assign map_entry = '<<<' | append: media.id | append: ':::' | append: resolved_color | append: '>>>' -%}
+  {%- assign media_color_map = media_color_map | append: map_entry -%}
+
+  {%- assign matches_initial = true -%}
+  {%- if filter_gallery_by_color and active_pdp_color != blank -%}
+    {%- if resolved_color != active_pdp_color and resolved_color != '__all__' -%}
+      {%- assign matches_initial = false -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if matches_initial -%}
+    {%- assign initial_match_count = initial_match_count | plus: 1 -%}
+    {%- if first_color_media == nil and resolved_color == active_pdp_color -%}
+      {%- assign first_color_media = media -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- assign initial_fallback_all = false -%}
+{%- assign initial_visible_count = initial_match_count -%}
+{%- if filter_gallery_by_color and initial_match_count == 0 -%}
+  {%- assign initial_fallback_all = true -%}
+  {%- assign initial_visible_count = product.media.size -%}
+{%- endif -%}
+
+{%- assign initial_media = current_variant.featured_media | default: first_color_media | default: product.featured_media -%}
+{%- assign initial_active_pos = 1 -%}
+{%- assign visible_cursor = 0 -%}
+{%- for media in product.media -%}
+  {%- assign key_prefix = '<<<' | append: media.id | append: ':::' -%}
+  {%- assign after_key = media_color_map | split: key_prefix | last -%}
+  {%- assign m_group = after_key | split: '>>>' | first -%}
+  {%- assign is_vis = true -%}
+  {%- if filter_gallery_by_color and initial_fallback_all == false and active_pdp_color != blank -%}
+    {%- if m_group != active_pdp_color and m_group != '__all__' -%}
+      {%- assign is_vis = false -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if is_vis -%}
+    {%- assign visible_cursor = visible_cursor | plus: 1 -%}
+    {%- if initial_media != blank and media.id == initial_media.id -%}
+      {%- assign initial_active_pos = visible_cursor -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
 <section class="hbk-section hbk-pdp" id="HbkProductDetail" data-product-id="{{ product.id }}">
   <div class="hbk-container">
     <div class="hbk-pdp__layout">
-      <!-- Left Column: Gallery -->
-      <div class="hbk-pdp__gallery">
-        <div class="hbk-pdp__main-image-wrap">
-          {%- assign initial_media = current_variant.featured_media | default: product.featured_media -%}
+      <!-- Left Column: Multi-Image Color-Filtered Gallery -->
+      <div
+        class="hbk-pdp__gallery"
+        id="HbkPdpGallery"
+        data-filter-by-color="{{ filter_gallery_by_color }}"
+        data-color-opt-index="{{ pdp_color_opt_index }}"
+        data-active-color="{{ active_pdp_color | escape }}"
+        tabindex="0"
+      >
+        <div class="hbk-pdp__main-image-wrap" id="HbkPdpStage">
           {% if initial_media %}
             <img
               id="HbkMainProductImg"
@@ -27,17 +199,62 @@
               class="hbk-pdp__main-img"
             >
           {% endif %}
+
+          {% if product.media.size > 1 %}
+            <button
+              type="button"
+              class="hbk-pdp__nav-btn hbk-pdp__nav-btn--prev js-pdp-gallery-prev"
+              aria-label="Previous image"
+              {% if initial_visible_count <= 1 %}hidden{% endif %}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="hbk-pdp__nav-btn hbk-pdp__nav-btn--next js-pdp-gallery-next"
+              aria-label="Next image"
+              {% if initial_visible_count <= 1 %}hidden{% endif %}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+            <div
+              class="hbk-pdp__counter"
+              id="HbkPdpGalleryCounter"
+              aria-live="polite"
+              {% if initial_visible_count <= 1 %}hidden{% endif %}
+            >
+              {{ initial_active_pos }} / {{ initial_visible_count }}
+            </div>
+          {% endif %}
         </div>
 
         {% if product.media.size > 1 %}
-          <div class="hbk-pdp__thumbs">
+          <div class="hbk-pdp__thumbs" id="HbkPdpThumbs" {% if initial_visible_count <= 1 %}hidden{% endif %}>
             {% for media in product.media %}
+              {%- assign key_prefix = '<<<' | append: media.id | append: ':::' -%}
+              {%- assign after_key = media_color_map | split: key_prefix | last -%}
+              {%- assign m_group = after_key | split: '>>>' | first -%}
+              {%- assign is_thumb_visible = true -%}
+              {%- if filter_gallery_by_color and initial_fallback_all == false and active_pdp_color != blank -%}
+                {%- if m_group != active_pdp_color and m_group != '__all__' -%}
+                  {%- assign is_thumb_visible = false -%}
+                {%- endif -%}
+              {%- endif -%}
               <button
                 type="button"
-                class="hbk-pdp__thumb-btn {% if media.id == initial_media.id %}active{% elsif initial_media == blank and forloop.first %}active{% endif %}"
+                class="hbk-pdp__thumb-btn {% if initial_media != blank and media.id == initial_media.id %}active{% elsif initial_media == blank and forloop.first %}active{% endif %}"
+                data-media-id="{{ media.id }}"
+                data-media-color="{{ m_group | escape }}"
                 data-img-src="{{ media | image_url: width: 1000 }}"
+                data-img-alt="{{ media.alt | default: product.title | escape }}"
+                aria-label="View image {{ forloop.index }} of {{ product.title | escape }}"
+                {% unless is_thumb_visible %}hidden{% endunless %}
               >
-                <img src="{{ media | image_url: width: 150 }}" alt="{{ media.alt | default: product.title | escape }}" width="70" height="90">
+                <img src="{{ media | image_url: width: 180 }}" alt="{{ media.alt | default: product.title | escape }}" width="72" height="90" loading="lazy">
               </button>
             {% endfor %}
           </div>
@@ -237,6 +454,7 @@
                 "sku": {{ v.sku | json }},
                 "inventory_management": {{ v.inventory_management | json }},
                 "inventory_quantity": {{ v.inventory_quantity | json }},
+                "featured_media_id": {% if v.featured_media %}{{ v.featured_media.id | json }}{% else %}null{% endif %},
                 "featured_image": {% if v.featured_media %}{{ v.featured_media | image_url: width: 1000 | json }}{% else %}null{% endif %}
               }{% unless forloop.last %},{% endunless %}
             {% endfor %}
@@ -403,6 +621,42 @@
 {
   "name": "Main Product",
   "settings": [
+    {
+      "type": "header",
+      "content": "Product Gallery"
+    },
+    {
+      "type": "checkbox",
+      "id": "filter_gallery_by_color",
+      "label": "Filter Gallery Images by Selected Color",
+      "default": true,
+      "info": "Dynamically displays only the selected colorway's photos (plus any shared photos tagged 'all', 'shared', or 'size chart')."
+    },
+    {
+      "type": "select",
+      "id": "media_grouping_mode",
+      "label": "Color Image Grouping Mode",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Smart Auto (Alt Text + Drag-and-Drop Order)"
+        },
+        {
+          "value": "alt_only",
+          "label": "Alt Text & Variant Image Only"
+        },
+        {
+          "value": "sequential",
+          "label": "Drag-and-Drop Order Only"
+        }
+      ],
+      "info": "Place each color's extra photos right after its variant image in Shopify Admin, or include the color name in image Alt Text."
+    },
+    {
+      "type": "header",
+      "content": "Sizing & Policies"
+    },
     {
       "type": "page",
       "id": "size_chart_page",
