@@ -29,59 +29,6 @@
 {%- endif -%}
 
 {%- assign featured_media = color_media | default: current_variant.featured_media | default: product.featured_media -%}
-{%- assign hover_media = nil -%}
-
-{%- if selected_color != blank -%}
-  {%- comment -%}
-    Prevent cross-color hover flash: only pick a secondary image that belongs to this color
-    (matching alt text or immediate next media not assigned to another color variant).
-  {%- endcomment -%}
-  {%- assign other_color_media_ids = '' -%}
-  {%- for v in product.variants -%}
-    {%- assign v_is_other_color = false -%}
-    {%- if color_opt_index == 1 and v.option1 != selected_color -%}
-      {%- assign v_is_other_color = true -%}
-    {%- elsif color_opt_index == 2 and v.option2 != selected_color -%}
-      {%- assign v_is_other_color = true -%}
-    {%- elsif color_opt_index == 3 and v.option3 != selected_color -%}
-      {%- assign v_is_other_color = true -%}
-    {%- endif -%}
-    {%- if v_is_other_color and v.featured_media != blank -%}
-      {%- assign m_token = '|' | append: v.featured_media.id | append: '|' -%}
-      {%- unless other_color_media_ids contains m_token -%}
-        {%- assign other_color_media_ids = other_color_media_ids | append: m_token -%}
-      {%- endunless -%}
-    {%- endif -%}
-  {%- endfor -%}
-
-  {%- for m in product.media -%}
-    {%- if featured_media == blank or m.id != featured_media.id -%}
-      {%- assign m_token = '|' | append: m.id | append: '|' -%}
-      {%- unless other_color_media_ids contains m_token -%}
-        {%- assign m_alt_lc = m.alt | downcase -%}
-        {%- if m_alt_lc contains color_lc -%}
-          {%- assign hover_media = m -%}
-          {%- break -%}
-        {%- endif -%}
-      {%- endunless -%}
-    {%- endif -%}
-  {%- endfor -%}
-
-  {%- if hover_media == nil and featured_media != blank -%}
-    {%- assign next_pos = featured_media.position | plus: 1 -%}
-    {%- for m in product.media -%}
-      {%- if m.position == next_pos -%}
-        {%- assign m_token = '|' | append: m.id | append: '|' -%}
-        {%- unless other_color_media_ids contains m_token -%}
-          {%- assign hover_media = m -%}
-        {%- endunless -%}
-        {%- break -%}
-      {%- endif -%}
-    {%- endfor -%}
-  {%- endif -%}
-{%- else -%}
-  {%- assign hover_media = product.media[1] | default: featured_media -%}
-{%- endif -%}
 
 {%- assign size_option = nil -%}
 {%- assign size_opt_index = 0 -%}
@@ -112,6 +59,69 @@
   {%- elsif card_color_opt_index == 3 -%}
     {%- assign active_color = current_variant.option3 -%}
   {%- endif -%}
+{%- endif -%}
+
+{%- assign hover_media = nil -%}
+{%- if active_color != blank and card_color_opt_index > 0 -%}
+  {%- comment -%}
+    Pick the next photo belonging to active_color (word-boundary alt match or next sequential photo
+    not assigned as another color's variant anchor).
+  {%- endcomment -%}
+  {%- assign active_color_lc = active_color | downcase | strip -%}
+  {%- assign active_color_padded = active_color_lc | replace: '-', ' ' | replace: '_', ' ' | replace: '/', ' ' | prepend: ' ' | append: ' ' -%}
+  {%- assign other_color_media_ids = '' -%}
+  {%- for v in product.variants -%}
+    {%- assign v_is_other_color = false -%}
+    {%- if card_color_opt_index == 1 and v.option1 != active_color -%}
+      {%- assign v_is_other_color = true -%}
+    {%- elsif card_color_opt_index == 2 and v.option2 != active_color -%}
+      {%- assign v_is_other_color = true -%}
+    {%- elsif card_color_opt_index == 3 and v.option3 != active_color -%}
+      {%- assign v_is_other_color = true -%}
+    {%- endif -%}
+    {%- if v_is_other_color and v.featured_media != blank -%}
+      {%- assign m_token = '|' | append: v.featured_media.id | append: '|' -%}
+      {%- unless other_color_media_ids contains m_token -%}
+        {%- assign other_color_media_ids = other_color_media_ids | append: m_token -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if featured_media != blank -%}
+    {%- assign next_pos = featured_media.position | plus: 1 -%}
+    {%- for m in product.media -%}
+      {%- if m.position == next_pos -%}
+        {%- assign m_token = '|' | append: m.id | append: '|' -%}
+        {%- unless other_color_media_ids contains m_token -%}
+          {%- assign hover_media = m -%}
+        {%- endunless -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+
+  {%- if hover_media == nil -%}
+    {%- for m in product.media -%}
+      {%- if featured_media == blank or m.id != featured_media.id -%}
+        {%- assign m_token = '|' | append: m.id | append: '|' -%}
+        {%- unless other_color_media_ids contains m_token -%}
+          {%- assign m_alt_lc = m.alt | downcase | strip -%}
+          {%- assign m_alt_padded = m_alt_lc | replace: '-', ' ' | replace: '_', ' ' | replace: '/', ' ' | replace: '|', ' ' | replace: ',', ' ' | replace: '.', ' ' | prepend: ' ' | append: ' ' -%}
+          {%- if m_alt_padded contains active_color_padded -%}
+            {%- assign hover_media = m -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- else -%}
+  {%- for m in product.media -%}
+    {%- if featured_media == blank or m.id != featured_media.id -%}
+      {%- assign hover_media = m -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
 {%- endif -%}
 
 {%- assign has_size_option = false -%}
@@ -161,16 +171,18 @@
           width="600"
           height="750"
         >
-        {% if hover_media and hover_media.id != featured_media.id %}
-          <img 
-            src="{{ hover_media | image_url: width: 600 }}" 
-            alt="{{ card_title | escape }} alternate view"
-            class="hbk-card__img hbk-card__img--secondary js-card-secondary-img"
-            loading="lazy"
-            width="600"
-            height="750"
-          >
-        {% endif %}
+        {%- assign has_hover_media = false -%}
+        {%- if hover_media and hover_media.id != featured_media.id -%}
+          {%- assign has_hover_media = true -%}
+        {%- endif -%}
+        <img
+          {% if has_hover_media %}src="{{ hover_media | image_url: width: 600 }}"{% else %}hidden{% endif %}
+          alt="{{ card_title | escape }} alternate view"
+          class="hbk-card__img hbk-card__img--secondary js-card-secondary-img"
+          loading="lazy"
+          width="600"
+          height="750"
+        >
       {% else %}
         <div class="hbk-card__placeholder">{{ shop.name | upcase | escape }}</div>
       {% endif %}
@@ -373,8 +385,18 @@
               "comparePrice": {{ v.compare_at_price | json }},
               "compareFormatted": {% if v.compare_at_price %}{{ v.compare_at_price | money | json }}{% else %}null{% endif %},
               "url": {{ v.url | json }},
+              "featuredMediaId": {% if v.featured_media %}{{ v.featured_media.id | json }}{% else %}null{% endif %},
               "img600": {% if v.featured_media %}{{ v.featured_media | image_url: width: 600 | json }}{% else %}null{% endif %},
               "img200": {% if v.featured_media %}{{ v.featured_media | image_url: width: 200 | json }}{% else %}null{% endif %}
+            }{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ],
+        "media": [
+          {%- for m in product.media limit: 24 -%}
+            {
+              "id": {{ m.id | json }},
+              "alt": {{ m.alt | default: '' | json }},
+              "img600": {{ m | image_url: width: 600 | json }}
             }{% unless forloop.last %},{% endunless %}
           {%- endfor -%}
         ]

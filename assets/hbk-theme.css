@@ -1420,6 +1420,14 @@ button {
   opacity: 0;
 }
 
+.hbk-card__img--secondary[hidden] {
+  display: none;
+}
+
+.hbk-card.is-photo-previewed .hbk-card__img--secondary:not([hidden]) {
+  opacity: 1;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .hbk-card:hover {
     border-color: var(--hbk-border-hover);
@@ -1433,17 +1441,13 @@ button {
     transform: scale(1.1);
   }
 
-  .hbk-card:hover .hbk-card__img--primary {
+  .hbk-card__media-wrap:hover .hbk-card__img--primary {
     transform: scale(1.05);
   }
 
-  .hbk-card:hover .hbk-card__img--secondary {
+  .hbk-card__media-wrap:hover .hbk-card__img--secondary:not([hidden]) {
     opacity: 1;
     transform: scale(1.05);
-  }
-
-  .hbk-card__media-wrap:hover .hbk-card__quick-add {
-    transform: translateY(0);
   }
 }
 

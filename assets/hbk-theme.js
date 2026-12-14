@@ -1958,7 +1958,8 @@
         });
       }
 
-      // 3. Primary image & prevent cross-color hover flash
+      // 3. Primary image & color-scoped next/hover photo
+      card.classList.remove('is-photo-previewed');
       const colorImgVariant = displayVariant.img600
         ? displayVariant
         : data.variants.find((v) => v.color === newColor && v.img600);
@@ -1973,7 +1974,20 @@
       }
       const secondaryImg = card.querySelector('.js-card-secondary-img');
       if (secondaryImg) {
-        secondaryImg.style.display = newColor === card.dataset.initialColor ? '' : 'none';
+        const nextMedia = findNextMediaForColor(
+          data,
+          newColor,
+          colorImgVariant ? colorImgVariant.featuredMediaId : null
+        );
+        if (nextMedia && nextMedia.img600) {
+          secondaryImg.src = nextMedia.img600;
+          if (titleText) secondaryImg.alt = `${titleText} alternate view`;
+          secondaryImg.hidden = false;
+          secondaryImg.style.display = '';
+        } else {
+          secondaryImg.hidden = true;
+          secondaryImg.removeAttribute('src');
+        }
       }
 
       // 4. Price, compare-at price, and sale badge
@@ -2046,6 +2060,59 @@
       }
     }
 
+    function findNextMediaForColor(data, color, primaryMediaId) {
+      const mediaList = Array.isArray(data.media) ? data.media : [];
+      if (mediaList.length <= 1) return null;
+
+      const colorNorm = String(color || '').trim().toLowerCase();
+      const otherColorMediaIds = new Set();
+      (data.variants || []).forEach((v) => {
+        if (v.featuredMediaId && String(v.color || '').trim().toLowerCase() !== colorNorm) {
+          otherColorMediaIds.add(String(v.featuredMediaId));
+        }
+      });
+
+      const primaryIdStr = primaryMediaId ? String(primaryMediaId) : '';
+      const primaryIdx = primaryIdStr
+        ? mediaList.findIndex((m) => String(m.id) === primaryIdStr)
+        : -1;
+
+      // 1. Immediate next sequential photo if not anchored to another color
+      if (primaryIdx >= 0 && primaryIdx + 1 < mediaList.length) {
+        const candidate = mediaList[primaryIdx + 1];
+        if (candidate && !otherColorMediaIds.has(String(candidate.id))) {
+          return candidate;
+        }
+      }
+
+      // 2. Word-boundary alt-text match for this color
+      if (colorNorm) {
+        const colPadded = ' ' + colorNorm.replace(/[-_/]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+        for (let i = 0; i < mediaList.length; i++) {
+          const m = mediaList[i];
+          if (String(m.id) === primaryIdStr || otherColorMediaIds.has(String(m.id))) continue;
+          const altPadded = ' ' + String(m.alt || '').toLowerCase().replace(/[-_/|,.\(\)\[\]]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+          if (altPadded.includes(colPadded)) {
+            return m;
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function clearPhotoPreviews(exceptCard) {
+      document.querySelectorAll('.hbk-card.is-photo-previewed').forEach((previewCard) => {
+        if (previewCard === exceptCard) return;
+        previewCard.classList.remove('is-photo-previewed');
+      });
+    }
+
+    let lastPointerType = '';
+    document.addEventListener('pointerdown', (e) => {
+      lastPointerType = e.pointerType || '';
+    }, { passive: true });
+
     document.addEventListener('click', (e) => {
       // 0. Favorite / Wishlist heart click (fills heart solid & persists)
       const wishlistBtn = e.target.closest('.js-card-wishlist');
@@ -2067,6 +2134,26 @@
         }
         saveWishlist(favorites);
         syncWishlistButtons(favorites);
+        return;
+      }
+
+      // 0b. Mobile / Touch Photo Tap: 1st tap previews next photo, 2nd tap opens product page
+      const imgLink = e.target.closest('.hbk-card__img-link');
+      if (imgLink) {
+        const card = imgLink.closest('.hbk-card');
+        const isTouchTap = lastPointerType === 'touch' || lastPointerType === 'pen' ||
+          !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (card && isTouchTap) {
+          const secImg = card.querySelector('.js-card-secondary-img');
+          const hasNextPhoto = Boolean(secImg && !secImg.hidden && secImg.getAttribute('src'));
+          if (hasNextPhoto && !card.classList.contains('is-photo-previewed')) {
+            e.preventDefault();
+            clearPhotoPreviews(card);
+            closeOpenSizePrompts(null);
+            card.classList.add('is-photo-previewed');
+            return;
+          }
+        }
         return;
       }
 
@@ -2143,6 +2230,7 @@
 
         // If product has sizes and none is selected yet -> open the size picker tray
         if (hasSizes && !card.dataset.selectedSize) {
+          clearPhotoPreviews(null);
           closeOpenSizePrompts(card);
           card.classList.add('is-size-prompt-open');
           setSizeHeading(card, 'SELECT A SIZE FIRST:');
@@ -2168,14 +2256,16 @@
         return;
       }
 
-      // E. Clicking outside any open card closes its size prompt tray
+      // E. Clicking outside any open card closes its size prompt tray & resets photo previews
       const clickedCard = e.target.closest('.hbk-card');
       closeOpenSizePrompts(clickedCard);
+      clearPhotoPreviews(clickedCard);
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeOpenSizePrompts(null);
+        clearPhotoPreviews(null);
       }
     });
   }
