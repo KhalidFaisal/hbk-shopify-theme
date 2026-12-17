@@ -34,13 +34,59 @@
     "zipper_intro_frequency": "session",
     "zipper_intro_colorway": "stealth_black",
     "zipper_intro_custom_fleece": "#141418",
-    "content_for_index": [],
-    "blocks": {
-      "yoast-seo-metatags": {
-        "type": "shopify://apps/yoast-seo-seo-for-everyone/blocks/metatags/7c777011-bc88-4743-a24e-64336e1e5b46",
-        "disabled": false,
+    "enable_native_seo_tags": true,
+    "sections": {
+      "announcement-bar": {
+        "type": "announcement-bar",
+        "settings": {
+          "show_announcement": true,
+          "text_1": "",
+          "text_2": "NEW DROP IS LIVE — LIMITED RUNS",
+          "text_3": ""
+        }
+      },
+      "header": {
+        "type": "header",
+        "settings": {
+          "main_menu": "main-menu",
+          "auto_catalog_dropdown": true
+        }
+      },
+      "footer": {
+        "type": "footer",
+        "settings": {
+          "show_newsletter": true,
+          "newsletter_tag": "FIRST-TIME ORDER OFFER",
+          "newsletter_heading": "GET 25% OFF YOUR FIRST ORDER",
+          "newsletter_subtext": "Subscribe for 25% off your first order, plus secret drop dates and early restock alerts.",
+          "about_text": "Independent New York streetwear brand founded in 2017. Bold graphics, heavyweight fleece, and iconic monster drip engineered for the streets.",
+          "shop_heading": "SHOP DROPS",
+          "shop_menu": "",
+          "support_heading": "EXPLORE & CARE",
+          "support_menu": "",
+          "policies_heading": "PEACE OF MIND",
+          "guarantee_text": "100% SECURE SHOP PAY CHECKOUT"
+        }
+      },
+      "cart-drawer": {
+        "type": "cart-drawer",
+        "settings": {
+          "title": "YOUR HBK STASH",
+          "empty_title": "YOUR STASH IS EMPTY",
+          "empty_description": "Don't miss our latest limited streetwear drops.",
+          "empty_button_text": "EXPLORE NEW DROPS",
+          "empty_button_link": "",
+          "upsell_heading": "ON SALE NOW — SPECIAL OFFER",
+          "shipping_notice": "Taxes & shipping calculated at checkout.",
+          "checkout_label": "CHECKOUT NOW",
+          "security_text": "256-Bit SSL Encrypted • Tracked US Shipping"
+        }
+      },
+      "mobile-dock": {
+        "type": "mobile-dock",
         "settings": {}
       }
-    }
+    },
+    "content_for_index": []
   }
 }
