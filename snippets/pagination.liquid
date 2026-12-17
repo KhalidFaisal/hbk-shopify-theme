@@ -6,7 +6,7 @@
 {% if paginate.pages > 1 %}
   <nav class="hbk-pagination" aria-label="Pagination">
     {% if paginate.previous %}
-      <a href="{{ paginate.previous.url }}" class="hbk-pagination__item hbk-pagination__arrow" aria-label="Previous page">
+      <a href="{{ paginate.previous.url }}" rel="prev" class="hbk-pagination__item hbk-pagination__arrow" aria-label="Previous page">
         &larr; Prev
       </a>
     {% endif %}
@@ -28,7 +28,7 @@
     {% endfor %}
 
     {% if paginate.next %}
-      <a href="{{ paginate.next.url }}" class="hbk-pagination__item hbk-pagination__arrow" aria-label="Next page">
+      <a href="{{ paginate.next.url }}" rel="next" class="hbk-pagination__item hbk-pagination__arrow" aria-label="Next page">
         Next &rarr;
       </a>
     {% endif %}

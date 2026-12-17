@@ -1,8 +1,10 @@
 {
   "sections": {
     "main": {
-      "type": "brand-story",
-      "settings": {}
+      "type": "main-blog",
+      "settings": {
+        "articles_per_page": 9
+      }
     }
   },
   "order": [

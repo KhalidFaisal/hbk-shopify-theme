@@ -166,6 +166,8 @@
       {% if featured_media %}
         <img 
           src="{{ featured_media | image_url: width: 600 }}" 
+          srcset="{{ featured_media | image_url: width: 240 }} 240w, {{ featured_media | image_url: width: 360 }} 360w, {{ featured_media | image_url: width: 480 }} 480w, {{ featured_media | image_url: width: 600 }} 600w"
+          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
           alt="{{ card_title | escape }}"
           class="hbk-card__img hbk-card__img--primary js-card-primary-img"
           loading="lazy"
@@ -177,7 +179,7 @@
           {%- assign has_hover_media = true -%}
         {%- endif -%}
         <img
-          {% if has_hover_media %}src="{{ hover_media | image_url: width: 600 }}"{% else %}hidden{% endif %}
+          {% if has_hover_media %}src="{{ hover_media | image_url: width: 600 }}" srcset="{{ hover_media | image_url: width: 240 }} 240w, {{ hover_media | image_url: width: 360 }} 360w, {{ hover_media | image_url: width: 480 }} 480w, {{ hover_media | image_url: width: 600 }} 600w" sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"{% else %}hidden{% endif %}
           alt="{{ card_title | escape }} alternate view"
           class="hbk-card__img hbk-card__img--secondary js-card-secondary-img"
           loading="lazy"

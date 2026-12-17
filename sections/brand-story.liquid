@@ -59,8 +59,12 @@
           {% if story_img != blank %}
             <img 
               src="{{ story_img | image_url: width: 1200 }}" 
-              alt="{{ section.settings.heading | default: shop.name | escape }}" 
+              srcset="{{ story_img | image_url: width: 480 }} 480w, {{ story_img | image_url: width: 800 }} 800w, {{ story_img | image_url: width: 1200 }} 1200w"
+              sizes="(max-width: 992px) 100vw, 48vw"
+              alt="{{ story_img.alt | default: section.settings.heading | default: shop.name | escape }}" 
               class="hbk-story__img"
+              width="{{ story_img.width | default: 1200 }}"
+              height="{{ story_img.height | default: 1400 }}"
               loading="lazy"
             >
           {% endif %}

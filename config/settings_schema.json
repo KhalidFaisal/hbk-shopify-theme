@@ -212,5 +212,30 @@
         "label": "Custom Zipped Hood Image (optional override)"
       }
     ]
+  },
+  {
+    "name": "SEO & Structured Data",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "enable_native_seo_tags",
+        "label": "Enable native OG, Twitter & JSON-LD",
+        "default": false,
+        "info": "Keep OFF while Yoast SEO is active to avoid duplicate meta tags and schema. Flip ON anytime if you uninstall Yoast."
+      },
+      {
+        "type": "checkbox",
+        "id": "noindex_utility_pages",
+        "label": "Noindex search, cart & 404 pages",
+        "default": true,
+        "info": "Adds noindex, follow on /search, /cart, and 404 pages to keep search results clean."
+      },
+      {
+        "type": "image_picker",
+        "id": "seo_default_og_image",
+        "label": "Default social share image",
+        "info": "Used as fallback Open Graph image when native SEO tags are enabled (recommended 1200x630)."
+      }
+    ]
   }
 ]

@@ -30,7 +30,16 @@
           <article class="hbk-ugc__post" {{ block.shopify_attributes }}>
             <a href="{{ block.settings.post_url | default: ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__media">
               {% if block.settings.image != blank %}
-                <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.handle | escape }}" class="hbk-ugc__img" loading="lazy" width="900" height="1125">
+                <img
+                  src="{{ block.settings.image | image_url: width: 900 }}"
+                  srcset="{{ block.settings.image | image_url: width: 360 }} 360w, {{ block.settings.image | image_url: width: 600 }} 600w, {{ block.settings.image | image_url: width: 900 }} 900w"
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                  alt="{{ block.settings.image.alt | default: block.settings.handle | default: shop.name | escape }}"
+                  class="hbk-ugc__img"
+                  loading="lazy"
+                  width="900"
+                  height="1125"
+                >
               {% endif %}
               <span class="hbk-ugc__ig-badge" aria-hidden="true">{% render 'icon-instagram' %}</span>
             </a>
@@ -56,165 +65,40 @@
           </article>
         {% endfor %}
       {% else %}
-        {%- assign p_crew = all_products['bubble-print-crewneck'] -%}
-        {%- assign p_hoodie = all_products['hbk-hoodie-2'] -%}
-        {%- assign p_sweat = all_products['hbk-sweatsuit-4'] -%}
-        {%- assign c_new = collections['new-arrivals'] -%}
-        <!-- Post 1: @Tyfinesseybx2._ -->
-        <article class="hbk-ugc__post">
-          <a href="https://www.instagram.com/p/CGI_OZwn5ne/?igsh=MXA0MTUxa2E0aXc2NA==" target="_blank" rel="noopener" class="hbk-ugc__media">
-            <img
-              src="https://heartbreakkidsli.com/cdn/shop/files/Snapchat-911835939_900x.jpg?v=1613624031"
-              alt="@Tyfinesseybx2._ wearing HBK Bubble Print Crewneck"
-              class="hbk-ugc__img"
-              loading="lazy"
-            >
-            <span class="hbk-ugc__ig-badge" aria-hidden="true">{% render 'icon-instagram' %}</span>
-          </a>
-          <div class="hbk-ugc__meta">
-            <div class="hbk-ugc__meta-top">
-              <a href="https://www.instagram.com/p/CGI_OZwn5ne/?igsh=MXA0MTUxa2E0aXc2NA==" target="_blank" rel="noopener" class="hbk-ugc__handle">@Tyfinesseybx2._</a>
-              <span class="hbk-ugc__likes">{% render 'icon-heart' %} 101 likes</span>
-            </div>
-            <p class="hbk-ugc__caption">still sick and we in a pandemic, dont worry bout us stop that hating get us out ya group chats cause we ina banddemic #malemodel #highbridgethelabel</p>
-            {% if p_crew != blank %}
-              <a href="{{ p_crew.url }}" class="hbk-ugc__product-tag">
-                Pictured &mdash; <span>{{ p_crew.title | escape }}</span> &rarr;
-              </a>
-            {% else %}
-              <a href="{{ routes.all_products_collection_url }}" class="hbk-ugc__product-tag">
-                Shop &mdash; <span>All Products</span> &rarr;
-              </a>
-            {% endif %}
-          </div>
-        </article>
-
-        <!-- Post 2: @greyjahhh -->
-        <article class="hbk-ugc__post">
-          <a href="{{ ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__media">
-            <img
-              src="https://heartbreakkidsli.com/cdn/shop/files/IMG_0800_f32566bd-e325-4946-99b6-14c73f17e153_900x.jpg?v=1613602767"
-              alt="@greyjahhh in {{ shop.name | escape }}"
-              class="hbk-ugc__img"
-              loading="lazy"
-            >
-            <span class="hbk-ugc__ig-badge" aria-hidden="true">{% render 'icon-instagram' %}</span>
-          </a>
-          <div class="hbk-ugc__meta">
-            <div class="hbk-ugc__meta-top">
-              <a href="{{ ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__handle">@greyjahhh</a>
-              <span class="hbk-ugc__likes">{% render 'icon-heart' %} 19,321 likes</span>
-            </div>
-            <p class="hbk-ugc__caption">stay in style #hbkli</p>
-            <a href="{{ c_new.url | default: routes.all_products_collection_url }}" class="hbk-ugc__product-tag">
-              Explore &mdash; <span>{{ c_new.title | default: 'New Arrivals' | escape }}</span> &rarr;
+        {%- assign lookbook_col = collections['new-arrivals'] | default: collections.all -%}
+        {%- for prod in lookbook_col.products limit: 6 -%}
+          {%- assign lb_img = prod.featured_media | default: prod.featured_image -%}
+          <article class="hbk-ugc__post">
+            <a href="{{ prod.url }}" class="hbk-ugc__media">
+              {% if lb_img != blank %}
+                <img
+                  src="{{ lb_img | image_url: width: 600 }}"
+                  srcset="{{ lb_img | image_url: width: 300 }} 300w, {{ lb_img | image_url: width: 480 }} 480w, {{ lb_img | image_url: width: 600 }} 600w"
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                  alt="{{ lb_img.alt | default: prod.title | escape }}"
+                  class="hbk-ugc__img"
+                  loading="lazy"
+                  width="600"
+                  height="750"
+                >
+              {% elsif settings.logo != blank %}
+                <img src="{{ settings.logo | image_url: width: 400 }}" alt="{{ prod.title | escape }}" class="hbk-ugc__img" style="object-fit:contain;padding:32px;background:#111;" loading="lazy" width="400" height="400">
+              {% else %}
+                <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ prod.title | escape }}" class="hbk-ugc__img" style="object-fit:contain;padding:32px;background:#111;" loading="lazy" width="400" height="400">
+              {% endif %}
+              <span class="hbk-ugc__ig-badge" aria-hidden="true">{% render 'icon-instagram' %}</span>
             </a>
-          </div>
-        </article>
-
-        <!-- Post 3: @trey2elite_ -->
-        <article class="hbk-ugc__post">
-          <a href="https://www.instagram.com/p/BjdVyvJHFwx/" target="_blank" rel="noopener" class="hbk-ugc__media">
-            <img
-              src="https://heartbreakkidsli.com/cdn/shop/files/IMG_0499_900x.jpeg?v=1613601096"
-              alt="@trey2elite_ wearing HBK Hoodie"
-              class="hbk-ugc__img"
-              loading="lazy"
-            >
-            <span class="hbk-ugc__ig-badge" aria-hidden="true">{% render 'icon-instagram' %}</span>
-          </a>
-          <div class="hbk-ugc__meta">
-            <div class="hbk-ugc__meta-top">
-              <a href="https://www.instagram.com/p/BjdVyvJHFwx/" target="_blank" rel="noopener" class="hbk-ugc__handle">@trey2elite_</a>
-              <span class="hbk-ugc__likes">{% render 'icon-heart' %} 2,348 likes</span>
-            </div>
-            <p class="hbk-ugc__caption">Makkin like A don Ballin Like Lebron 🤫🤟🏾 Shoutout to @matteosphotography_ for the shoot</p>
-            {% if p_hoodie != blank %}
-              <a href="{{ p_hoodie.url }}" class="hbk-ugc__product-tag">
-                Pictured &mdash; <span>{{ p_hoodie.title | escape }}</span> &rarr;
+            <div class="hbk-ugc__meta">
+              <div class="hbk-ugc__meta-top">
+                <a href="{{ ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__handle">@heartbreakkidsapparel</a>
+                <span class="hbk-ugc__likes">#HBKLI</span>
+              </div>
+              <a href="{{ prod.url }}" class="hbk-ugc__product-tag">
+                Shop &mdash; <span>{{ prod.title | escape }}</span> &rarr;
               </a>
-            {% else %}
-              <a href="{{ collections['hoodie-1'].url | default: routes.all_products_collection_url }}" class="hbk-ugc__product-tag">
-                Explore &mdash; <span>Hoodies</span> &rarr;
-              </a>
-            {% endif %}
-          </div>
-        </article>
-
-        <!-- Post 4: @_metalus -->
-        <article class="hbk-ugc__post">
-          <a href="https://www.instagram.com/p/CGfgy1Sjnsl/" target="_blank" rel="noopener" class="hbk-ugc__media">
-            <img
-              src="https://heartbreakkidsli.com/cdn/shop/files/IMG_2166_1_900x.jpg?v=1613630081"
-              alt="@_metalus wearing HBK Sweatsuit"
-              class="hbk-ugc__img"
-              loading="lazy"
-            >
-            <span class="hbk-ugc__ig-badge" aria-hidden="true">{% render 'icon-instagram' %}</span>
-          </a>
-          <div class="hbk-ugc__meta">
-            <div class="hbk-ugc__meta-top">
-              <a href="https://www.instagram.com/p/CGfgy1Sjnsl/" target="_blank" rel="noopener" class="hbk-ugc__handle">@_metalus</a>
-              <span class="hbk-ugc__likes">{% render 'icon-heart' %} 16,000 likes</span>
             </div>
-            <p class="hbk-ugc__caption">HeartBreakKid... 💔 @heartbreakkidsapparel @heartbreakkidsli</p>
-            {% if p_sweat != blank %}
-              <a href="{{ p_sweat.url }}" class="hbk-ugc__product-tag">
-                Pictured &mdash; <span>{{ p_sweat.title | escape }}</span> &rarr;
-              </a>
-            {% else %}
-              <a href="{{ collections['tees'].url | default: routes.all_products_collection_url }}" class="hbk-ugc__product-tag">
-                Explore &mdash; <span>Sweatsuits</span> &rarr;
-              </a>
-            {% endif %}
-          </div>
-        </article>
-
-        <!-- Post 5: @Iamdhayes_ -->
-        <article class="hbk-ugc__post">
-          <a href="https://www.instagram.com/p/C4ba0E_vf01/?igsh=YzN6ZzM0YWQya2V4" target="_blank" rel="noopener" class="hbk-ugc__media">
-            <img
-              src="https://heartbreakkidsli.com/cdn/shop/files/47E2C290-4CA5-4B98-8316-D01D577C12B7_900x.jpg?v=1709939718"
-              alt="@Iamdhayes_ in {{ shop.name | escape }}"
-              class="hbk-ugc__img"
-              loading="lazy"
-            >
-            <span class="hbk-ugc__ig-badge" aria-hidden="true">{% render 'icon-instagram' %}</span>
-          </a>
-          <div class="hbk-ugc__meta">
-            <div class="hbk-ugc__meta-top">
-              <a href="https://www.instagram.com/p/C4ba0E_vf01/?igsh=YzN6ZzM0YWQya2V4" target="_blank" rel="noopener" class="hbk-ugc__handle">@Iamdhayes_</a>
-              <span class="hbk-ugc__likes">{% render 'icon-heart' %} 12,942 likes</span>
-            </div>
-            <p class="hbk-ugc__caption">Appreciate yall support each and everyday, hitting numbers we never thought. Let's run it up all '24 #explorepage #iamdhayes</p>
-            <a href="https://www.instagram.com/p/C4ba0E_vf01/?igsh=YzN6ZzM0YWQya2V4" target="_blank" rel="noopener" class="hbk-ugc__product-tag">
-              View Post &mdash; <span>Instagram</span> &rarr;
-            </a>
-          </div>
-        </article>
-
-        <!-- Post 6: @Shiyy.dott -->
-        <article class="hbk-ugc__post">
-          <a href="https://www.instagram.com/p/CxW9s0_L6Ou/?igsh=MXBlZWc5NTR6Nm5lNw==" target="_blank" rel="noopener" class="hbk-ugc__media">
-            <img
-              src="https://heartbreakkidsli.com/cdn/shop/files/IMG_2781_900x.jpg?v=1710459062"
-              alt="@Shiyy.dott in {{ shop.name | escape }}"
-              class="hbk-ugc__img"
-              loading="lazy"
-            >
-            <span class="hbk-ugc__ig-badge" aria-hidden="true">{% render 'icon-instagram' %}</span>
-          </a>
-          <div class="hbk-ugc__meta">
-            <div class="hbk-ugc__meta-top">
-              <a href="https://www.instagram.com/p/CxW9s0_L6Ou/?igsh=MXBlZWc5NTR6Nm5lNw==" target="_blank" rel="noopener" class="hbk-ugc__handle">@Shiyy.dott</a>
-              <span class="hbk-ugc__likes">{% render 'icon-heart' %} 80 likes</span>
-            </div>
-            <p class="hbk-ugc__caption">The pressure been bussin yall pipes ♟️</p>
-            <a href="https://www.instagram.com/p/CxW9s0_L6Ou/?igsh=MXBlZWc5NTR6Nm5lNw==" target="_blank" rel="noopener" class="hbk-ugc__product-tag">
-              View Post &mdash; <span>Instagram</span> &rarr;
-            </a>
-          </div>
-        </article>
+          </article>
+        {%- endfor -%}
       {% endif %}
     </div>
   </div>

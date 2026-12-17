@@ -1023,6 +1023,8 @@
       if (!src) return;
       if (mainImg.src !== src) {
         mainImg.classList.add('is-swapping');
+        mainImg.removeAttribute('srcset');
+        mainImg.removeAttribute('sizes');
         mainImg.src = src;
         setTimeout(() => mainImg.classList.remove('is-swapping'), 160);
       }
@@ -1965,6 +1967,8 @@
         : data.variants.find((v) => v.color === newColor && v.img600);
       const primaryImg = card.querySelector('.js-card-primary-img');
       if (primaryImg && colorImgVariant && colorImgVariant.img600) {
+        primaryImg.removeAttribute('srcset');
+        primaryImg.removeAttribute('sizes');
         primaryImg.src = colorImgVariant.img600;
         if (titleText) primaryImg.alt = titleText;
       }
@@ -1980,6 +1984,8 @@
           colorImgVariant ? colorImgVariant.featuredMediaId : null
         );
         if (nextMedia && nextMedia.img600) {
+          secondaryImg.removeAttribute('srcset');
+          secondaryImg.removeAttribute('sizes');
           secondaryImg.src = nextMedia.img600;
           if (titleText) secondaryImg.alt = `${titleText} alternate view`;
           secondaryImg.hidden = false;
@@ -1987,6 +1993,8 @@
         } else {
           secondaryImg.hidden = true;
           secondaryImg.removeAttribute('src');
+          secondaryImg.removeAttribute('srcset');
+          secondaryImg.removeAttribute('sizes');
         }
       }
 

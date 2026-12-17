@@ -232,8 +232,12 @@
             {% if about_img != blank %}
               <img
                 src="{{ about_img | image_url: width: 1000 }}"
-                alt="{{ shop.name | escape }}"
+                srcset="{{ about_img | image_url: width: 480 }} 480w, {{ about_img | image_url: width: 800 }} 800w, {{ about_img | image_url: width: 1000 }} 1000w"
+                sizes="(max-width: 992px) 100vw, 48vw"
+                alt="{{ about_img.alt | default: shop.name | escape }}"
                 class="hbk-story__img"
+                width="{{ about_img.width | default: 1000 }}"
+                height="{{ about_img.height | default: 1200 }}"
                 loading="lazy"
               >
             {% elsif settings.logo != blank %}
@@ -242,6 +246,8 @@
                 alt="{{ shop.name | escape }}"
                 class="hbk-story__img"
                 style="object-fit:contain;padding:64px;background:#111;"
+                width="600"
+                height="600"
                 loading="lazy"
               >
             {% else %}
@@ -250,6 +256,8 @@
                 alt="{{ shop.name | escape }}"
                 class="hbk-story__img"
                 style="object-fit:contain;padding:64px;background:#111;"
+                width="600"
+                height="600"
                 loading="lazy"
               >
             {% endif %}

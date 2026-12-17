@@ -29,8 +29,10 @@
           src="{{ primary_img | image_url: width: 1920 }}"
           srcset="{{ primary_img | image_url: width: 900 }} 900w, {{ primary_img | image_url: width: 1440 }} 1440w, {{ primary_img | image_url: width: 1920 }} 1920w, {{ primary_img | image_url: width: 2400 }} 2400w"
           sizes="100vw"
-          alt="{{ section.settings.heading | default: shop.name | escape }}"
+          alt="{{ primary_img.alt | default: section.settings.heading | default: shop.name | escape }}"
           class="hbk-hero__img"
+          width="{{ primary_img.width | default: 1920 }}"
+          height="{{ primary_img.height | default: 1080 }}"
           loading="eager"
           fetchpriority="high"
         >
@@ -51,11 +53,13 @@
         </div>
       {% endif %}
 
-      <!-- Main Headline -->
+      <!-- Main Headline (falls back to visually-hidden H1 on minimal cover for SEO & accessibility) -->
       {% if section.settings.heading != blank %}
         <h1 class="hbk-hero__title">
           {{ section.settings.heading | escape }}
         </h1>
+      {% elsif template.name == 'index' %}
+        <h1 class="visually-hidden">{{ settings.brand_name | default: shop.name | escape }} &mdash; Streetwear Apparel</h1>
       {% endif %}
 
       <!-- Subheadline -->

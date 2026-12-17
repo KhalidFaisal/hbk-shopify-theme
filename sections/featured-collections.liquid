@@ -30,7 +30,9 @@
               {% if b_img != blank %}
                 <img
                   src="{{ b_img | image_url: width: 900 }}"
-                  alt="{{ b_title | escape }}"
+                  srcset="{{ b_img | image_url: width: 360 }} 360w, {{ b_img | image_url: width: 600 }} 600w, {{ b_img | image_url: width: 900 }} 900w"
+                  sizes="(max-width: 768px) 50vw, 25vw"
+                  alt="{{ b_img.alt | default: b_title | escape }}"
                   class="hbk-col-card__img"
                   loading="lazy"
                   width="900"
@@ -75,7 +77,9 @@
                 {% if col_img != blank %}
                   <img
                     src="{{ col_img | image_url: width: 900 }}"
-                    alt="{{ col.title | escape }}"
+                    srcset="{{ col_img | image_url: width: 360 }} 360w, {{ col_img | image_url: width: 600 }} 600w, {{ col_img | image_url: width: 900 }} 900w"
+                    sizes="(max-width: 768px) 50vw, 25vw"
+                    alt="{{ col_img.alt | default: col.title | escape }}"
                     class="hbk-col-card__img"
                     loading="lazy"
                     width="900"

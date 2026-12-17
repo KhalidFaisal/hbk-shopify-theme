@@ -1,0 +1,102 @@
+{% comment %}
+  Main Cart Page Section
+  Full-page /cart fallback alongside the global Slide-Out Cart Drawer.
+{% endcomment %}
+
+<section class="hbk-section hbk-cart-page" id="HbkMainCart">
+  <div class="hbk-container">
+    <div class="hbk-collection-banner">
+      <div class="hbk-section-tag">{{ section.settings.tag | default: 'CHECKOUT // BAG' | escape }}</div>
+      <h1 class="hbk-collection-banner__title">{{ section.settings.title | default: 'YOUR HBK STASH' | escape }}</h1>
+      <div class="hbk-collection-banner__count">
+        {{ cart.item_count }} {{ cart.item_count | pluralize: 'ITEM', 'ITEMS' }}
+      </div>
+    </div>
+
+    {% if cart.item_count > 0 %}
+      <form action="{{ routes.cart_url }}" method="post" novalidate class="hbk-cart-page__form">
+        <div class="hbk-cart-page__grid">
+          <div class="hbk-cart-page__items">
+            {% for item in cart.items %}
+              <div class="hbk-cart-page__row">
+                <a href="{{ item.url }}" class="hbk-cart-page__media">
+                  {% if item.image != blank %}
+                    <img
+                      src="{{ item.image | image_url: width: 240 }}"
+                      alt="{{ item.image.alt | default: item.product.title | escape }}"
+                      width="96"
+                      height="120"
+                      loading="lazy"
+                    >
+                  {% else %}
+                    <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ item.product.title | escape }}" width="96" height="96" style="object-fit:contain;padding:12px;">
+                  {% endif %}
+                </a>
+                <div class="hbk-cart-page__details">
+                  <h2 class="hbk-cart-page__item-title">
+                    <a href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                  </h2>
+                  {% unless item.product.has_only_default_variant %}
+                    <div class="hbk-cart-item__variant">{{ item.variant.title | escape }}</div>
+                  {% endunless %}
+                  <div class="hbk-cart-item__price">{{ item.final_line_price | money }}</div>
+                  <div class="hbk-cart-page__controls">
+                    <label class="visually-hidden" for="Updates_{{ item.key }}">Quantity for {{ item.title | escape }}</label>
+                    <input
+                      type="number"
+                      name="updates[]"
+                      id="Updates_{{ item.key }}"
+                      value="{{ item.quantity }}"
+                      min="0"
+                      class="hbk-form-input hbk-cart-page__qty"
+                    >
+                    <a href="{{ item.url_to_remove }}" class="hbk-cart-item__remove">REMOVE</a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <aside class="hbk-cart-page__summary">
+            <h2 class="hbk-cart-page__summary-title">ORDER SUMMARY</h2>
+            <div class="hbk-cart-page__summary-row">
+              <span>Subtotal</span>
+              <strong>{{ cart.total_price | money }}</strong>
+            </div>
+            <p class="hbk-cart-page__note">Taxes and shipping calculated at checkout.</p>
+            <div class="hbk-cart-page__actions">
+              <button type="submit" name="update" class="hbk-btn hbk-btn--outline hbk-btn--full">UPDATE QUANTITIES</button>
+              <button type="submit" name="checkout" class="hbk-btn hbk-btn--primary hbk-btn--full">PROCEED TO CHECKOUT &rarr;</button>
+            </div>
+          </aside>
+        </div>
+      </form>
+    {% else %}
+      <div class="hbk-no-products">
+        <h3>YOUR STASH IS EMPTY</h3>
+        <p>Explore our latest drops and add your favorite pieces.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="hbk-btn hbk-btn--primary">EXPLORE NEW DROPS &rarr;</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Main Cart",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Eyebrow tag",
+      "default": "CHECKOUT // BAG"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "YOUR HBK STASH"
+    }
+  ]
+}
+{% endschema %}

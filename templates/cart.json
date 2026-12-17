@@ -1,6 +1,10 @@
 {
   "sections": {
     "main": {
+      "type": "main-cart",
+      "settings": {}
+    },
+    "recommendations": {
       "type": "product-grid",
       "settings": {
         "title": "EXPLORE POPULAR DROPS",
@@ -9,6 +13,7 @@
     }
   },
   "order": [
-    "main"
+    "main",
+    "recommendations"
   ]
 }

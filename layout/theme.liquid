@@ -22,11 +22,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <!-- Unified Brand Font: Syne (matches opening zipper page) -->
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  {% if settings.noindex_utility_pages != false %}
+    {% if template.name == 'search' or template.name == 'cart' or template.name == '404' %}
+      <meta name="robots" content="noindex, follow">
+    {% endif %}
+  {% endif %}
 
   {% if page_description %}
     <meta name="description" content="{{ page_description | escape }}">
   {% endif %}
+
+  {% render 'seo-meta-and-schema' %}
 
   <title>
     {{ page_title }}
@@ -171,7 +179,7 @@
     </div>
   </div>
 
-  <!-- Theme Main JavaScript -->
-  {{ 'hbk-theme.js' | asset_url | script_tag }}
+  <!-- Theme Main JavaScript (deferred to prevent render blocking) -->
+  <script src="{{ 'hbk-theme.js' | asset_url }}" defer></script>
 </body>
 </html>

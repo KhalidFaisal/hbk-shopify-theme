@@ -1,0 +1,67 @@
+{%- comment -%}
+  Semantic Breadcrumb Navigation Snippet
+  Renders clean accessible breadcrumbs across Product, Collection, Blog, and Article templates.
+{%- endcomment -%}
+
+{%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
+
+<nav class="hbk-breadcrumbs" aria-label="Breadcrumb">
+  <ol class="hbk-breadcrumbs__list">
+    <li class="hbk-breadcrumbs__item">
+      <a href="{{ routes.root_url }}" class="hbk-breadcrumbs__link">Home</a>
+    </li>
+
+    {%- if template.name == 'collection' and collection != blank -%}
+      <li class="hbk-breadcrumbs__sep" aria-hidden="true">/</li>
+      <li class="hbk-breadcrumbs__item">
+        <a href="{{ routes.collections_url }}" class="hbk-breadcrumbs__link">Catalog</a>
+      </li>
+      <li class="hbk-breadcrumbs__sep" aria-hidden="true">/</li>
+      <li class="hbk-breadcrumbs__item hbk-breadcrumbs__item--current" aria-current="page">
+        {{ collection.title | escape }}
+      </li>
+
+    {%- elsif template.name == 'product' and product != blank -%}
+      {%- assign crumb_col = collection -%}
+      {%- if crumb_col == blank -%}
+        {%- for pc in product.collections -%}
+          {%- assign pc_handle = pc.handle | downcase -%}
+          {%- if pc_handle != 'all' and pc_handle != 'frontpage' -%}
+            {%- unless hidden_cols contains pc_handle -%}
+              {%- assign crumb_col = pc -%}
+              {%- break -%}
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+      <li class="hbk-breadcrumbs__sep" aria-hidden="true">/</li>
+      <li class="hbk-breadcrumbs__item">
+        {%- if crumb_col != blank -%}
+          <a href="{{ crumb_col.url }}" class="hbk-breadcrumbs__link">{{ crumb_col.title | escape }}</a>
+        {%- else -%}
+          <a href="{{ routes.collections_url }}" class="hbk-breadcrumbs__link">Catalog</a>
+        {%- endif -%}
+      </li>
+      <li class="hbk-breadcrumbs__sep" aria-hidden="true">/</li>
+      <li class="hbk-breadcrumbs__item hbk-breadcrumbs__item--current" aria-current="page">
+        {{ product.title | escape }}
+      </li>
+
+    {%- elsif template.name == 'blog' and blog != blank -%}
+      <li class="hbk-breadcrumbs__sep" aria-hidden="true">/</li>
+      <li class="hbk-breadcrumbs__item hbk-breadcrumbs__item--current" aria-current="page">
+        {{ blog.title | escape }}
+      </li>
+
+    {%- elsif template.name == 'article' and article != blank -%}
+      <li class="hbk-breadcrumbs__sep" aria-hidden="true">/</li>
+      <li class="hbk-breadcrumbs__item">
+        <a href="{{ blog.url }}" class="hbk-breadcrumbs__link">{{ blog.title | escape }}</a>
+      </li>
+      <li class="hbk-breadcrumbs__sep" aria-hidden="true">/</li>
+      <li class="hbk-breadcrumbs__item hbk-breadcrumbs__item--current" aria-current="page">
+        {{ article.title | escape }}
+      </li>
+    {%- endif -%}
+  </ol>
+</nav>

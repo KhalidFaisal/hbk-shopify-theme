@@ -1,0 +1,107 @@
+{% comment %}
+  Main Blog Section
+  Semantic, paginated editorial archive for HBK lookbooks, drop stories, and streetwear guides.
+{% endcomment %}
+
+<section class="hbk-section hbk-blog-page" id="HbkMainBlog">
+  <div class="hbk-container">
+    {% render 'breadcrumbs' %}
+
+    <div class="hbk-collection-banner">
+      <div class="hbk-section-tag">{{ section.settings.tag | default: 'JOURNAL // HBK ARCHIVE' | escape }}</div>
+      <h1 class="hbk-collection-banner__title">{{ blog.title | escape }}</h1>
+      {% if current_tags.size > 0 %}
+        <div class="hbk-collection-banner__count">TAGGED: {{ current_tags | join: ', ' | upcase | escape }}</div>
+      {% endif %}
+    </div>
+
+    {% if blog.all_tags.size > 0 %}
+      <div class="hbk-collection-toolbar">
+        <div class="hbk-filter-pills">
+          <a href="{{ blog.url }}" class="hbk-pill {% if current_tags.size == 0 %}active{% endif %}">ALL POSTS</a>
+          {% for tag in blog.all_tags limit: 10 %}
+            <a
+              href="{{ blog.url }}/tagged/{{ tag | handle }}"
+              class="hbk-pill {% if current_tags contains tag %}active{% endif %}"
+            >
+              {{ tag | upcase | escape }}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% paginate blog.articles by section.settings.articles_per_page %}
+      {% if blog.articles.size > 0 %}
+        <div class="hbk-blog-grid">
+          {% for article in blog.articles %}
+            <article class="hbk-blog-card">
+              <a href="{{ article.url }}" class="hbk-blog-card__media">
+                {% if article.image != blank %}
+                  <img
+                    src="{{ article.image | image_url: width: 800 }}"
+                    srcset="{{ article.image | image_url: width: 400 }} 400w, {{ article.image | image_url: width: 640 }} 640w, {{ article.image | image_url: width: 800 }} 800w"
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    alt="{{ article.image.alt | default: article.title | escape }}"
+                    class="hbk-blog-card__img"
+                    width="800"
+                    height="560"
+                    loading="lazy"
+                  >
+                {% else %}
+                  <div class="hbk-card__placeholder">{{ shop.name | upcase | escape }}</div>
+                {% endif %}
+              </a>
+              <div class="hbk-blog-card__body">
+                <div class="hbk-blog-card__meta">
+                  <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%b %d, %Y' }}</time>
+                  {% if article.author != blank %}
+                    <span>&middot; {{ article.author | escape }}</span>
+                  {% endif %}
+                </div>
+                <h2 class="hbk-blog-card__title">
+                  <a href="{{ article.url }}">{{ article.title | escape }}</a>
+                </h2>
+                <p class="hbk-blog-card__excerpt">
+                  {{ article.excerpt_or_content | strip_html | truncate: 140 }}
+                </p>
+                <a href="{{ article.url }}" class="hbk-inline-link">READ MORE &rarr;</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% render 'pagination', paginate: paginate %}
+      {% else %}
+        <div class="hbk-no-products">
+          <h3>NO POSTS YET</h3>
+          <p>Drop stories and lookbook dispatches are on the way. Explore our latest releases in the meantime.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="hbk-btn hbk-btn--primary">SHOP LATEST DROPS &rarr;</a>
+        </div>
+      {% endif %}
+    {% endpaginate %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Main Blog",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Eyebrow tag",
+      "default": "JOURNAL // HBK ARCHIVE"
+    },
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "min": 6,
+      "max": 24,
+      "step": 3,
+      "default": 9,
+      "label": "Articles per page"
+    }
+  ]
+}
+{% endschema %}

@@ -189,6 +189,7 @@
 
 <section class="hbk-section hbk-pdp" id="HbkProductDetail" data-product-id="{{ product.id }}">
   <div class="hbk-container">
+    {% render 'breadcrumbs' %}
     <div class="hbk-pdp__layout">
       <!-- Left Column: Multi-Image Color-Filtered Gallery -->
       <div
@@ -204,8 +205,14 @@
             <img
               id="HbkMainProductImg"
               src="{{ initial_media | image_url: width: 1000 }}"
+              srcset="{{ initial_media | image_url: width: 400 }} 400w, {{ initial_media | image_url: width: 600 }} 600w, {{ initial_media | image_url: width: 800 }} 800w, {{ initial_media | image_url: width: 1000 }} 1000w, {{ initial_media | image_url: width: 1400 }} 1400w"
+              sizes="(max-width: 992px) 100vw, 55vw"
               alt="{{ initial_media.alt | default: product.title | escape }}"
               class="hbk-pdp__main-img"
+              width="{{ initial_media.preview_image.width | default: 1000 }}"
+              height="{{ initial_media.preview_image.height | default: 1200 }}"
+              loading="eager"
+              fetchpriority="high"
             >
           {% endif %}
 

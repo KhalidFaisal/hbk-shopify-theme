@@ -1,0 +1,65 @@
+{% comment %}
+  Main Article Section
+  Semantic <article> page for editorial SEO, drop stories, and lookbooks.
+{% endcomment %}
+
+<section class="hbk-section hbk-article-page" id="HbkMainArticle">
+  <div class="hbk-container">
+    {% render 'breadcrumbs' %}
+
+    <article class="hbk-article">
+      <header class="hbk-article__header">
+        <div class="hbk-section-tag">{{ blog.title | upcase | escape }}</div>
+        <h1 class="hbk-article__title">{{ article.title | escape }}</h1>
+        <div class="hbk-article__meta">
+          <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+            {{ article.published_at | date: '%B %d, %Y' }}
+          </time>
+          {% if article.author != blank %}
+            <span>&middot; By {{ article.author | escape }}</span>
+          {% endif %}
+        </div>
+      </header>
+
+      {% if article.image != blank %}
+        <div class="hbk-article__hero">
+          <img
+            src="{{ article.image | image_url: width: 1200 }}"
+            srcset="{{ article.image | image_url: width: 600 }} 600w, {{ article.image | image_url: width: 900 }} 900w, {{ article.image | image_url: width: 1200 }} 1200w"
+            sizes="(max-width: 900px) 100vw, 860px"
+            alt="{{ article.image.alt | default: article.title | escape }}"
+            class="hbk-article__hero-img"
+            width="{{ article.image.width | default: 1200 }}"
+            height="{{ article.image.height | default: 800 }}"
+            loading="eager"
+            fetchpriority="high"
+          >
+        </div>
+      {% endif %}
+
+      <div class="hbk-article__content hbk-page__rte">
+        {{ article.content }}
+      </div>
+
+      {% if article.tags.size > 0 %}
+        <div class="hbk-article__tags">
+          {% for tag in article.tags %}
+            <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="hbk-pill">{{ tag | upcase | escape }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <footer class="hbk-article__footer">
+        <a href="{{ blog.url }}" class="hbk-btn hbk-btn--outline">&larr; BACK TO {{ blog.title | upcase | escape }}</a>
+        <a href="{{ routes.all_products_collection_url }}" class="hbk-btn hbk-btn--primary">SHOP DROPS &rarr;</a>
+      </footer>
+    </article>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Main Article",
+  "settings": []
+}
+{% endschema %}
