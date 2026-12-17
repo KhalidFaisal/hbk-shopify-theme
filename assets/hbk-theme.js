@@ -2270,11 +2270,102 @@
     });
   }
 
+  // =========================================================================
+  // 9. COLLECTION SORTING (AJAX GRID SWAP WITH FULL-PAGE FALLBACK)
+  // =========================================================================
+  function initCollectionSort() {
+    const sortSelect = document.getElementById('HbkSortBy');
+    if (!sortSelect) return;
+
+    let activeSortController = null;
+
+    sortSelect.addEventListener('change', async () => {
+      const sortValue = sortSelect.value;
+      if (!sortValue) return;
+
+      const baseUrl = sortSelect.dataset.collectionUrl || window.location.pathname;
+      const targetUrl = new URL(baseUrl, window.location.origin);
+
+      // Preserve any active query params (e.g. filters/preview), reset pagination, set sort_by
+      const currentParams = new URLSearchParams(window.location.search);
+      currentParams.forEach((val, key) => {
+        if (key !== 'page' && key !== 'sort_by') {
+          targetUrl.searchParams.set(key, val);
+        }
+      });
+      targetUrl.searchParams.set('sort_by', sortValue);
+
+      const gridSection = document.getElementById('HbkCollectionGrid');
+      const gridEl = gridSection ? gridSection.querySelector('.hbk-products-grid') : null;
+      if (!gridSection || !gridEl) {
+        window.location.assign(targetUrl.toString());
+        return;
+      }
+
+      if (activeSortController) activeSortController.abort();
+      activeSortController = new AbortController();
+
+      gridEl.style.opacity = '0.45';
+      gridEl.style.pointerEvents = 'none';
+      gridEl.style.transition = 'opacity 0.18s ease';
+
+      try {
+        const res = await fetch(targetUrl.toString(), {
+          signal: activeSortController.signal,
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!res.ok) throw new Error('Sort fetch failed');
+
+        const htmlText = await res.text();
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        const nextSection = doc.getElementById('HbkCollectionGrid');
+        const nextGrid = nextSection ? nextSection.querySelector('.hbk-products-grid') : null;
+        if (!nextGrid) throw new Error('Sorted grid not found');
+
+        gridEl.innerHTML = nextGrid.innerHTML;
+
+        const curPagination = gridSection.querySelector('.hbk-pagination');
+        const nextPagination = nextSection.querySelector('.hbk-pagination');
+        if (curPagination && nextPagination) {
+          curPagination.outerHTML = nextPagination.outerHTML;
+        } else if (curPagination && !nextPagination) {
+          curPagination.remove();
+        } else if (!curPagination && nextPagination) {
+          gridEl.insertAdjacentElement('afterend', nextPagination);
+        }
+
+        // Sync wishlist heart states on newly inserted cards
+        try {
+          const raw = localStorage.getItem('hbk_wishlist_v1');
+          const favs = new Set(raw ? JSON.parse(raw) : []);
+          gridEl.querySelectorAll('.js-card-wishlist').forEach((btn) => {
+            const key = btn.dataset.wishlistKey;
+            if (!key) return;
+            const isFav = favs.has(key);
+            btn.classList.toggle('active', isFav);
+            btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+          });
+        } catch (err) {}
+
+        try {
+          window.history.replaceState({}, '', targetUrl.toString());
+        } catch (err) {}
+
+        gridEl.style.opacity = '';
+        gridEl.style.pointerEvents = '';
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        window.location.assign(targetUrl.toString());
+      }
+    });
+  }
+
   // --- Initialize on DOM Ready ---
   document.addEventListener('DOMContentLoaded', () => {
     initZipperIntro();
     initEvents();
     initProductCards();
+    initCollectionSort();
     const pdpGallery = initPdpGallery();
     initProductOptions(pdpGallery);
     initPredictiveSearch();

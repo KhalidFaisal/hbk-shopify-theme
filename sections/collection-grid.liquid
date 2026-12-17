@@ -5,7 +5,16 @@
 {% endcomment %}
 
 {%- assign filter_menu = linklists[section.settings.filter_menu] -%}
-{%- assign current_sort = collection.sort_by | default: collection.default_sort_by -%}
+{%- assign relevant_sort_value = '' -%}
+{%- for option in collection.sort_options -%}
+  {%- assign opt_name_lc = option.name | downcase -%}
+  {%- if option.value == 'most-relevant' or option.value == 'relevance' or opt_name_lc contains 'relevant' -%}
+    {%- assign relevant_sort_value = option.value -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign default_sort_val = relevant_sort_value | default: collection.default_sort_by -%}
+{%- assign current_sort = collection.sort_by | default: default_sort_val -%}
 
 <section class="hbk-section hbk-collection-page" id="HbkCollectionGrid">
   <div class="hbk-container">
@@ -48,16 +57,34 @@
       </div>
 
       {% if collection.sort_options.size > 0 %}
-        <div class="hbk-sort-wrap">
+        <form method="get" action="{{ collection.url }}" class="hbk-sort-wrap" id="HbkSortForm">
           <label for="HbkSortBy" class="hbk-sort-label">SORT:</label>
-          <select id="HbkSortBy" class="hbk-sort-select" onchange="var u = new URL(window.location.href); u.searchParams.set('sort_by', this.value); window.location.href = u.toString();">
+          <select
+            id="HbkSortBy"
+            name="sort_by"
+            class="hbk-sort-select"
+            data-collection-url="{{ collection.url }}"
+            aria-label="Sort products"
+          >
+            {% if relevant_sort_value != blank %}
+              {% for option in collection.sort_options %}
+                {% if option.value == relevant_sort_value %}
+                  <option value="{{ option.value | escape }}" {% if option.value == current_sort %}selected{% endif %}>
+                    {{ option.name | escape }}
+                  </option>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
             {% for option in collection.sort_options %}
+              {% if relevant_sort_value != blank and option.value == relevant_sort_value %}
+                {% continue %}
+              {% endif %}
               <option value="{{ option.value | escape }}" {% if option.value == current_sort %}selected{% endif %}>
                 {{ option.name | escape }}
               </option>
             {% endfor %}
           </select>
-        </div>
+        </form>
       {% endif %}
     </div>
 
@@ -103,7 +130,8 @@
     {
       "type": "link_list",
       "id": "filter_menu",
-      "label": "Filter Pills Menu (optional; auto-lists store collections if blank)"
+      "label": "Filter pills menu",
+      "info": "Optional. Auto-lists live store collections if left blank."
     },
     {
       "type": "range",
