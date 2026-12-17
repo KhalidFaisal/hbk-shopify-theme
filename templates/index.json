@@ -18,7 +18,7 @@
         "heading": "",
         "subheading": "",
         "button_text": "SHOP NEW ARRIVALS",
-        "button_link": "shopify://collections",
+        "button_link": "shopify://collections/all",
         "secondary_button_text": "",
         "secondary_button_link": "",
         "show_countdown": false,
