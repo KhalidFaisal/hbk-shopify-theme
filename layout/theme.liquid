@@ -34,7 +34,9 @@
     <meta name="description" content="{{ page_description | escape }}">
   {% endif %}
 
-  {% render 'seo-meta-and-schema' %}
+  {% if settings.enable_native_seo_tags %}
+    {% render 'seo-meta-and-schema' %}
+  {% endif %}
 
   <title>
     {{ page_title }}
