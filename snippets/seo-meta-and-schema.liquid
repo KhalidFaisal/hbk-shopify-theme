@@ -23,8 +23,16 @@
   {%- endif -%}
 
   {%- assign og_img_url = '' -%}
+  {%- assign og_img_w = nil -%}
+  {%- assign og_img_h = nil -%}
   {%- if og_image != blank -%}
     {%- assign og_img_url = og_image | image_url: width: 1200 -%}
+    {%- assign og_img_w = og_image.width | default: og_image.preview_image.width -%}
+    {%- assign og_img_h = og_image.height | default: og_image.preview_image.height -%}
+  {%- else -%}
+    {%- assign og_img_url = 'hbk-logo.png' | asset_url -%}
+  {%- endif -%}
+  {%- if og_img_url != blank -%}
     {%- unless og_img_url contains 'http' -%}
       {%- assign og_img_url = og_img_url | prepend: 'https:' -%}
     {%- endunless -%}
@@ -39,9 +47,9 @@
   {%- if og_img_url != blank -%}
     <meta property="og:image" content="{{ og_img_url }}">
     <meta property="og:image:secure_url" content="{{ og_img_url }}">
-    {%- if og_image.width and og_image.height -%}
-      <meta property="og:image:width" content="{{ og_image.width }}">
-      <meta property="og:image:height" content="{{ og_image.height }}">
+    {%- if og_img_w and og_img_h -%}
+      <meta property="og:image:width" content="{{ og_img_w }}">
+      <meta property="og:image:height" content="{{ og_img_h }}">
     {%- endif -%}
   {%- endif -%}
   {%- if template.name == 'product' and product != blank -%}
@@ -61,6 +69,10 @@
   {%- assign org_logo_url = '' -%}
   {%- if settings.logo != blank -%}
     {%- assign org_logo_url = settings.logo | image_url: width: 600 -%}
+  {%- else -%}
+    {%- assign org_logo_url = 'hbk-logo.png' | asset_url -%}
+  {%- endif -%}
+  {%- if org_logo_url != blank -%}
     {%- unless org_logo_url contains 'http' -%}
       {%- assign org_logo_url = org_logo_url | prepend: 'https:' -%}
     {%- endunless -%}
@@ -109,6 +121,7 @@
 
   <!-- Product & Offer JSON-LD (Product Pages) -->
   {%- if template.name == 'product' and product != blank -%}
+    {%- assign price_valid_until = 'now' | date: '%s' | plus: 31536000 | date: '%Y-%m-%d' -%}
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -134,6 +147,7 @@
               "url": {{ shop.url | append: v.url | json }},
               "priceCurrency": {{ cart.currency.iso_code | json }},
               "price": {{ v.price | divided_by: 100.0 | json }},
+              "priceValidUntil": {{ price_valid_until | json }},
               "availability": "https://schema.org/{% if v.available %}InStock{% else %}OutOfStock{% endif %}",
               "itemCondition": "https://schema.org/NewCondition"{% if v.sku != blank %},
               "sku": {{ v.sku | json }}{% endif %},
@@ -141,7 +155,30 @@
                 "@type": "MerchantReturnPolicy",
                 "applicableCountry": "US",
                 "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-                "merchantReturnDays": 30
+                "merchantReturnDays": 30,
+                "returnMethod": "https://schema.org/ReturnByMail"
+              },
+              "shippingDetails": {
+                "@type": "OfferShippingDetails",
+                "shippingDestination": {
+                  "@type": "DefinedRegion",
+                  "addressCountry": "US"
+                },
+                "deliveryTime": {
+                  "@type": "ShippingDeliveryTime",
+                  "handlingTime": {
+                    "@type": "QuantitativeValue",
+                    "minValue": 3,
+                    "maxValue": 5,
+                    "unitCode": "DAY"
+                  },
+                  "transitTime": {
+                    "@type": "QuantitativeValue",
+                    "minValue": 5,
+                    "maxValue": 7,
+                    "unitCode": "DAY"
+                  }
+                }
               }
             }{% unless forloop.last %},{% endunless %}
           {%- endfor -%}
