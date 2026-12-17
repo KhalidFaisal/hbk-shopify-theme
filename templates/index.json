@@ -18,7 +18,7 @@
         "heading": "",
         "subheading": "",
         "button_text": "SHOP NEW ARRIVALS",
-        "button_link": "shopify://collections/all",
+        "button_link": "https://heartbreakkidsli.com/collections/all?sort_by=created-descending",
         "secondary_button_text": "",
         "secondary_button_link": "",
         "show_countdown": false,
