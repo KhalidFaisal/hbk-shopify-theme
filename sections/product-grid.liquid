@@ -1,23 +1,52 @@
 {% comment %}
   Product Grid Section (Homepage / Recommendations Showcase)
-  100% Dynamic: pulls real Shopify collection products and auto-builds filter tabs from actual product types.
+  100% Dynamic: pulls real Shopify collection products and auto-builds filter tabs from live Shopify collections.
 {% endcomment %}
 
 {%- assign active_collection = collections[section.settings.collection] | default: collections['new-arrivals'] | default: collections.all -%}
 {%- assign prod_limit = section.settings.products_to_show | default: 12 -%}
+{%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
+{%- assign active_col_handle_lc = active_collection.handle | default: '' | downcase -%}
 
-{%- assign unique_types = '' -%}
-{%- if active_collection and active_collection.products.size > 0 -%}
-  {%- for prod in active_collection.products limit: prod_limit -%}
-    {%- if prod.type != blank -%}
-      {%- assign type_token = '|' | append: prod.type | append: '|' -%}
-      {%- unless unique_types contains type_token -%}
-        {%- assign unique_types = unique_types | append: type_token -%}
-      {%- endunless -%}
-    {%- endif -%}
-  {%- endfor -%}
-{%- endif -%}
-{%- assign type_list = unique_types | remove_first: '|' | split: '||' -%}
+{%- assign seen_col_handles = '' -%}
+{%- assign filter_tab_count = 0 -%}
+{%- assign emitted_cards = 0 -%}
+{%- assign dynamic_col_tabs = '' -%}
+
+{%- capture grid_cards_html -%}
+  {%- if active_collection and active_collection.products.size > 0 -%}
+    {%- for product in active_collection.products limit: prod_limit -%}
+      {%- assign slots_left = prod_limit | minus: emitted_cards -%}
+      {%- if slots_left <= 0 -%}
+        {%- break -%}
+      {%- endif -%}
+      {%- capture cards_html -%}
+        {% render 'product-card-grid-item', product: product, max_cards: slots_left %}
+      {%- endcapture -%}
+      {%- assign cards_added = cards_html | split: 'data-hbk-card="1"' | size | minus: 1 -%}
+      {%- assign emitted_cards = emitted_cards | plus: cards_added -%}
+      {{ cards_html }}
+      {%- if cards_added > 0 -%}
+        {%- for c in product.collections -%}
+          {%- assign c_handle_lc = c.handle | downcase -%}
+          {%- if c_handle_lc != blank and c_handle_lc != 'all' and c_handle_lc != active_col_handle_lc and c.all_products_count > 0 -%}
+            {%- unless hidden_cols contains c_handle_lc -%}
+              {%- assign c_token = '|' | append: c_handle_lc | append: '|' -%}
+              {%- unless seen_col_handles contains c_token -%}
+                {%- if filter_tab_count < 6 -%}
+                  {%- assign seen_col_handles = seen_col_handles | append: c_token -%}
+                  {%- assign filter_tab_count = filter_tab_count | plus: 1 -%}
+                  {%- capture tab_btn_html -%}<button type="button" class="hbk-tab-btn" data-filter="{{ c_handle_lc | escape }}">{{ c.title | upcase | escape }}</button>{%- endcapture -%}
+                  {%- assign dynamic_col_tabs = dynamic_col_tabs | append: tab_btn_html -%}
+                {%- endif -%}
+              {%- endunless -%}
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
 
 <section class="hbk-section hbk-section--products" id="HbkProducts">
   <div class="hbk-container">
@@ -27,39 +56,18 @@
         <h2 class="hbk-section-title">{{ section.settings.title | default: active_collection.title | default: 'FEATURED DROPS' | escape }}</h2>
       </div>
       
-      <!-- Dynamic Filter Tabs Built From Live Product Types -->
-      {% if section.settings.show_filter_tabs and type_list.size > 1 %}
+      <!-- Dynamic Filter Tabs Built From Live Shopify Collections -->
+      {% if section.settings.show_filter_tabs and filter_tab_count > 0 %}
         <div class="hbk-filter-tabs">
           <button type="button" class="hbk-tab-btn active" data-filter="all">ALL</button>
-          {% for p_type in type_list limit: 5 %}
-            {%- assign clean_type = p_type | remove: '|' | strip -%}
-            {% if clean_type != blank %}
-              <button type="button" class="hbk-tab-btn" data-filter="{{ clean_type | downcase | escape }}">
-                {{ clean_type | upcase | escape }}
-              </button>
-            {% endif %}
-          {% endfor %}
+          {{ dynamic_col_tabs }}
         </div>
       {% endif %}
     </div>
 
     <!-- Product Grid -->
     <div class="hbk-products-grid" id="HbkProductsGrid">
-      {% if active_collection and active_collection.products.size > 0 %}
-        {%- assign emitted_cards = 0 -%}
-        {% for product in active_collection.products limit: prod_limit %}
-          {%- assign slots_left = prod_limit | minus: emitted_cards -%}
-          {% if slots_left <= 0 %}
-            {% break %}
-          {% endif %}
-          {%- capture cards_html -%}
-            {% render 'product-card-grid-item', product: product, max_cards: slots_left %}
-          {%- endcapture -%}
-          {%- assign cards_added = cards_html | split: 'data-hbk-card="1"' | size | minus: 1 -%}
-          {%- assign emitted_cards = emitted_cards | plus: cards_added -%}
-          {{ cards_html }}
-        {% endfor %}
-      {% endif %}
+      {{ grid_cards_html }}
     </div>
 
     <!-- View All CTA -->
@@ -106,7 +114,7 @@
     {
       "type": "checkbox",
       "id": "show_filter_tabs",
-      "label": "Show Dynamic Product Type Filter Tabs",
+      "label": "Show collection filter tabs",
       "default": true
     },
     {

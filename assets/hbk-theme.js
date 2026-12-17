@@ -504,7 +504,7 @@
         }
       }
 
-      // 11. Homepage Dynamic Product Type Filter Tabs
+      // 11. Homepage Dynamic Collection Filter Tabs
       const tabBtn = e.target.closest('.hbk-tab-btn');
       if (tabBtn) {
         const filter = (tabBtn.dataset.filter || 'all').toLowerCase();
@@ -520,9 +520,9 @@
           if (filter === 'all') {
             card.style.display = '';
           } else {
+            const cols = (card.dataset.collections || '').toLowerCase();
             const pType = (card.dataset.productType || '').toLowerCase();
-            const text = (card.innerText || '').toLowerCase();
-            if (pType === filter || text.includes(filter)) {
+            if (cols.includes(`|${filter}|`) || pType === filter) {
               card.style.display = '';
             } else {
               card.style.display = 'none';

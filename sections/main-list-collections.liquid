@@ -4,6 +4,15 @@
 {% endcomment %}
 
 {%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
+{%- assign visible_col_count = 0 -%}
+{%- for col in collections -%}
+  {%- assign col_handle_lc = col.handle | downcase -%}
+  {%- unless hidden_cols contains col_handle_lc -%}
+    {%- if section.settings.filter_empty == false or col.all_products_count > 0 -%}
+      {%- assign visible_col_count = visible_col_count | plus: 1 -%}
+    {%- endif -%}
+  {%- endunless -%}
+{%- endfor -%}
 
 <section class="hbk-section hbk-collection-page hbk-list-collections-page" id="HbkListCollections">
   <div class="hbk-container">
@@ -15,48 +24,39 @@
         <div class="hbk-collection-banner__desc">{{ section.settings.description }}</div>
       {% endif %}
       <div class="hbk-collection-banner__count">
-        {% if section.blocks.size > 0 %}
-          {{ section.blocks.size }} CURATED COLLECTIONS
-        {% elsif collections.size > 0 %}
-          {{ collections.size }} COLLECTIONS AVAILABLE
+        {% if section.settings.display_type == 'selected' and section.blocks.size > 0 %}
+          {{ section.blocks.size }} CURATED {{ section.blocks.size | pluralize: 'COLLECTION', 'COLLECTIONS' }}
         {% else %}
-          5 CATEGORIES AVAILABLE
+          {{ visible_col_count }} {{ visible_col_count | pluralize: 'COLLECTION', 'COLLECTIONS' }} AVAILABLE
         {% endif %}
       </div>
     </div>
 
-    <!-- Quick Navigation Toolbar -->
+    <!-- Quick Navigation Toolbar (Dynamic Live Collections) -->
     <div class="hbk-collection-toolbar">
       <div class="hbk-filter-pills">
-        <a href="/collections" class="hbk-pill active">CATALOG</a>
-        <a href="/collections/new-arrivals" class="hbk-pill">NEW ARRIVALS</a>
-        <a href="/collections/hoodie-1" class="hbk-pill">HOODIES</a>
-        <a href="/collections/t-shirts" class="hbk-pill">SHIRTS</a>
-        <a href="/collections/tees" class="hbk-pill">SWEATSUITS</a>
-        <a href="/collections/heartbreakkids" class="hbk-pill">SHORTS</a>
-        <a href="/collections/crewnecks" class="hbk-pill">CREWNECKS</a>
-        <a href="/collections/joggers" class="hbk-pill">JOGGERS</a>
-        <a href="/collections/sweatpants" class="hbk-pill">SWEATPANTS</a>
-        <a href="/collections/tracksuit" class="hbk-pill">TRACKSUIT</a>
-        <a href="/collections/kids" class="hbk-pill">KIDS</a>
-      </div>
-
-      <div class="hbk-sort-wrap">
-        <label for="HbkCategorySort" class="hbk-sort-label">VIEW:</label>
-        <select id="HbkCategorySort" class="hbk-sort-select" onchange="if(this.value) location = this.value;">
-          <option value="/collections" selected>Full Catalog Grid</option>
-          <option value="/collections/new-arrivals">New Arrivals</option>
-          <option value="/collections/hoodie-1">Hoodies</option>
-          <option value="/collections/exlusive-monster-hoodies">Exclusive Monster Hoodies</option>
-          <option value="/collections/t-shirts">Shirts</option>
-          <option value="/collections/tees">Sweatsuits</option>
-          <option value="/collections/heartbreakkids">Shorts</option>
-          <option value="/collections/crewnecks">Crewnecks</option>
-          <option value="/collections/joggers">Joggers</option>
-          <option value="/collections/sweatpants">Sweatpants</option>
-          <option value="/collections/tracksuit">Tracksuit</option>
-          <option value="/collections/kids">Kids</option>
-        </select>
+        <a href="{{ routes.collections_url }}" class="hbk-pill active">CATALOG</a>
+        {% if section.settings.display_type == 'selected' and section.blocks.size > 0 %}
+          {% for block in section.blocks %}
+            {% assign col = block.settings.collection %}
+            {% if col != blank %}
+              <a href="{{ col.url }}" class="hbk-pill">
+                {{ block.settings.custom_title | default: col.title | upcase | escape }}
+              </a>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% for col in collections limit: 20 %}
+            {%- assign col_handle_lc = col.handle | downcase -%}
+            {% unless hidden_cols contains col_handle_lc %}
+              {% if section.settings.filter_empty == false or col.all_products_count > 0 %}
+                <a href="{{ col.url }}" class="hbk-pill">
+                  {{ col.title | upcase | escape }}
+                </a>
+              {% endif %}
+            {% endunless %}
+          {% endfor %}
+        {% endif %}
       </div>
     </div>
 

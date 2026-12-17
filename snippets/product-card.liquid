@@ -135,6 +135,7 @@
   data-product-id="{{ product.id }}"
   data-handle="{{ product.handle }}"
   data-product-type="{{ product.type | downcase | escape }}"
+  data-collections="|{% for c in product.collections %}{{ c.handle | downcase }}|{% endfor %}"
   data-has-sizes="{{ has_size_option }}"
   {% if active_color != blank %}data-selected-color="{{ active_color | escape }}"{% endif %}
 >
