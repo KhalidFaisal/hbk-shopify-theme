@@ -1046,7 +1046,42 @@
         }
       });
 
-      setMainImage(thumb.dataset.imgSrc, thumb.dataset.imgAlt || thumb.querySelector('img')?.alt);
+      const videoStage = document.getElementById('HbkPdpVideoStage');
+      const mediaType = thumb.dataset.mediaType || 'image';
+
+      if (videoStage && (mediaType === 'video' || mediaType === 'external_video')) {
+        const prevVideo = videoStage.querySelector('video');
+        if (prevVideo) {
+          try { prevVideo.pause(); } catch (err) {}
+        }
+        videoStage.innerHTML = '';
+        const tpl = galleryEl.querySelector(`.js-pdp-media-template[data-media-id="${thumb.dataset.mediaId}"]`);
+        if (tpl && tpl.content) {
+          videoStage.appendChild(tpl.content.cloneNode(true));
+          mainImg.hidden = true;
+          videoStage.hidden = false;
+          const mountedVid = videoStage.querySelector('video');
+          if (mountedVid) {
+            mountedVid.muted = true;
+            mountedVid.play().catch(() => {});
+          }
+        } else {
+          videoStage.hidden = true;
+          mainImg.hidden = false;
+          setMainImage(thumb.dataset.imgSrc, thumb.dataset.imgAlt || thumb.querySelector('img')?.alt);
+        }
+      } else {
+        if (videoStage) {
+          const prevVideo = videoStage.querySelector('video');
+          if (prevVideo) {
+            try { prevVideo.pause(); } catch (err) {}
+          }
+          videoStage.innerHTML = '';
+          videoStage.hidden = true;
+        }
+        mainImg.hidden = false;
+        setMainImage(thumb.dataset.imgSrc, thumb.dataset.imgAlt || thumb.querySelector('img')?.alt);
+      }
 
       if (counterEl && visible.length > 0) {
         counterEl.textContent = `${(idx >= 0 ? idx : 0) + 1} / ${visible.length}`;
@@ -2368,12 +2403,106 @@
     });
   }
 
+  // =========================================================================
+  // 10. SMART VIEWPORT-AWARE VIDEO CONTROLLER (AUTO-PAUSE OFF-SCREEN + MUTE + FACADE)
+  // =========================================================================
+  function initSmartVideos() {
+    const prefersReducedMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const ambientVideos = Array.from(document.querySelectorAll('.js-hbk-ambient-video'));
+
+    function isVideoVisible(vid) {
+      return Boolean(vid && vid.offsetParent !== null);
+    }
+
+    function syncVideoPlayback(vid, inView) {
+      if (!vid) return;
+      if (prefersReducedMotion || !inView || !isVideoVisible(vid)) {
+        try { vid.pause(); } catch (err) {}
+      } else {
+        vid.play().catch(() => {});
+      }
+    }
+
+    if (ambientVideos.length > 0) {
+      if (prefersReducedMotion) {
+        ambientVideos.forEach(v => { try { v.pause(); } catch (err) {} });
+      } else if ('IntersectionObserver' in window) {
+        const inViewSet = new Set();
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            const vid = entry.target;
+            if (entry.isIntersecting) {
+              inViewSet.add(vid);
+            } else {
+              inViewSet.delete(vid);
+            }
+            syncVideoPlayback(vid, entry.isIntersecting);
+          });
+        }, { threshold: 0.2 });
+
+        ambientVideos.forEach(vid => observer.observe(vid));
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            ambientVideos.forEach(vid => syncVideoPlayback(vid, inViewSet.has(vid)));
+          }, 150);
+        });
+      }
+    }
+
+    // Mute / Unmute toggles & Click-to-Play Facades via delegation
+    document.addEventListener('click', (e) => {
+      const muteBtn = e.target.closest('.js-video-mute-toggle');
+      if (muteBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const container = muteBtn.closest('.js-video-container');
+        if (!container) return;
+        const videos = Array.from(container.querySelectorAll('video'));
+        const activeVideo = videos.find(v => isVideoVisible(v)) || videos[0];
+        if (!activeVideo) return;
+
+        const nextMuted = !activeVideo.muted;
+        videos.forEach(v => { v.muted = nextMuted; });
+        muteBtn.classList.toggle('is-unmuted', !nextMuted);
+        muteBtn.setAttribute('aria-pressed', !nextMuted ? 'true' : 'false');
+        muteBtn.setAttribute('aria-label', !nextMuted ? 'Mute video' : 'Unmute video');
+
+        if (!nextMuted) {
+          activeVideo.play().catch(() => {});
+        }
+        return;
+      }
+
+      const facadeBtn = e.target.closest('.js-video-facade');
+      if (facadeBtn) {
+        e.preventDefault();
+        const container = facadeBtn.closest('.js-video-container');
+        if (!container) return;
+        const tpl = container.querySelector('.js-video-facade-template');
+        if (!tpl || !tpl.content) return;
+        const fragment = tpl.content.cloneNode(true);
+        facadeBtn.remove();
+        container.appendChild(fragment);
+        const mountedVid = container.querySelector('video');
+        if (mountedVid) {
+          mountedVid.play().catch(() => {});
+        }
+      }
+    });
+  }
+
   // --- Initialize on DOM Ready ---
   document.addEventListener('DOMContentLoaded', () => {
     initZipperIntro();
     initEvents();
     initProductCards();
     initCollectionSort();
+    initSmartVideos();
     const pdpGallery = initPdpGallery();
     initProductOptions(pdpGallery);
     initPredictiveSearch();

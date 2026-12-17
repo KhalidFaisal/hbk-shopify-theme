@@ -55,8 +55,13 @@
 
       <!-- Story Visual Column -->
       <div class="hbk-story__visual">
-        <div class="hbk-story__frame">
-          {% if story_img != blank %}
+        <div class="hbk-story__frame js-video-container">
+          {% if section.settings.video != blank %}
+            {{ section.settings.video | video_tag: image_size: '1000x', autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', class: 'hbk-story__img hbk-story__video js-hbk-ambient-video' }}
+            {% if section.settings.show_mute_toggle != false %}
+              {% render 'video-mute-btn' %}
+            {% endif %}
+          {% elsif story_img != blank %}
             <img 
               src="{{ story_img | image_url: width: 1200 }}" 
               srcset="{{ story_img | image_url: width: 480 }} 480w, {{ story_img | image_url: width: 800 }} 800w, {{ story_img | image_url: width: 1200 }} 1200w"
@@ -110,6 +115,18 @@
       "type": "image_picker",
       "id": "image",
       "label": "Story Image (blank uses store collection photo)"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Story video (optional)",
+      "info": "Replaces the story photo with a muted looping video."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mute_toggle",
+      "label": "Show video sound toggle",
+      "default": true
     },
     {
       "type": "text",

@@ -7,16 +7,34 @@
 {%- assign desktop_img = section.settings.image -%}
 {%- assign mobile_img = section.settings.mobile_image | default: desktop_img -%}
 {%- assign primary_img = desktop_img | default: mobile_img -%}
+{%- assign desktop_vid = section.settings.desktop_video -%}
+{%- assign mobile_vid = section.settings.mobile_video -%}
+{%- assign has_video = false -%}
+{%- if desktop_vid != blank or mobile_vid != blank -%}
+  {%- assign has_video = true -%}
+{%- endif -%}
 
 {%- assign is_minimal_cover = false -%}
 {%- if section.settings.badge_text == blank and section.settings.heading == blank and section.settings.subheading == blank and section.settings.show_countdown != true -%}
   {%- assign is_minimal_cover = true -%}
 {%- endif -%}
 
-<section class="hbk-hero{% if is_minimal_cover %} hbk-hero--minimal{% endif %}{% if primary_img != blank %} hbk-hero--has-image{% endif %}" id="HbkHero">
-  <!-- Responsive Hero Cover Media (Desktop + Mobile) -->
-  <div class="hbk-hero__bg">
-    {% if primary_img != blank %}
+<section class="hbk-hero{% if is_minimal_cover %} hbk-hero--minimal{% endif %}{% if primary_img != blank or has_video %} hbk-hero--has-image{% endif %}{% if has_video %} hbk-hero--has-video{% endif %}" id="HbkHero">
+  <!-- Responsive Hero Cover Media (Video or Desktop + Mobile Images) -->
+  <div class="hbk-hero__bg js-video-container">
+    {% if has_video %}
+      {% if desktop_vid != blank and mobile_vid != blank %}
+        {{ desktop_vid | video_tag: image_size: '1600x', autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', class: 'hbk-hero__video hbk-hero__video--desktop js-hbk-ambient-video' }}
+        {{ mobile_vid | video_tag: image_size: '900x', autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', class: 'hbk-hero__video hbk-hero__video--mobile js-hbk-ambient-video' }}
+      {% elsif desktop_vid != blank %}
+        {{ desktop_vid | video_tag: image_size: '1600x', autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', class: 'hbk-hero__video js-hbk-ambient-video' }}
+      {% else %}
+        {{ mobile_vid | video_tag: image_size: '1200x', autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', class: 'hbk-hero__video js-hbk-ambient-video' }}
+      {% endif %}
+      {% if section.settings.show_mute_toggle %}
+        {% render 'video-mute-btn', extra_class: 'hbk-video-mute-btn--hero' %}
+      {% endif %}
+    {% elsif primary_img != blank %}
       <picture class="hbk-hero__picture">
         {% if mobile_img != blank %}
           <source
@@ -122,6 +140,24 @@
       "id": "mobile_image",
       "label": "Mobile Image (e.g. 800x1200 or square)",
       "info": "Optional — falls back to Desktop Image if left blank."
+    },
+    {
+      "type": "video",
+      "id": "desktop_video",
+      "label": "Desktop background video",
+      "info": "Optional Shopify-hosted MP4/MOV. Plays muted on loop and pauses off-screen."
+    },
+    {
+      "type": "video",
+      "id": "mobile_video",
+      "label": "Mobile background video",
+      "info": "Optional vertical/square video for phones (falls back to Desktop Video if blank)."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mute_toggle",
+      "label": "Show video sound toggle",
+      "default": true
     },
     {
       "type": "text",

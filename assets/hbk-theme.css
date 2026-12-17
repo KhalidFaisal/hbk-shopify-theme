@@ -5431,6 +5431,268 @@ html.hbk-intro-locked body {
   gap: 10px;
 }
 
+/* ==========================================================================
+   SITE-WIDE NATIVE VIDEO SUPPORT (HERO, PDP GALLERY, LOOKBOOK, SHOWCASE)
+   ========================================================================== */
+.hbk-hero__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hbk-hero__video--mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .hbk-hero__video--desktop {
+    display: none;
+  }
+
+  .hbk-hero__video--mobile {
+    display: block;
+  }
+}
+
+.hbk-story__video,
+.hbk-ugc__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hbk-ugc__media-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* Mute / Unmute Toggle Button (Flat Dark Glass, Zero Neon Glow) */
+.hbk-video-mute-btn {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 6;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(12, 12, 14, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.hbk-video-mute-btn--hero {
+  bottom: 20px;
+  right: 20px;
+}
+
+.hbk-video-mute-btn--sm {
+  width: 30px;
+  height: 30px;
+  bottom: 10px;
+  right: 10px;
+}
+
+.hbk-video-mute-btn--sm svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hbk-video-mute-icon--on {
+  display: none;
+}
+
+.hbk-video-mute-btn.is-unmuted {
+  background: var(--hbk-red);
+  border-color: var(--hbk-red);
+}
+
+.hbk-video-mute-btn.is-unmuted .hbk-video-mute-icon--off {
+  display: none;
+}
+
+.hbk-video-mute-btn.is-unmuted .hbk-video-mute-icon--on {
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hbk-video-mute-btn:hover {
+    background: var(--hbk-red);
+    border-color: var(--hbk-red);
+  }
+}
+
+.hbk-video-mute-btn:active {
+  transform: scale(0.94);
+}
+
+/* Product Page Gallery Video Stage & Video Thumbnails */
+.hbk-pdp__main-img[hidden],
+.hbk-pdp__video-stage[hidden] {
+  display: none;
+}
+
+.hbk-pdp__video-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+}
+
+.hbk-pdp__video,
+.hbk-pdp__iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+
+.hbk-pdp__video {
+  object-fit: cover;
+}
+
+.hbk-pdp__thumb-btn--video {
+  position: relative;
+}
+
+.hbk-pdp__thumb-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(12, 12, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hbk-pdp__thumb-play svg {
+  margin-left: 2px;
+}
+
+/* Reusable Video Showcase Section */
+.hbk-video-frame {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--hbk-surface);
+  border: 1px solid var(--hbk-border);
+}
+
+.hbk-video-frame__media,
+.hbk-video-frame__iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.hbk-video-frame__media {
+  object-fit: cover;
+}
+
+.hbk-video-poster {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #0E0E12;
+  cursor: pointer;
+  display: block;
+}
+
+.hbk-video-poster__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease, opacity 0.25s ease;
+}
+
+.hbk-video-poster__blank {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #141418 0%, #0C0C0E 100%);
+}
+
+.hbk-video-play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(12, 12, 14, 0.84);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.hbk-video-play-btn svg {
+  margin-left: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hbk-video-poster:hover .hbk-video-poster__img {
+    transform: scale(1.03);
+  }
+
+  .hbk-video-poster:hover .hbk-video-play-btn {
+    background: var(--hbk-red);
+    border-color: var(--hbk-red);
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+.hbk-video-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--hbk-text-dim);
+}
+
+@media (max-width: 768px) {
+  .hbk-video-play-btn {
+    width: 54px;
+    height: 54px;
+  }
+
+  .hbk-video-play-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
 
 
 

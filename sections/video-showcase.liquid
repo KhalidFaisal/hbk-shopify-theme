@@ -1,0 +1,221 @@
+{% comment %}
+  Reusable Video Showcase / Campaign Section
+  Add anywhere in Theme Editor (Homepage, Pages, Product Pages).
+  Supports Shopify-hosted MP4/MOV videos and YouTube/Vimeo embeds,
+  with muted viewport-aware autoplay loop OR click-to-play poster mode.
+{% endcomment %}
+
+{%- assign shopify_vid = section.settings.video -%}
+{%- assign ext_vid = section.settings.video_url -%}
+{%- assign poster_img = section.settings.cover_image | default: shopify_vid.preview_image -%}
+{%- assign play_mode = section.settings.playback_mode | default: 'autoplay' -%}
+{%- assign aspect = section.settings.aspect_ratio | default: '16 / 9' -%}
+
+<section class="hbk-section hbk-video-section" id="HbkVideoSection-{{ section.id }}">
+  <div class="hbk-container">
+    {% if section.settings.tag != blank or section.settings.heading != blank or section.settings.subtitle != blank %}
+      <div class="hbk-section-header hbk-flex-between">
+        <div>
+          {% if section.settings.tag != blank %}
+            <div class="hbk-section-tag">{{ section.settings.tag | escape }}</div>
+          {% endif %}
+          {% if section.settings.heading != blank %}
+            <h2 class="hbk-section-title">{{ section.settings.heading | escape }}</h2>
+          {% endif %}
+          {% if section.settings.subtitle != blank %}
+            <p class="hbk-section-sub">{{ section.settings.subtitle | escape }}</p>
+          {% endif %}
+        </div>
+        {% if section.settings.button_text != blank and section.settings.button_link != blank %}
+          <a href="{{ section.settings.button_link }}" class="hbk-btn hbk-btn--outline">
+            {{ section.settings.button_text | escape }} &rarr;
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div
+      class="hbk-video-frame js-video-container"
+      style="aspect-ratio: {{ aspect }};"
+    >
+      {% if shopify_vid != blank and play_mode == 'autoplay' %}
+        {{ shopify_vid | video_tag: image_size: '1600x', autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', class: 'hbk-video-frame__media js-hbk-ambient-video' }}
+        {% if section.settings.show_mute_toggle != false %}
+          {% render 'video-mute-btn' %}
+        {% endif %}
+
+      {% elsif shopify_vid != blank or ext_vid != blank %}
+        <!-- Click-to-Play Facade (Zero Video Payload Until Tapped) -->
+        <button
+          type="button"
+          class="hbk-video-poster js-video-facade"
+          aria-label="Play {{ section.settings.heading | default: 'video' | escape }}"
+        >
+          {% if poster_img != blank %}
+            <img
+              src="{{ poster_img | image_url: width: 1400 }}"
+              srcset="{{ poster_img | image_url: width: 600 }} 600w, {{ poster_img | image_url: width: 1000 }} 1000w, {{ poster_img | image_url: width: 1400 }} 1400w"
+              sizes="(max-width: 992px) 100vw, 1280px"
+              alt="{{ poster_img.alt | default: section.settings.heading | default: shop.name | escape }}"
+              class="hbk-video-poster__img"
+              width="{{ poster_img.width | default: 1400 }}"
+              height="{{ poster_img.height | default: 788 }}"
+              loading="lazy"
+            >
+          {% elsif ext_vid.type == 'youtube' %}
+            <img
+              src="https://img.youtube.com/vi/{{ ext_vid.id }}/maxresdefault.jpg"
+              alt="{{ section.settings.heading | default: shop.name | escape }}"
+              class="hbk-video-poster__img"
+              width="1280"
+              height="720"
+              loading="lazy"
+            >
+          {% else %}
+            <div class="hbk-video-poster__blank"></div>
+          {% endif %}
+          <span class="hbk-video-play-btn" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+          </span>
+        </button>
+
+        <template class="js-video-facade-template">
+          {% if shopify_vid != blank %}
+            {{ shopify_vid | video_tag: image_size: '1600x', autoplay: true, loop: true, muted: false, controls: true, playsinline: true, class: 'hbk-video-frame__media' }}
+          {% elsif ext_vid.type == 'youtube' %}
+            <iframe
+              src="https://www.youtube.com/embed/{{ ext_vid.id }}?autoplay=1&rel=0&playsinline=1"
+              class="hbk-video-frame__iframe"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowfullscreen
+              title="{{ section.settings.heading | default: shop.name | escape }}"
+            ></iframe>
+          {% elsif ext_vid.type == 'vimeo' %}
+            <iframe
+              src="https://player.vimeo.com/video/{{ ext_vid.id }}?autoplay=1&dnt=1"
+              class="hbk-video-frame__iframe"
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowfullscreen
+              title="{{ section.settings.heading | default: shop.name | escape }}"
+            ></iframe>
+          {% endif %}
+        </template>
+
+      {% else %}
+        <div class="hbk-video-empty">
+          <span>SELECT A VIDEO IN THEME EDITOR</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Video Showcase",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Eyebrow tag",
+      "default": "CAMPAIGN // LOOKBOOK"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "THE HBK MOTION"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subheading"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Shopify-hosted video",
+      "info": "Upload an MP4/MOV in Shopify Files for fast muted autoplay or click-to-play."
+    },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "label": "YouTube or Vimeo URL",
+      "accept": [
+        "youtube",
+        "vimeo"
+      ],
+      "info": "Used if no Shopify-hosted video is selected above."
+    },
+    {
+      "type": "image_picker",
+      "id": "cover_image",
+      "label": "Custom poster image",
+      "info": "Shown before playback in Click-to-Play mode."
+    },
+    {
+      "type": "select",
+      "id": "playback_mode",
+      "label": "Playback mode",
+      "default": "autoplay",
+      "options": [
+        {
+          "value": "autoplay",
+          "label": "Autoplay muted loop (Shopify video)"
+        },
+        {
+          "value": "click",
+          "label": "Click to play with sound"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "Aspect ratio",
+      "default": "16 / 9",
+      "options": [
+        {
+          "value": "16 / 9",
+          "label": "16:9 Widescreen"
+        },
+        {
+          "value": "21 / 9",
+          "label": "21:9 Cinema"
+        },
+        {
+          "value": "4 / 5",
+          "label": "4:5 Vertical Reel"
+        },
+        {
+          "value": "1 / 1",
+          "label": "1:1 Square"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mute_toggle",
+      "label": "Show sound toggle button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video Showcase"
+    }
+  ]
+}
+{% endschema %}

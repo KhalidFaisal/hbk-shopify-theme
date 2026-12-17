@@ -200,6 +200,10 @@
         data-active-color="{{ active_pdp_color | escape }}"
         tabindex="0"
       >
+        {%- assign initial_is_video = false -%}
+        {%- if initial_media and initial_media.media_type == 'video' or initial_media.media_type == 'external_video' -%}
+          {%- assign initial_is_video = true -%}
+        {%- endif -%}
         <div class="hbk-pdp__main-image-wrap" id="HbkPdpStage">
           {% if initial_media %}
             <img
@@ -213,14 +217,23 @@
               height="{{ initial_media.preview_image.height | default: 1200 }}"
               loading="eager"
               fetchpriority="high"
+              {% if initial_is_video %}hidden{% endif %}
             >
           {% endif %}
+
+          <div class="hbk-pdp__video-stage js-video-container" id="HbkPdpVideoStage" {% unless initial_is_video %}hidden{% endunless %}>
+            {% if initial_media and initial_media.media_type == 'video' %}
+              {{ initial_media | video_tag: image_size: '1000x', autoplay: true, loop: true, muted: true, controls: true, playsinline: true, class: 'hbk-pdp__video js-hbk-ambient-video' }}
+            {% elsif initial_media and initial_media.media_type == 'external_video' %}
+              {{ initial_media | external_video_tag: class: 'hbk-pdp__iframe', loading: 'lazy' }}
+            {% endif %}
+          </div>
 
           {% if product.media.size > 1 %}
             <button
               type="button"
               class="hbk-pdp__nav-btn hbk-pdp__nav-btn--prev js-pdp-gallery-prev"
-              aria-label="Previous image"
+              aria-label="Previous media"
               {% if initial_visible_count <= 1 %}hidden{% endif %}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -230,7 +243,7 @@
             <button
               type="button"
               class="hbk-pdp__nav-btn hbk-pdp__nav-btn--next js-pdp-gallery-next"
-              aria-label="Next image"
+              aria-label="Next media"
               {% if initial_visible_count <= 1 %}hidden{% endif %}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -260,21 +273,46 @@
                   {%- assign is_thumb_visible = false -%}
                 {%- endif -%}
               {%- endif -%}
+              {%- assign is_video_thumb = false -%}
+              {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+                {%- assign is_video_thumb = true -%}
+              {%- endif -%}
               <button
                 type="button"
-                class="hbk-pdp__thumb-btn {% if initial_media != blank and media.id == initial_media.id %}active{% elsif initial_media == blank and forloop.first %}active{% endif %}"
+                class="hbk-pdp__thumb-btn{% if is_video_thumb %} hbk-pdp__thumb-btn--video{% endif %} {% if initial_media != blank and media.id == initial_media.id %}active{% elsif initial_media == blank and forloop.first %}active{% endif %}"
                 data-media-id="{{ media.id }}"
+                data-media-type="{{ media.media_type }}"
                 data-media-color="{{ m_group | escape }}"
                 data-img-src="{{ media | image_url: width: 1000 }}"
                 data-img-alt="{{ media.alt | default: product.title | escape }}"
-                aria-label="View image {{ forloop.index }} of {{ product.title | escape }}"
+                aria-label="View {% if is_video_thumb %}video{% else %}image{% endif %} {{ forloop.index }} of {{ product.title | escape }}"
                 {% unless is_thumb_visible %}hidden{% endunless %}
               >
                 <img src="{{ media | image_url: width: 180 }}" alt="{{ media.alt | default: product.title | escape }}" width="72" height="90" loading="lazy">
+                {% if is_video_thumb %}
+                  <span class="hbk-pdp__thumb-play" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                    </svg>
+                  </span>
+                {% endif %}
               </button>
             {% endfor %}
           </div>
         {% endif %}
+
+        <!-- Lazy-Mounted Video Templates for Product Gallery (Zero Load Until Selected) -->
+        {% for media in product.media %}
+          {% if media.media_type == 'video' %}
+            <template class="js-pdp-media-template" data-media-id="{{ media.id }}">
+              {{ media | video_tag: image_size: '1000x', autoplay: true, loop: true, muted: true, controls: true, playsinline: true, class: 'hbk-pdp__video js-hbk-ambient-video' }}
+            </template>
+          {% elsif media.media_type == 'external_video' %}
+            <template class="js-pdp-media-template" data-media-id="{{ media.id }}">
+              {{ media | external_video_tag: class: 'hbk-pdp__iframe', loading: 'lazy' }}
+            </template>
+          {% endif %}
+        {% endfor %}
       </div>
 
       <!-- Right Column: Product Buy Box -->

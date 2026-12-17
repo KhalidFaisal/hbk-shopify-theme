@@ -28,21 +28,28 @@
       {% if section.blocks.size > 0 %}
         {% for block in section.blocks %}
           <article class="hbk-ugc__post" {{ block.shopify_attributes }}>
-            <a href="{{ block.settings.post_url | default: ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__media">
-              {% if block.settings.image != blank %}
-                <img
-                  src="{{ block.settings.image | image_url: width: 900 }}"
-                  srcset="{{ block.settings.image | image_url: width: 360 }} 360w, {{ block.settings.image | image_url: width: 600 }} 600w, {{ block.settings.image | image_url: width: 900 }} 900w"
-                  sizes="(max-width: 768px) 50vw, 33vw"
-                  alt="{{ block.settings.image.alt | default: block.settings.handle | default: shop.name | escape }}"
-                  class="hbk-ugc__img"
-                  loading="lazy"
-                  width="900"
-                  height="1125"
-                >
+            <div class="hbk-ugc__media js-video-container">
+              <a href="{{ block.settings.post_url | default: ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__media-link">
+                {% if block.settings.video != blank %}
+                  {{ block.settings.video | video_tag: image_size: '720x', autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', class: 'hbk-ugc__img hbk-ugc__video js-hbk-ambient-video' }}
+                {% elsif block.settings.image != blank %}
+                  <img
+                    src="{{ block.settings.image | image_url: width: 900 }}"
+                    srcset="{{ block.settings.image | image_url: width: 360 }} 360w, {{ block.settings.image | image_url: width: 600 }} 600w, {{ block.settings.image | image_url: width: 900 }} 900w"
+                    sizes="(max-width: 768px) 50vw, 33vw"
+                    alt="{{ block.settings.image.alt | default: block.settings.handle | default: shop.name | escape }}"
+                    class="hbk-ugc__img"
+                    loading="lazy"
+                    width="900"
+                    height="1125"
+                  >
+                {% endif %}
+                <span class="hbk-ugc__ig-badge" aria-hidden="true">{% render 'icon-instagram' %}</span>
+              </a>
+              {% if block.settings.video != blank %}
+                {% render 'video-mute-btn', extra_class: 'hbk-video-mute-btn--sm' %}
               {% endif %}
-              <span class="hbk-ugc__ig-badge" aria-hidden="true">{% render 'icon-instagram' %}</span>
-            </a>
+            </div>
             <div class="hbk-ugc__meta">
               <div class="hbk-ugc__meta-top">
                 <a href="{{ block.settings.post_url | default: ig_url }}" target="_blank" rel="noopener" class="hbk-ugc__handle">@{{ block.settings.handle | remove: '@' | escape }}</a>
@@ -147,6 +154,12 @@
           "type": "image_picker",
           "id": "image",
           "label": "Post Photo"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Post video reel (optional)",
+          "info": "Overrides Post Photo with a muted looping video clip."
         },
         {
           "type": "text",

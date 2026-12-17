@@ -228,8 +228,11 @@
         </div>
 
         <div class="hbk-story__visual">
-          <div class="hbk-story__frame">
-            {% if about_img != blank %}
+          <div class="hbk-story__frame js-video-container">
+            {% if section.settings.about_video != blank %}
+              {{ section.settings.about_video | video_tag: image_size: '1000x', autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', class: 'hbk-story__img hbk-story__video js-hbk-ambient-video' }}
+              {% render 'video-mute-btn' %}
+            {% elsif about_img != blank %}
               <img
                 src="{{ about_img | image_url: width: 1000 }}"
                 srcset="{{ about_img | image_url: width: 480 }} 480w, {{ about_img | image_url: width: 800 }} 800w, {{ about_img | image_url: width: 1000 }} 1000w"
@@ -411,6 +414,12 @@
       "type": "image_picker",
       "id": "about_image",
       "label": "About Page Feature Image (defaults to collection image)"
+    },
+    {
+      "type": "video",
+      "id": "about_video",
+      "label": "About page video (optional)",
+      "info": "Replaces the About photo with a muted looping video."
     },
     {
       "type": "checkbox",
