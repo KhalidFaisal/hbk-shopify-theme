@@ -2957,10 +2957,14 @@ button {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .hbk-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 0;
   color: var(--hbk-text-muted);
   font-size: 0.88rem;
 }
@@ -6500,8 +6504,7 @@ html.hbk-intro-locked body {
    ========================================================================== */
 .hbk-promo,
 .hbk-story,
-.hbk-ugc,
-.hbk-footer {
+.hbk-ugc {
   content-visibility: auto;
   contain-intrinsic-size: auto 560px;
 }

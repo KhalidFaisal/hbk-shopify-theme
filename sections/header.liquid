@@ -138,9 +138,10 @@
         </a>
       {% endif %}
 
-      <button type="button" class="hbk-icon-btn hbk-cart-trigger js-toggle-cart" aria-label="Open cart drawer" id="HbkCartBtn">
+      <button type="button" class="hbk-icon-btn hbk-cart-trigger js-toggle-cart" id="HbkCartBtn">
+        <span class="visually-hidden">Open cart drawer</span>
         {% render 'icon-cart' %}
-        <span class="hbk-cart-badge" id="HbkCartCount" aria-hidden="true">{{ cart.item_count | default: 0 }}</span>
+        <span class="hbk-cart-badge" id="HbkCartCount">{{ cart.item_count | default: 0 }}</span>
       </button>
     </div>
   </div>
