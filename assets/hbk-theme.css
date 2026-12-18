@@ -6497,14 +6497,3 @@ html.hbk-intro-locked body {
     right: 8px;
   }
 }
-
-
-/* ==========================================================================
-   BELOW-THE-FOLD RENDERING OPTIMIZATION (CONTENT-VISIBILITY)
-   ========================================================================== */
-.hbk-promo,
-.hbk-story,
-.hbk-ugc {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 560px;
-}
