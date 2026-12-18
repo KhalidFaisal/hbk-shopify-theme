@@ -62,6 +62,12 @@
       <li class="hbk-breadcrumbs__item hbk-breadcrumbs__item--current" aria-current="page">
         {{ article.title | escape }}
       </li>
+
+    {%- elsif template.name == 'page' and page != blank -%}
+      <li class="hbk-breadcrumbs__sep" aria-hidden="true">/</li>
+      <li class="hbk-breadcrumbs__item hbk-breadcrumbs__item--current" aria-current="page">
+        {{ page.title | escape }}
+      </li>
     {%- endif -%}
   </ol>
 </nav>

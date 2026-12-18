@@ -1,17 +1,16 @@
 {% comment %}
-  Main Page Section
-  Renders Shopify Pages (/pages/events, /pages/order-tracking, /pages/about-us, /pages/contact-us, etc.)
-  Preserves all Shopify Admin page content ({{ page.content }}) and pulls settings/routes dynamically.
+  Main Page Section — Editorial Streetwear Architecture
+  Renders dedicated editorial layouts for About Us, Contact Us, Order Tracking,
+  Events (with Theme Editor event blocks), Size Chart, and Standard Shopify Pages.
+  Preserves all Shopify Admin page content ({{ page.content }}) cleanly.
 {% endcomment %}
 
 {%- assign page_handle = page.handle | downcase -%}
 {%- assign is_contact = false -%}
 {%- assign is_about = false -%}
 {%- assign is_tracking = false -%}
-{%- assign brand_name = settings.brand_name | default: shop.name | default: 'HEART BREAK KIDS' -%}
-{%- assign brand_loc = settings.brand_location | default: 'Long Island, New York' -%}
-{%- assign new_arrivals_url = collections['new-arrivals'].url | default: routes.all_products_collection_url -%}
-{%- assign about_img = section.settings.about_image | default: collections['hoodie-1'].featured_image | default: collections.all.products.first.featured_image -%}
+{%- assign is_events = false -%}
+{%- assign is_size_chart = false -%}
 
 {%- if page_handle == 'contact-us' or page_handle == 'contact' or template.suffix == 'contact' -%}
   {%- assign is_contact = true -%}
@@ -19,39 +18,84 @@
   {%- assign is_about = true -%}
 {%- elsif page_handle contains 'track' -%}
   {%- assign is_tracking = true -%}
+{%- elsif page_handle contains 'event' -%}
+  {%- assign is_events = true -%}
+{%- elsif page_handle == 'size-chart' or page_handle contains 'size-guide' or page_handle contains 'sizing' -%}
+  {%- assign is_size_chart = true -%}
 {%- endif -%}
+
+{%- assign brand_name = settings.brand_name | default: shop.name | default: 'HEART BREAK KIDS' -%}
+{%- assign brand_loc = settings.brand_location | default: 'Long Island, New York' -%}
+{%- assign new_arrivals_url = collections['new-arrivals'].url | default: routes.all_products_collection_url -%}
+{%- assign about_img = section.settings.about_image | default: collections['hoodie-1'].featured_image | default: collections.all.products.first.featured_image -%}
 
 <section class="hbk-section hbk-page" id="HbkPageMain">
   <div class="hbk-container">
-    <!-- Page Header Banner -->
-    <div class="hbk-collection-banner hbk-page__banner">
-      <div class="hbk-section-tag">
+    {% render 'breadcrumbs' %}
+
+    <!-- Shared Editorial Streetwear Masthead -->
+    <header class="hbk-page-hero">
+      <div class="hbk-page-hero__main">
+        <div class="hbk-section-tag">
+          {%- if is_contact -%}
+            SUPPORT // {{ brand_loc | upcase | escape }}
+          {%- elsif is_about -%}
+            OUR ORIGINS // {{ brand_name | upcase | escape }}
+          {%- elsif is_tracking -%}
+            DISPATCH // LIVE ORDER STATUS
+          {%- elsif is_events -%}
+            COMMUNITY // POP-UPS &amp; LIVE DROPS
+          {%- elsif is_size_chart -%}
+            FIT GUIDE // GARMENT MEASUREMENTS
+          {%- elsif page_handle == 'contact-information' -%}
+            SUPPORT // CONTACT INFORMATION
+          {%- else -%}
+            {{ brand_name | upcase | escape }} // ARCHIVE
+          {%- endif -%}
+        </div>
+
+        <h1 class="hbk-page-hero__title">{{ page.title | default: brand_name | escape }}</h1>
+
         {%- if is_contact -%}
-          SUPPORT // {{ brand_loc | upcase | escape }}
+          <p class="hbk-page-hero__lead">{{ section.settings.contact_subtitle | default: 'Questions about sizing, drops, wholesale, or an existing order? Reach out to our crew directly.' | escape }}</p>
         {%- elsif is_about -%}
-          OUR ORIGINS // {{ brand_name | upcase | escape }}
+          <p class="hbk-page-hero__lead">{{ section.settings.about_subtitle | default: 'Independent New York streetwear founded in 2017. Heavyweight fleece, bold graphics, and limited-run drops engineered for the streets.' | escape }}</p>
         {%- elsif is_tracking -%}
-          DISPATCH // LIVE ORDER STATUS
-        {%- elsif page_handle contains 'event' -%}
-          COMMUNITY // POP-UPS &amp; LIVE DROPS
-        {%- elsif page_handle == 'contact-information' -%}
-          SUPPORT // CONTACT INFORMATION
-        {%- elsif page_handle == 'size-chart' -%}
-          FIT GUIDE // SIZING
-        {%- else -%}
-          {{ brand_name | upcase | escape }}
+          <p class="hbk-page-hero__lead">{{ section.settings.tracking_subtitle | default: 'Track your package in real time or sign into your account to view your complete order history.' | escape }}</p>
+        {%- elsif is_events -%}
+          <p class="hbk-page-hero__lead">{{ section.settings.events_subtitle | default: 'Pop-up shops, release parties, and Long Island community showcases. Pull up and experience limited drops in person.' | escape }}</p>
+        {%- elsif is_size_chart -%}
+          <p class="hbk-page-hero__lead">{{ section.settings.size_subtitle | default: 'Use the measurements below to dial in your exact fit across hoodies, crewnecks, sweatsuits, and tees.' | escape }}</p>
         {%- endif -%}
       </div>
-      <h1 class="hbk-collection-banner__title">{{ page.title | default: brand_name | escape }}</h1>
-      {%- if is_contact -%}
-        <p class="hbk-collection-banner__desc">{{ section.settings.contact_subtitle | default: 'Questions about sizing, drops, wholesale, or an existing order? Reach out to our crew directly.' | escape }}</p>
-      {%- elsif is_tracking -%}
-        <p class="hbk-collection-banner__desc">{{ section.settings.tracking_subtitle | default: 'Track your package in real time or sign into your account to view your complete order history.' | escape }}</p>
-      {%- endif -%}
-    </div>
+
+      <div class="hbk-page-hero__meta">
+        {%- if is_contact -%}
+          <span class="hbk-page-hero__meta-label">RESPONSE SLA</span>
+          <strong class="hbk-page-hero__meta-val">24&ndash;48 Business Hours</strong>
+        {%- elsif is_about -%}
+          <span class="hbk-page-hero__meta-label">ESTABLISHED</span>
+          <strong class="hbk-page-hero__meta-val">2017 &bull; {{ brand_loc | escape }}</strong>
+        {%- elsif is_tracking -%}
+          <span class="hbk-page-hero__meta-label">TOTAL DELIVERY WINDOW</span>
+          <strong class="hbk-page-hero__meta-val">8&ndash;12 Business Days</strong>
+        {%- elsif is_events -%}
+          <span class="hbk-page-hero__meta-label">LOCATION</span>
+          <strong class="hbk-page-hero__meta-val">{{ brand_loc | escape }} &amp; Pop-Ups</strong>
+        {%- elsif is_size_chart -%}
+          <span class="hbk-page-hero__meta-label">FIT PROFILE</span>
+          <strong class="hbk-page-hero__meta-val">Relaxed Streetwear &bull; True to Size</strong>
+        {%- else -%}
+          <span class="hbk-page-hero__meta-label">ORIGIN</span>
+          <strong class="hbk-page-hero__meta-val">{{ brand_loc | escape }}</strong>
+        {%- endif -%}
+      </div>
+    </header>
 
     {%- if is_contact -%}
-      <!-- CONTACT US PAGE LAYOUT -->
+      <!-- ================================================================
+           1. CONTACT US — EDITORIAL SPLIT + QUICK ANSWERS + TOPIC FORM
+           ================================================================ -->
       <div class="hbk-page__split">
         <div class="hbk-page__info-card">
           {% if page.content != blank %}
@@ -59,32 +103,60 @@
               {{ page.content }}
             </div>
           {% else %}
-            <h2 class="hbk-page__card-title">GET IN TOUCH</h2>
+            <h2 class="hbk-page__card-title">DIRECT CREW SUPPORT</h2>
             <p class="hbk-page__card-text">
-              Our {{ brand_loc | escape }} team responds to all customer inquiries within 24&ndash;48 business hours. For faster order help, please include your order number.
+              Our {{ brand_loc | escape }} team answers every inquiry in order received. Include your order number (e.g. #1001) for the fastest turnaround.
             </p>
           {% endif %}
 
           <div class="hbk-contact-meta">
-            <div class="hbk-contact-meta__item">
-              <span class="hbk-contact-meta__label">ORIGIN</span>
-              <strong>{{ brand_loc | escape }}</strong>
+            <div class="hbk-contact-meta__item hbk-contact-meta__item--icon">
+              <span class="hbk-contact-meta__icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </span>
+              <div>
+                <span class="hbk-contact-meta__label">RESPONSE TIME</span>
+                <strong>Within 24&ndash;48 business hours (Mon&ndash;Fri)</strong>
+              </div>
             </div>
+
+            <div class="hbk-contact-meta__item hbk-contact-meta__item--icon">
+              <span class="hbk-contact-meta__icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              </span>
+              <div>
+                <span class="hbk-contact-meta__label">HEADQUARTERS</span>
+                <strong>{{ brand_loc | escape }}</strong>
+              </div>
+            </div>
+
             {% if pages['order-tracking'] != blank %}
-              <div class="hbk-contact-meta__item">
-                <span class="hbk-contact-meta__label">ORDER STATUS</span>
-                <a href="{{ pages['order-tracking'].url }}" class="hbk-inline-link">Track Your Shipment &rarr;</a>
+              <div class="hbk-contact-meta__item hbk-contact-meta__item--icon">
+                <span class="hbk-contact-meta__icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                </span>
+                <div>
+                  <span class="hbk-contact-meta__label">ORDER STATUS</span>
+                  <a href="{{ pages['order-tracking'].url }}" class="hbk-inline-link">Track Your Shipment &rarr;</a>
+                </div>
               </div>
             {% endif %}
+
             {% if pages['size-chart'] != blank %}
-              <div class="hbk-contact-meta__item">
-                <span class="hbk-contact-meta__label">SIZING HELP</span>
-                <a href="{{ pages['size-chart'].url }}" class="hbk-inline-link">View Size Chart &rarr;</a>
+              <div class="hbk-contact-meta__item hbk-contact-meta__item--icon">
+                <span class="hbk-contact-meta__icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>
+                </span>
+                <div>
+                  <span class="hbk-contact-meta__label">SIZING HELP</span>
+                  <a href="{{ pages['size-chart'].url }}" class="hbk-inline-link">View Size Chart &rarr;</a>
+                </div>
               </div>
             {% endif %}
+
             {% if settings.social_instagram_url != blank or settings.social_tiktok_url != blank or settings.social_facebook_url != blank or settings.social_pinterest_url != blank %}
               <div class="hbk-contact-meta__item">
-                <span class="hbk-contact-meta__label">SOCIALS</span>
+                <span class="hbk-contact-meta__label">CONNECT WITH US</span>
                 <div class="hbk-footer__socials" style="margin-top:8px;">
                   {% if settings.social_instagram_url != blank %}
                     <a href="{{ settings.social_instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram" class="hbk-social-link hbk-social-link--instagram">
@@ -109,6 +181,38 @@
                 </div>
               </div>
             {% endif %}
+          </div>
+
+          <!-- Quick Answers Accordion -->
+          <div class="hbk-page-faq">
+            <h3 class="hbk-page-faq__heading">QUICK ANSWERS</h3>
+            <details class="hbk-page-faq__item">
+              <summary class="hbk-page-faq__q">
+                <span>How long does shipping take?</span>
+                <svg class="hbk-page-faq__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p class="hbk-page-faq__a">
+                Orders process in 3&ndash;5 business days (excluding pre-orders), followed by 5&ndash;7 business days in carrier transit &mdash; for an estimated 8&ndash;12 business days total delivery window.
+              </p>
+            </details>
+            <details class="hbk-page-faq__item">
+              <summary class="hbk-page-faq__q">
+                <span>What is your return policy?</span>
+                <svg class="hbk-page-faq__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p class="hbk-page-faq__a">
+                Unworn items with original tags may be returned within 30 days of delivery. Include your order number in the form to start a return or exchange.
+              </p>
+            </details>
+            <details class="hbk-page-faq__item">
+              <summary class="hbk-page-faq__q">
+                <span>How do HBK hoodies &amp; tees fit?</span>
+                <svg class="hbk-page-faq__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p class="hbk-page-faq__a">
+                Our heavyweight garments run true to size with a relaxed streetwear drape. Size up one size if you prefer an oversized boxy look.
+              </p>
+            </details>
           </div>
         </div>
 
@@ -154,15 +258,28 @@
               </div>
             </div>
 
-            <div class="hbk-form-group">
-              <label for="ContactFormOrder" class="hbk-form-label">ORDER NUMBER (OPTIONAL)</label>
-              <input
-                type="text"
-                id="ContactFormOrder"
-                name="contact[order_number]"
-                class="hbk-form-input"
-                placeholder="#1001"
-              >
+            <div class="hbk-form-row">
+              <div class="hbk-form-group">
+                <label for="ContactFormTopic" class="hbk-form-label">INQUIRY TOPIC</label>
+                <select id="ContactFormTopic" name="contact[topic]" class="hbk-form-input hbk-form-select">
+                  <option value="Order Support">Order Support</option>
+                  <option value="Sizing & Fit">Sizing &amp; Fit</option>
+                  <option value="Returns & Exchanges">Returns &amp; Exchanges</option>
+                  <option value="Events & Pop-Ups">Events &amp; Pop-Ups</option>
+                  <option value="Wholesale / Collabs">Wholesale / Collabs</option>
+                  <option value="General Inquiry">General Inquiry</option>
+                </select>
+              </div>
+              <div class="hbk-form-group">
+                <label for="ContactFormOrder" class="hbk-form-label">ORDER NUMBER (OPTIONAL)</label>
+                <input
+                  type="text"
+                  id="ContactFormOrder"
+                  name="contact[order_number]"
+                  class="hbk-form-input"
+                  placeholder="#1001"
+                >
+              </div>
             </div>
 
             <div class="hbk-form-group">
@@ -185,11 +302,13 @@
       </div>
 
     {%- elsif is_about -%}
-      <!-- ABOUT US PAGE LAYOUT -->
-      <div class="hbk-story__grid">
+      <!-- ================================================================
+           2. ABOUT US — EDITORIAL STORY + STICKY VISUAL + CRAFT PILLARS
+           ================================================================ -->
+      <div class="hbk-story__grid hbk-about-grid">
         <div class="hbk-story__narrative">
           {% if page.content != blank %}
-            <div class="hbk-page__rte">
+            <div class="hbk-page__rte hbk-page__rte--editorial">
               {{ page.content }}
             </div>
           {% else %}
@@ -204,8 +323,8 @@
             </div>
           {% endif %}
 
-          {% if section.settings.show_about_stats %}
-            <div class="hbk-story__stats">
+          {% if section.settings.show_about_stats != false %}
+            <div class="hbk-story__stats hbk-about-stats">
               <div class="hbk-stat">
                 <span class="hbk-stat__num">{{ section.settings.stat_1_num | default: '2017' | escape }}</span>
                 <span class="hbk-stat__label">{{ section.settings.stat_1_label | default: 'ESTABLISHED IN NY' | escape }}</span>
@@ -227,7 +346,7 @@
           </div>
         </div>
 
-        <div class="hbk-story__visual">
+        <div class="hbk-story__visual hbk-about-visual">
           <div class="hbk-story__frame js-video-container">
             {% if section.settings.about_video != blank %}
               {{ section.settings.about_video | video_tag: image_size: '1000x', autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', class: 'hbk-story__img hbk-story__video js-hbk-ambient-video' }}
@@ -242,16 +361,18 @@
                 width="{{ about_img.width | default: 1000 }}"
                 height="{{ about_img.height | default: 1200 }}"
                 loading="lazy"
+                decoding="async"
               >
             {% elsif settings.logo != blank %}
               <img
-                src="{{ settings.logo | image_url: width: 600 }}"
+                src="{{ settings.logo | image_url: width: 400 }}"
                 alt="{{ shop.name | escape }}"
                 class="hbk-story__img"
                 style="object-fit:contain;padding:64px;background:#111;"
-                width="600"
-                height="600"
+                width="256"
+                height="256"
                 loading="lazy"
+                decoding="async"
               >
             {% else %}
               <img
@@ -259,16 +380,17 @@
                 alt="{{ shop.name | escape }}"
                 class="hbk-story__img"
                 style="object-fit:contain;padding:64px;background:#111;"
-                width="600"
-                height="600"
+                width="256"
+                height="256"
                 loading="lazy"
+                decoding="async"
               >
             {% endif %}
             <div class="hbk-story__badge-float">
               {% if settings.logo != blank %}
-                <img src="{{ settings.logo | image_url: width: 104 }}" alt="{{ shop.name | escape }}" width="52" height="52">
+                <img src="{{ settings.logo | image_url: width: 104 }}" alt="" width="52" height="52" loading="lazy" decoding="async">
               {% else %}
-                <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="52" height="52">
+                <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="52" height="52" loading="lazy" decoding="async">
               {% endif %}
               <div>
                 <strong>AUTHENTIC {{ brand_name | upcase | escape }}</strong>
@@ -279,8 +401,69 @@
         </div>
       </div>
 
+      {% if section.settings.show_about_pillars != false %}
+        <!-- 3-Column Editorial Craftsmanship Pillars -->
+        <div class="hbk-page-pillars">
+          <div class="hbk-page-pillar">
+            <span class="hbk-page-pillar__num">01</span>
+            <h2 class="hbk-page-pillar__title">HEAVYWEIGHT FLEECE</h2>
+            <p class="hbk-page-pillar__desc">Structured heavyweight fabrics and custom zip-up silhouettes built to hold their drape drop after drop.</p>
+          </div>
+          <div class="hbk-page-pillar">
+            <span class="hbk-page-pillar__num">02</span>
+            <h2 class="hbk-page-pillar__title">LIMITED-RUN GRAPHICS</h2>
+            <p class="hbk-page-pillar__desc">Signature monster artwork, puff prints, and bold embroidery produced in tight batches &mdash; never mass-market filler.</p>
+          </div>
+          <div class="hbk-page-pillar">
+            <span class="hbk-page-pillar__num">03</span>
+            <h2 class="hbk-page-pillar__title">LONG ISLAND ROOTS</h2>
+            <p class="hbk-page-pillar__desc">100% independent since 2017. Built from the ground up with community pop-ups, local artists, and the #HBKLI family.</p>
+          </div>
+        </div>
+      {% endif %}
+
     {%- elsif is_tracking -%}
-      <!-- ORDER TRACKING PAGE LAYOUT (Single Unified Form) -->
+      <!-- ================================================================
+           3. ORDER TRACKING — 3-STAGE VISUAL TIMELINE + UNIFIED TRACKER
+           ================================================================ -->
+      <div class="hbk-track-timeline" aria-label="Order delivery stages">
+        <div class="hbk-track-step">
+          <div class="hbk-track-step__head">
+            <span class="hbk-track-step__num">01</span>
+            <span class="hbk-track-step__icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </span>
+          </div>
+          <h2 class="hbk-track-step__title">PROCESSING</h2>
+          <p class="hbk-track-step__val">{{ section.settings.processing_time | default: '3–5 Business Days (Excl. Pre-Orders)' | escape }}</p>
+          <p class="hbk-track-step__note">Quality check, packing, and shipping label creation at our NY studio.</p>
+        </div>
+
+        <div class="hbk-track-step">
+          <div class="hbk-track-step__head">
+            <span class="hbk-track-step__num">02</span>
+            <span class="hbk-track-step__icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+            </span>
+          </div>
+          <h2 class="hbk-track-step__title">SHIPPING TRANSIT</h2>
+          <p class="hbk-track-step__val">{{ section.settings.shipping_transit | default: '5–7 Business Days Transit' | escape }}</p>
+          <p class="hbk-track-step__note">{{ section.settings.carrier_note | default: 'Allow 24 hrs after dispatch for first carrier scan.' | escape }}</p>
+        </div>
+
+        <div class="hbk-track-step">
+          <div class="hbk-track-step__head">
+            <span class="hbk-track-step__num">03</span>
+            <span class="hbk-track-step__icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </span>
+          </div>
+          <h2 class="hbk-track-step__title">DELIVERED</h2>
+          <p class="hbk-track-step__val">8&ndash;12 Business Days Total</p>
+          <p class="hbk-track-step__note">Your 30-day return window starts on the day your order arrives.</p>
+        </div>
+      </div>
+
       {%- assign has_embedded_tracker = false -%}
       {%- if page.content contains '<input' or page.content contains '<form' or page.content contains '<iframe' or page.content contains 'YQNum' -%}
         {%- assign has_embedded_tracker = true -%}
@@ -325,76 +508,259 @@
 
         <div class="hbk-page__info-card">
           <span class="hbk-tag hbk-tag--drop" style="margin-bottom: 14px;">ACCOUNT ORDERS</span>
-          <h2 class="hbk-page__card-title">LOOKING FOR YOUR ORDER NUMBER?</h2>
+          <h2 class="hbk-page__card-title">CAN&rsquo;T FIND YOUR TRACKING NUMBER?</h2>
           <p class="hbk-page__card-text">
-            Sign in to your customer account to see all past orders, fulfillment statuses, and tracking links in one place.
+            Sign in with a one-time email code to see every past order, fulfillment status, and live carrier link in one dashboard.
           </p>
-          <div class="hbk-page__cta-row" style="margin-top: 24px;">
+          <div class="hbk-page__cta-row" style="margin-top: 20px;">
             {% if shop.customer_accounts_enabled %}
               <a href="{{ routes.account_url }}" class="hbk-btn hbk-btn--outline">VIEW ACCOUNT ORDERS &rarr;</a>
             {% endif %}
             {% if pages['contact-us'] != blank %}
-              <a href="{{ pages['contact-us'].url }}" class="hbk-btn hbk-btn--glass">NEED HELP? CONTACT US</a>
+              <a href="{{ pages['contact-us'].url }}" class="hbk-btn hbk-btn--glass">CONTACT SUPPORT</a>
             {% endif %}
           </div>
-          <div class="hbk-contact-meta" style="margin-top: 28px;">
-            <div class="hbk-contact-meta__item">
-              <span class="hbk-contact-meta__label">STAGE 1: PROCESSING TIME</span>
-              <strong>{{ section.settings.processing_time | default: '3–5 Business Days (Excl. Pre-Orders)' | escape }}</strong>
-            </div>
-            <div class="hbk-contact-meta__item">
-              <span class="hbk-contact-meta__label">STAGE 2: SHIPPING TRANSIT &amp; TOTAL DELIVERY</span>
-              <strong>{{ section.settings.shipping_transit | default: '5–7 Business Days Transit (8–12 Business Days Total)' | escape }}</strong>
-            </div>
-            <div class="hbk-contact-meta__item">
-              <span class="hbk-contact-meta__label">CARRIER UPDATES</span>
-              <strong>{{ section.settings.carrier_note | default: 'Allow 24 hrs after dispatch for first scan' | escape }}</strong>
-            </div>
+
+          <div class="hbk-page-faq">
+            <h3 class="hbk-page-faq__heading">TRACKING HELP</h3>
+            <details class="hbk-page-faq__item">
+              <summary class="hbk-page-faq__q">
+                <span>Why does my label say &ldquo;Pre-Transit&rdquo;?</span>
+                <svg class="hbk-page-faq__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p class="hbk-page-faq__a">
+                Carriers can take up to 24 hours after dispatch to log the first origin scan. Check back shortly for live movement updates.
+              </p>
+            </details>
+            <details class="hbk-page-faq__item">
+              <summary class="hbk-page-faq__q">
+                <span>What about pre-order items?</span>
+                <svg class="hbk-page-faq__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p class="hbk-page-faq__a">
+                Pre-order drops ship on the date listed on the product page. You&rsquo;ll receive an automatic tracking email as soon as your package dispatches.
+              </p>
+            </details>
           </div>
         </div>
       </div>
 
-    {%- else -%}
-      <!-- SHOPIFY PAGE CONTENT (/pages/events, /pages/contact-information, and all standard Shopify pages) -->
+    {%- elsif is_events -%}
+      <!-- ================================================================
+           4. EVENTS — THEME EDITOR EVENT CARDS + EDITORIAL POP-UP TEASER
+           ================================================================ -->
       {% if page.content != blank %}
-        <div class="hbk-page__card hbk-page__rte hbk-page__card--centered">
+        <div class="hbk-page-prose hbk-page__rte" style="margin-bottom: 40px;">
           {{ page.content }}
         </div>
-      {% elsif page_handle contains 'event' %}
-        <div class="hbk-page__card hbk-page__card--centered" style="text-align: center;">
-          {% if settings.logo != blank %}
-            <img src="{{ settings.logo | image_url: width: 176 }}" alt="{{ shop.name | escape }} Events" width="88" height="88" style="margin: 0 auto 20px;">
-          {% else %}
-            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }} Events" width="88" height="88" style="margin: 0 auto 20px;">
-          {% endif %}
-          <span class="hbk-tag hbk-tag--lime" style="margin-bottom: 14px;">{{ brand_loc | upcase | escape }}</span>
-          <h2 class="hbk-page__card-title">STAY TUNED FOR THE NEXT EVENT</h2>
-          <p class="hbk-page__card-text" style="max-width: 560px; margin: 0 auto 26px;">
-            New pop-up shops, community showcases, and drop parties are on the way. Follow us on social media for early event announcements and secret locations.
-          </p>
-          <div class="hbk-page__cta-row" style="justify-content: center; margin-top: 0;">
-            <a href="{{ new_arrivals_url }}" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
-            {% if settings.social_instagram_url != blank %}
-              <a href="{{ settings.social_instagram_url }}" target="_blank" rel="noopener" class="hbk-btn hbk-btn--outline">FOLLOW ON INSTAGRAM</a>
+      {% endif %}
+
+      {% if section.blocks.size > 0 %}
+        <div class="hbk-events-grid">
+          {% for block in section.blocks %}
+            {% if block.type == 'event' %}
+              {%- assign ev_status = block.settings.status | default: 'upcoming' -%}
+              <article class="hbk-event-card" {{ block.shopify_attributes }}>
+                <div class="hbk-event-card__media">
+                  {% if block.settings.image != blank %}
+                    <img
+                      src="{{ block.settings.image | image_url: width: 900 }}"
+                      srcset="{{ block.settings.image | image_url: width: 420 }} 420w, {{ block.settings.image | image_url: width: 680 }} 680w, {{ block.settings.image | image_url: width: 900 }} 900w"
+                      sizes="(max-width: 768px) 100vw, 48vw"
+                      alt="{{ block.settings.image.alt | default: block.settings.title | escape }}"
+                      class="hbk-event-card__img"
+                      width="900"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                  {% else %}
+                    <div class="hbk-event-card__placeholder">
+                      {% if settings.logo != blank %}
+                        <img src="{{ settings.logo | image_url: width: 160 }}" alt="" width="72" height="72" loading="lazy" decoding="async">
+                      {% else %}
+                        <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="72" height="72" loading="lazy" decoding="async">
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                  <span class="hbk-event-card__status hbk-event-card__status--{{ ev_status }}">
+                    {%- if ev_status == 'live' -%}
+                      LIVE NOW
+                    {%- elsif ev_status == 'recap' -%}
+                      PAST RECAP
+                    {%- else -%}
+                      UPCOMING
+                    {%- endif -%}
+                  </span>
+                </div>
+
+                <div class="hbk-event-card__body">
+                  <div class="hbk-event-card__meta">
+                    {% if block.settings.date_label != blank %}
+                      <span>{{ block.settings.date_label | escape }}</span>
+                    {% endif %}
+                    {% if block.settings.location != blank %}
+                      <span>{{ block.settings.location | escape }}</span>
+                    {% endif %}
+                  </div>
+                  <h2 class="hbk-event-card__title">{{ block.settings.title | default: 'HBK POP-UP EVENT' | escape }}</h2>
+                  {% if block.settings.description != blank %}
+                    <p class="hbk-event-card__desc">{{ block.settings.description | escape }}</p>
+                  {% endif %}
+                  {% if block.settings.cta_url != blank %}
+                    <a href="{{ block.settings.cta_url }}" class="hbk-btn hbk-btn--outline hbk-event-card__cta">
+                      {{ block.settings.cta_label | default: 'RSVP / DETAILS' | escape }} &rarr;
+                    </a>
+                  {% endif %}
+                </div>
+              </article>
             {% endif %}
+          {% endfor %}
+        </div>
+      {% elsif page.content == blank %}
+        <div class="hbk-events-teaser">
+          <div class="hbk-events-teaser__inner">
+            {% if settings.logo != blank %}
+              <img src="{{ settings.logo | image_url: width: 160 }}" alt="" width="76" height="76" loading="lazy" decoding="async" class="hbk-events-teaser__logo">
+            {% else %}
+              <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="76" height="76" loading="lazy" decoding="async" class="hbk-events-teaser__logo">
+            {% endif %}
+            <span class="hbk-tag hbk-tag--lime">NEXT POP-UP LOADING</span>
+            <h2 class="hbk-events-teaser__title">STAY TUNED FOR THE NEXT #HBKLI EVENT</h2>
+            <p class="hbk-events-teaser__desc">
+              New Long Island pop-up shops, limited drop parties, and community showcases are in the works. Follow us on Instagram or join our list below for secret locations and early entry.
+            </p>
+            <div class="hbk-page__cta-row hbk-events-teaser__actions">
+              <a href="{{ new_arrivals_url }}" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
+              {% if settings.social_instagram_url != blank %}
+                <a href="{{ settings.social_instagram_url }}" target="_blank" rel="noopener" class="hbk-btn hbk-btn--outline">FOLLOW ON INSTAGRAM</a>
+              {% endif %}
+              <a href="#HbkSubscribe" class="hbk-btn hbk-btn--glass">GET EARLY ALERTS</a>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+    {%- elsif is_size_chart -%}
+      <!-- ================================================================
+           5. SIZE CHART — FIT HIGHLIGHTS + STYLED TABLE + HOW TO MEASURE
+           ================================================================ -->
+      <div class="hbk-size-highlights">
+        <div class="hbk-size-highlight">
+          <span class="hbk-size-highlight__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path></svg>
+          </span>
+          <div>
+            <span class="hbk-size-highlight__label">FIT PROFILE</span>
+            <strong>True to Size &bull; Relaxed Streetwear Cut</strong>
+          </div>
+        </div>
+
+        <div class="hbk-size-highlight">
+          <span class="hbk-size-highlight__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+          </span>
+          <div>
+            <span class="hbk-size-highlight__label">OVERSIZED LOOK</span>
+            <strong>Size Up 1 Size for a Boxier Drape</strong>
+          </div>
+        </div>
+
+        <div class="hbk-size-highlight">
+          <span class="hbk-size-highlight__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+          </span>
+          <div>
+            <span class="hbk-size-highlight__label">CARE GUIDE</span>
+            <strong>Wash Cold Inside-Out &bull; Hang Dry</strong>
+          </div>
+        </div>
+      </div>
+
+      {% if page.content != blank %}
+        <div class="hbk-size-page__table-wrap">
+          <div class="hbk-page__rte hbk-size-page__rte">
+            {{ page.content }}
           </div>
         </div>
       {% else %}
         <div class="hbk-page__card hbk-page__card--centered" style="text-align: center;">
-          {% if settings.logo != blank %}
-            <img src="{{ settings.logo | image_url: width: 160 }}" alt="{{ shop.name | escape }}" width="80" height="80" style="margin: 0 auto 18px;">
-          {% else %}
-            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="80" height="80" style="margin: 0 auto 18px;">
-          {% endif %}
-          <h2 class="hbk-page__card-title">COMING SOON</h2>
-          <p class="hbk-page__card-text" style="max-width: 520px; margin: 0 auto 24px;">
-            Details for this page are being updated. Explore our latest drops or reach out to our team if you need anything in the meantime.
+          <h2 class="hbk-page__card-title">FIT MEASUREMENTS</h2>
+          <p class="hbk-page__card-text" style="max-width: 540px; margin: 0 auto;">
+            All garments are cut true to US streetwear sizing. Need exact garment measurements for a specific drop? Reach out to our crew below.
           </p>
-          <div class="hbk-page__cta-row" style="justify-content: center; margin-top: 0;">
+        </div>
+      {% endif %}
+
+      <div class="hbk-page-pillars hbk-measure-grid">
+        <div class="hbk-page-pillar">
+          <span class="hbk-page-pillar__num">01</span>
+          <h2 class="hbk-page-pillar__title">CHEST (WIDTH)</h2>
+          <p class="hbk-page-pillar__desc">Lay your favorite hoodie or tee flat and measure straight across from armpit seam to armpit seam, 1 inch below the sleeve.</p>
+        </div>
+        <div class="hbk-page-pillar">
+          <span class="hbk-page-pillar__num">02</span>
+          <h2 class="hbk-page-pillar__title">BODY LENGTH</h2>
+          <p class="hbk-page-pillar__desc">Measure straight down from the highest point of the shoulder seam next to the collar down to the bottom ribbed hem.</p>
+        </div>
+        <div class="hbk-page-pillar">
+          <span class="hbk-page-pillar__num">03</span>
+          <h2 class="hbk-page-pillar__title">SLEEVE LENGTH</h2>
+          <p class="hbk-page-pillar__desc">Measure from the top outer shoulder seam along the outside edge of the sleeve down to the end of the cuff.</p>
+        </div>
+      </div>
+
+      <div class="hbk-page-bottom-bar">
+        <div>
+          <span class="hbk-page-hero__meta-label">STILL BETWEEN SIZES?</span>
+          <strong>Our crew can measure any piece in stock for you.</strong>
+        </div>
+        <div class="hbk-page__cta-row" style="margin-top: 0;">
+          {% if pages['contact-us'] != blank %}
+            <a href="{{ pages['contact-us'].url }}" class="hbk-btn hbk-btn--outline">ASK OUR CREW</a>
+          {% endif %}
+          <a href="{{ new_arrivals_url }}" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
+        </div>
+      </div>
+
+    {%- else -%}
+      <!-- ================================================================
+           6. STANDARD / CUSTOM SHOPIFY PAGES — EDITORIAL PROSE CANVAS
+           ================================================================ -->
+      {% if page.content != blank %}
+        <div class="hbk-page-prose hbk-page__rte">
+          {{ page.content }}
+        </div>
+        <div class="hbk-page-bottom-bar">
+          <div>
+            <span class="hbk-page-hero__meta-label">EXPLORE MORE</span>
+            <strong>Check out the latest limited-run drops or contact our team.</strong>
+          </div>
+          <div class="hbk-page__cta-row" style="margin-top: 0;">
             <a href="{{ new_arrivals_url }}" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
             {% if pages['contact-us'] != blank %}
               <a href="{{ pages['contact-us'].url }}" class="hbk-btn hbk-btn--outline">CONTACT US</a>
             {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <div class="hbk-events-teaser">
+          <div class="hbk-events-teaser__inner">
+            {% if settings.logo != blank %}
+              <img src="{{ settings.logo | image_url: width: 160 }}" alt="" width="76" height="76" loading="lazy" decoding="async" class="hbk-events-teaser__logo">
+            {% else %}
+              <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="76" height="76" loading="lazy" decoding="async" class="hbk-events-teaser__logo">
+            {% endif %}
+            <h2 class="hbk-events-teaser__title">COMING SOON</h2>
+            <p class="hbk-events-teaser__desc">
+              Details for this page are being updated. Explore our latest drops or reach out to our team if you need anything in the meantime.
+            </p>
+            <div class="hbk-page__cta-row hbk-events-teaser__actions">
+              <a href="{{ new_arrivals_url }}" class="hbk-btn hbk-btn--primary">SHOP NEW ARRIVALS &rarr;</a>
+              {% if pages['contact-us'] != blank %}
+                <a href="{{ pages['contact-us'].url }}" class="hbk-btn hbk-btn--outline">CONTACT US</a>
+              {% endif %}
+            </div>
           </div>
         </div>
       {% endif %}
@@ -411,9 +777,16 @@
       "content": "About Page Settings"
     },
     {
+      "type": "text",
+      "id": "about_subtitle",
+      "label": "About page subtitle",
+      "default": "Independent New York streetwear founded in 2017. Heavyweight fleece, bold graphics, and limited-run drops engineered for the streets."
+    },
+    {
       "type": "image_picker",
       "id": "about_image",
-      "label": "About Page Feature Image (defaults to collection image)"
+      "label": "About feature image",
+      "info": "Defaults to a store collection image if left blank."
     },
     {
       "type": "video",
@@ -424,43 +797,49 @@
     {
       "type": "checkbox",
       "id": "show_about_stats",
-      "label": "Show Brand Stats on About Page",
+      "label": "Show brand stats",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_about_pillars",
+      "label": "Show brand pillars strip",
       "default": true
     },
     {
       "type": "text",
       "id": "stat_1_num",
-      "label": "Stat 1 Number",
+      "label": "Stat 1 number",
       "default": "2017"
     },
     {
       "type": "text",
       "id": "stat_1_label",
-      "label": "Stat 1 Label",
+      "label": "Stat 1 label",
       "default": "ESTABLISHED IN NY"
     },
     {
       "type": "text",
       "id": "stat_2_num",
-      "label": "Stat 2 Number",
+      "label": "Stat 2 number",
       "default": "50K+"
     },
     {
       "type": "text",
       "id": "stat_2_label",
-      "label": "Stat 2 Label",
+      "label": "Stat 2 label",
       "default": "PIECES SHIPPED"
     },
     {
       "type": "text",
       "id": "stat_3_num",
-      "label": "Stat 3 Number",
+      "label": "Stat 3 number",
       "default": "100%"
     },
     {
       "type": "text",
       "id": "stat_3_label",
-      "label": "Stat 3 Label",
+      "label": "Stat 3 label",
       "default": "INDEPENDENT HUSTLE"
     },
     {
@@ -470,32 +849,106 @@
     {
       "type": "text",
       "id": "contact_subtitle",
-      "label": "Contact Page Subtitle",
+      "label": "Contact page subtitle",
       "default": "Questions about sizing, drops, wholesale, or an existing order? Reach out to our crew directly."
     },
     {
       "type": "text",
       "id": "tracking_subtitle",
-      "label": "Order Tracking Subtitle",
+      "label": "Order tracking subtitle",
       "default": "Track your package in real time or sign into your account to view your complete order history."
     },
     {
       "type": "text",
       "id": "processing_time",
-      "label": "Stage 1: Order Processing Time Note",
+      "label": "Stage 1: Processing time",
       "default": "3–5 Business Days (Excl. Pre-Orders)"
     },
     {
       "type": "text",
       "id": "shipping_transit",
-      "label": "Stage 2: Shipping Transit & Total Delivery Note",
-      "default": "5–7 Business Days Transit (8–12 Business Days Total)"
+      "label": "Stage 2: Shipping transit",
+      "default": "5–7 Business Days Transit"
     },
     {
       "type": "text",
       "id": "carrier_note",
-      "label": "Carrier Scan Note",
-      "default": "Allow 24 hrs after dispatch for first scan"
+      "label": "Carrier scan note",
+      "default": "Allow 24 hrs after dispatch for first carrier scan."
+    },
+    {
+      "type": "header",
+      "content": "Events & Size Chart"
+    },
+    {
+      "type": "text",
+      "id": "events_subtitle",
+      "label": "Events page subtitle",
+      "default": "Pop-up shops, release parties, and Long Island community showcases. Pull up and experience limited drops in person."
+    },
+    {
+      "type": "text",
+      "id": "size_subtitle",
+      "label": "Size chart subtitle",
+      "default": "Use the measurements below to dial in your exact fit across hoodies, crewnecks, sweatsuits, and tees."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "event",
+      "name": "Event Card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Event title",
+          "default": "HBK Long Island Pop-Up"
+        },
+        {
+          "type": "select",
+          "id": "status",
+          "label": "Event status",
+          "default": "upcoming",
+          "options": [
+            { "value": "upcoming", "label": "Upcoming" },
+            { "value": "live", "label": "Live Now" },
+            { "value": "recap", "label": "Past Recap" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "date_label",
+          "label": "Date & time",
+          "placeholder": "SAT, MAY 16 • 2PM–8PM"
+        },
+        {
+          "type": "text",
+          "id": "location",
+          "label": "Location",
+          "placeholder": "Long Island, NY"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Event photo"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "Button label",
+          "default": "RSVP / DETAILS"
+        },
+        {
+          "type": "url",
+          "id": "cta_url",
+          "label": "Button link"
+        }
+      ]
     }
   ]
 }
