@@ -1724,9 +1724,9 @@ button {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px;
-  margin-top: 0;
-  margin-left: -4px;
+  gap: 0;
+  margin-top: 1px;
+  margin-left: -5px;
 }
 
 .hbk-swatch-dot {
@@ -1736,7 +1736,8 @@ button {
   height: 24px;
   padding: 5px;
   box-sizing: border-box;
-  background-clip: content-box;
+  background-clip: content-box !important;
+  background-origin: content-box !important;
   flex-shrink: 0;
   border-radius: 50%;
   border: none;
@@ -1749,7 +1750,7 @@ button {
 .hbk-swatch-dot::after {
   content: '';
   position: absolute;
-  inset: 4px;
+  inset: 5px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.35);
   pointer-events: none;
@@ -1770,7 +1771,7 @@ button {
 
 .hbk-swatch-dot--active::after {
   border-color: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 0 1.5px var(--hbk-surface-card, #141418), 0 0 0 3px #FFFFFF;
+  box-shadow: 0 0 0 2px var(--hbk-surface-card, #141418), 0 0 0 3.5px #FFFFFF;
 }
 
 @media (max-width: 768px) {
@@ -1858,7 +1859,7 @@ button {
   }
 
   .hbk-swatch-dot::after {
-    inset: 4.5px;
+    inset: 5.5px;
   }
 }
 
