@@ -167,25 +167,6 @@
 {%- endif -%}
 
 {%- assign initial_media = current_variant.featured_media | default: first_color_media | default: product.featured_media -%}
-{%- assign initial_active_pos = 1 -%}
-{%- assign visible_cursor = 0 -%}
-{%- for media in product.media -%}
-  {%- assign key_prefix = '<<<' | append: media.id | append: ':::' -%}
-  {%- assign after_key = media_color_map | split: key_prefix | last -%}
-  {%- assign m_group = after_key | split: '>>>' | first -%}
-  {%- assign is_vis = true -%}
-  {%- if filter_gallery_by_color and initial_fallback_all == false and active_pdp_color != blank -%}
-    {%- if m_group != active_pdp_color and m_group != '__all__' -%}
-      {%- assign is_vis = false -%}
-    {%- endif -%}
-  {%- endif -%}
-  {%- if is_vis -%}
-    {%- assign visible_cursor = visible_cursor | plus: 1 -%}
-    {%- if initial_media != blank and media.id == initial_media.id -%}
-      {%- assign initial_active_pos = visible_cursor -%}
-    {%- endif -%}
-  {%- endif -%}
-{%- endfor -%}
 
 {%- assign zoom_enabled = true -%}
 {%- if section.settings.enable_image_zoom == false -%}
@@ -228,23 +209,6 @@
             >
           {% endif %}
 
-          {% if zoom_enabled and initial_media %}
-            <button
-              type="button"
-              class="hbk-pdp__zoom-btn js-pdp-zoom-open"
-              id="HbkPdpZoomBtn"
-              aria-label="Zoom product image"
-              {% if initial_is_video %}hidden{% endif %}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                <line x1="11" y1="8" x2="11" y2="14"></line>
-                <line x1="8" y1="11" x2="14" y2="11"></line>
-              </svg>
-            </button>
-          {% endif %}
-
           <div class="hbk-pdp__video-stage js-video-container" id="HbkPdpVideoStage" {% unless initial_is_video %}hidden{% endunless %}>
             {% if initial_media and initial_media.media_type == 'video' %}
               {{ initial_media | video_tag: image_size: '1000x', autoplay: true, loop: true, muted: true, controls: true, playsinline: true, class: 'hbk-pdp__video js-hbk-ambient-video' }}
@@ -260,7 +224,7 @@
               aria-label="Previous media"
               {% if initial_visible_count <= 1 %}hidden{% endif %}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="15 18 9 12 15 6"></polyline>
               </svg>
             </button>
@@ -270,18 +234,10 @@
               aria-label="Next media"
               {% if initial_visible_count <= 1 %}hidden{% endif %}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="9 18 15 12 9 6"></polyline>
               </svg>
             </button>
-            <div
-              class="hbk-pdp__counter"
-              id="HbkPdpGalleryCounter"
-              aria-live="polite"
-              {% if initial_visible_count <= 1 %}hidden{% endif %}
-            >
-              {{ initial_active_pos }} / {{ initial_visible_count }}
-            </div>
           {% endif %}
         </div>
 
@@ -739,7 +695,7 @@
       </div>
 
       <button type="button" class="hbk-lightbox__nav hbk-lightbox__nav--prev js-lightbox-prev" aria-label="Previous image">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
@@ -749,7 +705,7 @@
       </div>
 
       <button type="button" class="hbk-lightbox__nav hbk-lightbox__nav--next js-lightbox-next" aria-label="Next image">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="9 18 15 12 9 6"></polyline>
         </svg>
       </button>

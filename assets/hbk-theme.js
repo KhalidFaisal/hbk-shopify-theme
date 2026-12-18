@@ -1035,8 +1035,6 @@
     if (!galleryEl || !mainImg) return null;
 
     const thumbsWrap = document.getElementById('HbkPdpThumbs') || galleryEl.querySelector('.hbk-pdp__thumbs');
-    const counterEl = document.getElementById('HbkPdpGalleryCounter');
-    const zoomBtn = document.getElementById('HbkPdpZoomBtn');
     const prevBtn = galleryEl.querySelector('.js-pdp-gallery-prev');
     const nextBtn = galleryEl.querySelector('.js-pdp-gallery-next');
     const allThumbs = thumbsWrap ? Array.from(thumbsWrap.querySelectorAll('.hbk-pdp__thumb-btn')) : [];
@@ -1169,7 +1167,6 @@
       const hasMultiple = visibleCount > 1;
       if (prevBtn) prevBtn.hidden = !hasMultiple;
       if (nextBtn) nextBtn.hidden = !hasMultiple;
-      if (counterEl) counterEl.hidden = !hasMultiple;
       if (thumbsWrap) thumbsWrap.hidden = !hasMultiple;
     }
 
@@ -1214,7 +1211,6 @@
           videoStage.appendChild(tpl.content.cloneNode(true));
           mainImg.hidden = true;
           videoStage.hidden = false;
-          if (zoomBtn) zoomBtn.hidden = true;
           const mountedVid = videoStage.querySelector('video');
           if (mountedVid) {
             mountedVid.muted = true;
@@ -1223,7 +1219,6 @@
         } else {
           videoStage.hidden = true;
           mainImg.hidden = false;
-          if (zoomBtn) zoomBtn.hidden = false;
           setMainImage(thumb.dataset.imgSrc, thumb.dataset.imgAlt || thumb.querySelector('img')?.alt);
           if (thumb.dataset.zoomSrc) mainImg.dataset.zoomSrc = thumb.dataset.zoomSrc;
         }
@@ -1237,13 +1232,8 @@
           videoStage.hidden = true;
         }
         mainImg.hidden = false;
-        if (zoomBtn) zoomBtn.hidden = false;
         setMainImage(thumb.dataset.imgSrc, thumb.dataset.imgAlt || thumb.querySelector('img')?.alt);
         if (thumb.dataset.zoomSrc) mainImg.dataset.zoomSrc = thumb.dataset.zoomSrc;
-      }
-
-      if (counterEl && visible.length > 0) {
-        counterEl.textContent = `${(idx >= 0 ? idx : 0) + 1} / ${visible.length}`;
       }
 
       if (scrollIntoView && thumbsWrap && !thumbsWrap.hidden) {
@@ -1503,13 +1493,6 @@
     mainImg.addEventListener('click', () => {
       if (pdpGallery.wasJustSwiped()) return;
       openLightbox(mainImg);
-    });
-
-    galleryEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('.js-pdp-zoom-open');
-      if (!btn) return;
-      e.preventDefault();
-      openLightbox(btn);
     });
 
     lightbox.addEventListener('click', (e) => {

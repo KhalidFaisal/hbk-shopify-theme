@@ -52,7 +52,7 @@ html {
   font-size: 16px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
   max-width: 100%;
 }
@@ -65,7 +65,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
   max-width: 100%;
   position: relative;
@@ -91,7 +91,7 @@ body {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
@@ -3344,6 +3344,18 @@ button {
   max-width: 100%;
 }
 
+@media (min-width: 993px) {
+  .hbk-pdp__gallery {
+    position: sticky;
+    top: calc(var(--header-height, 80px) + 24px);
+    align-self: start;
+  }
+
+  .hbk-pdp__main-image-wrap {
+    max-height: calc(100vh - var(--header-height, 80px) - 132px);
+  }
+}
+
 .hbk-pdp__main-image-wrap {
   position: relative;
   width: 100%;
@@ -3375,19 +3387,20 @@ button {
   top: 50%;
   transform: translateY(-50%);
   z-index: 4;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border-radius: 50%;
-  background: rgba(12, 12, 14, 0.72);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  border: none;
   color: #FFFFFF;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.72));
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  transition: color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
 }
 
 .hbk-pdp__nav-btn[hidden] {
@@ -3395,45 +3408,23 @@ button {
 }
 
 .hbk-pdp__nav-btn--prev {
-  left: 12px;
+  left: 10px;
 }
 
 .hbk-pdp__nav-btn--next {
-  right: 12px;
+  right: 10px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hbk-pdp__nav-btn:hover {
-    background: var(--hbk-red);
-    border-color: var(--hbk-red);
-    box-shadow: none;
+    background: transparent;
+    color: var(--hbk-red);
+    transform: translateY(-50%) scale(1.1);
   }
 }
 
 .hbk-pdp__nav-btn:active {
   transform: translateY(-50%) scale(0.94);
-}
-
-.hbk-pdp__counter {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  z-index: 4;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(12, 12, 14, 0.76);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #FFFFFF;
-  font-family: var(--font-heading);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  pointer-events: none;
-}
-
-.hbk-pdp__counter[hidden] {
-  display: none;
 }
 
 .hbk-pdp__thumbs {
@@ -3510,14 +3501,7 @@ button {
   }
 
   .hbk-pdp__nav-btn--next {
-    right: 8px;
-  }
-
-  .hbk-pdp__counter {
-    bottom: 8px;
-    right: 8px;
-    padding: 3px 8px;
-    font-size: 0.68rem;
+    right: 6px;
   }
 
   .hbk-pdp__thumbs {
@@ -6283,33 +6267,6 @@ html.hbk-intro-locked body {
   cursor: zoom-in;
 }
 
-.hbk-pdp__zoom-btn {
-  position: absolute;
-  bottom: 14px;
-  right: 14px;
-  z-index: 4;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(12, 12, 14, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
-}
-
-.hbk-pdp__zoom-btn[hidden] {
-  display: none;
-}
-
-.hbk-pdp__zoom-btn:hover {
-  background: var(--hbk-red);
-  border-color: var(--hbk-red);
-}
-
 .hbk-lightbox {
   position: fixed;
   inset: 0;
@@ -6456,15 +6413,17 @@ html.hbk-intro-locked body {
   z-index: 5;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  background: rgba(22, 22, 26, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
   color: #fff;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.72));
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
+  transition: color var(--transition-fast), transform var(--transition-fast);
 }
 
 .hbk-lightbox__nav[hidden] {
@@ -6480,21 +6439,15 @@ html.hbk-intro-locked body {
 }
 
 .hbk-lightbox__nav:hover {
-  background: var(--hbk-red);
-  border-color: var(--hbk-red);
+  background: transparent;
+  color: var(--hbk-red);
+  transform: translateY(-50%) scale(1.1);
 }
 
 @media (max-width: 768px) {
   .hbk-collection-toolbar__controls {
     width: 100%;
     justify-content: space-between;
-  }
-
-  .hbk-pdp__zoom-btn {
-    width: 34px;
-    height: 34px;
-    bottom: 12px;
-    right: 12px;
   }
 
   .hbk-lightbox__stage {
