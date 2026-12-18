@@ -16,9 +16,9 @@
     {% for i in (1..6) %}
       <div class="hbk-ticker__item">
         {% if settings.logo != blank %}
-          <img src="{{ settings.logo | image_url: width: 64 }}" alt="{{ shop.name | escape }}" class="hbk-ticker__icon" width="32" height="32">
+          <img src="{{ settings.logo | image_url: width: 64 }}" alt="" class="hbk-ticker__icon" width="32" height="32" loading="lazy" decoding="async">
         {% else %}
-          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" class="hbk-ticker__icon" width="32" height="32">
+          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" class="hbk-ticker__icon" width="32" height="32" loading="lazy" decoding="async">
         {% endif %}
         <span>{{ item_1 | escape }}</span>
       </div>
@@ -28,9 +28,9 @@
       </div>
       <div class="hbk-ticker__item">
         {% if settings.logo != blank %}
-          <img src="{{ settings.logo | image_url: width: 64 }}" alt="{{ shop.name | escape }}" class="hbk-ticker__icon" width="32" height="32">
+          <img src="{{ settings.logo | image_url: width: 64 }}" alt="" class="hbk-ticker__icon" width="32" height="32" loading="lazy" decoding="async">
         {% else %}
-          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" class="hbk-ticker__icon" width="32" height="32">
+          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" class="hbk-ticker__icon" width="32" height="32" loading="lazy" decoding="async">
         {% endif %}
         <span>{{ item_3 | escape }}</span>
       </div>

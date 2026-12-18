@@ -33,18 +33,18 @@
 
     <!-- Cart Trigger -->
     {% if settings.enable_cart_drawer != false %}
-      <button type="button" class="hbk-dock-item hbk-dock-item--cart js-toggle-cart" aria-label="Open Cart">
+      <button type="button" class="hbk-dock-item hbk-dock-item--cart js-toggle-cart">
         <div class="hbk-dock-cart-wrap">
           {% render 'icon-cart' %}
-          <span class="hbk-dock-badge" id="HbkDockCartCount">{{ cart.item_count | default: 0 }}</span>
+          <span class="hbk-dock-badge" id="HbkDockCartCount" aria-hidden="true">{{ cart.item_count | default: 0 }}</span>
         </div>
         <span>STASH</span>
       </button>
     {% else %}
-      <a href="{{ routes.cart_url }}" class="hbk-dock-item hbk-dock-item--cart" aria-label="Cart">
+      <a href="{{ routes.cart_url }}" class="hbk-dock-item hbk-dock-item--cart">
         <div class="hbk-dock-cart-wrap">
           {% render 'icon-cart' %}
-          <span class="hbk-dock-badge" id="HbkDockCartCount">{{ cart.item_count | default: 0 }}</span>
+          <span class="hbk-dock-badge" id="HbkDockCartCount" aria-hidden="true">{{ cart.item_count | default: 0 }}</span>
         </div>
         <span>STASH</span>
       </a>

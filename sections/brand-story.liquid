@@ -71,13 +71,14 @@
               width="{{ story_img.width | default: 1200 }}"
               height="{{ story_img.height | default: 1400 }}"
               loading="lazy"
+              decoding="async"
             >
           {% endif %}
           <div class="hbk-story__badge-float">
             {% if settings.logo != blank %}
-              <img src="{{ settings.logo | image_url: width: 120 }}" alt="{{ shop.name | escape }}" width="52" height="52">
+              <img src="{{ settings.logo | image_url: width: 120 }}" alt="" width="52" height="52" loading="lazy" decoding="async">
             {% else %}
-              <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="52" height="52">
+              <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="52" height="52" loading="lazy" decoding="async">
             {% endif %}
             <div>
               <strong>{{ section.settings.badge_title | default: 'AUTHENTIC HBK' | escape }}</strong>

@@ -15,7 +15,7 @@
     <!-- Drawer Header -->
     <div class="hbk-cart-drawer__header">
       <div class="hbk-cart-drawer__title-wrap">
-        <h3 class="hbk-cart-drawer__title">{{ section.settings.title | default: 'YOUR HBK STASH' | escape }}</h3>
+        <h2 class="hbk-cart-drawer__title">{{ section.settings.title | default: 'YOUR HBK STASH' | escape }}</h2>
         <span class="hbk-badge hbk-badge--dark" id="HbkDrawerCount">({{ cart.item_count | default: 0 }})</span>
       </div>
       <button type="button" class="hbk-icon-btn js-toggle-cart" aria-label="Close cart">
@@ -36,17 +36,17 @@
             <div class="hbk-cart-item" data-line="{{ forloop.index }}" data-key="{{ item.key }}">
               <div class="hbk-cart-item__media">
                 {% if item.image %}
-                  <img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" width="80" height="100">
+                  <img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" width="80" height="100" loading="lazy" decoding="async">
                 {% elsif settings.logo != blank %}
-                  <img src="{{ settings.logo | image_url: width: 160 }}" alt="{{ item.title | escape }}" width="80" height="100" style="object-fit:contain;padding:8px;">
+                  <img src="{{ settings.logo | image_url: width: 160 }}" alt="{{ item.title | escape }}" width="80" height="100" style="object-fit:contain;padding:8px;" loading="lazy" decoding="async">
                 {% else %}
-                  <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ item.title | escape }}" width="80" height="100" style="object-fit:contain;padding:8px;">
+                  <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ item.title | escape }}" width="80" height="100" style="object-fit:contain;padding:8px;" loading="lazy" decoding="async">
                 {% endif %}
               </div>
               <div class="hbk-cart-item__details">
-                <h4 class="hbk-cart-item__title">
+                <h3 class="hbk-cart-item__title">
                   <a href="{{ item.url }}">{{ item.product.title }}</a>
-                </h4>
+                </h3>
                 {% unless item.product.has_only_default_variant %}
                   <div class="hbk-cart-item__variant">{{ item.variant.title }}</div>
                 {% endunless %}
@@ -72,12 +72,12 @@
         <div class="hbk-cart-empty">
           <div class="hbk-cart-empty__icon">
             {% if settings.logo != blank %}
-              <img src="{{ settings.logo | image_url: width: 160 }}" alt="{{ shop.name | escape }}" width="80" height="80">
+              <img src="{{ settings.logo | image_url: width: 160 }}" alt="" width="80" height="80" loading="lazy" decoding="async">
             {% else %}
-              <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="80" height="80">
+              <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="80" height="80" loading="lazy" decoding="async">
             {% endif %}
           </div>
-          <h4 class="hbk-cart-empty__title">{{ section.settings.empty_title | default: 'YOUR STASH IS EMPTY' | escape }}</h4>
+          <h3 class="hbk-cart-empty__title">{{ section.settings.empty_title | default: 'YOUR STASH IS EMPTY' | escape }}</h3>
           <p class="hbk-cart-empty__desc">{{ section.settings.empty_description | default: "Don't miss our latest limited streetwear drops." | escape }}</p>
           <a href="{{ empty_link }}" class="hbk-btn hbk-btn--primary js-toggle-cart">
             {{ section.settings.empty_button_text | default: 'EXPLORE NEW DROPS' | escape }} &rarr;

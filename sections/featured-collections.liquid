@@ -29,22 +29,26 @@
             <div class="hbk-col-card__img-wrap">
               {% if b_img != blank %}
                 <img
-                  src="{{ b_img | image_url: width: 900 }}"
-                  srcset="{{ b_img | image_url: width: 360 }} 360w, {{ b_img | image_url: width: 600 }} 600w, {{ b_img | image_url: width: 900 }} 900w"
-                  sizes="(max-width: 768px) 50vw, 25vw"
+                  src="{{ b_img | image_url: width: 720 }}"
+                  srcset="{{ b_img | image_url: width: 240 }} 240w, {{ b_img | image_url: width: 360 }} 360w, {{ b_img | image_url: width: 540 }} 540w, {{ b_img | image_url: width: 720 }} 720w"
+                  sizes="(max-width: 768px) 46vw, 24vw"
                   alt="{{ b_img.alt | default: b_title | escape }}"
                   class="hbk-col-card__img"
                   loading="lazy"
-                  width="900"
-                  height="1200"
+                  decoding="async"
+                  width="720"
+                  height="960"
                 >
               {% elsif settings.logo != blank %}
                 <img
-                  src="{{ settings.logo | image_url: width: 600 }}"
+                  src="{{ settings.logo | image_url: width: 400 }}"
                   alt="{{ b_title | escape }}"
                   class="hbk-col-card__img"
                   style="object-fit:contain;padding:48px;background:#111;"
                   loading="lazy"
+                  decoding="async"
+                  width="256"
+                  height="256"
                 >
               {% else %}
                 <img
@@ -53,6 +57,9 @@
                   class="hbk-col-card__img"
                   style="object-fit:contain;padding:48px;background:#111;"
                   loading="lazy"
+                  decoding="async"
+                  width="256"
+                  height="256"
                 >
               {% endif %}
               <div class="hbk-col-card__overlay"></div>
@@ -76,22 +83,26 @@
               <div class="hbk-col-card__img-wrap">
                 {% if col_img != blank %}
                   <img
-                    src="{{ col_img | image_url: width: 900 }}"
-                    srcset="{{ col_img | image_url: width: 360 }} 360w, {{ col_img | image_url: width: 600 }} 600w, {{ col_img | image_url: width: 900 }} 900w"
-                    sizes="(max-width: 768px) 50vw, 25vw"
+                    src="{{ col_img | image_url: width: 720 }}"
+                    srcset="{{ col_img | image_url: width: 240 }} 240w, {{ col_img | image_url: width: 360 }} 360w, {{ col_img | image_url: width: 540 }} 540w, {{ col_img | image_url: width: 720 }} 720w"
+                    sizes="(max-width: 768px) 46vw, 24vw"
                     alt="{{ col_img.alt | default: col.title | escape }}"
                     class="hbk-col-card__img"
                     loading="lazy"
-                    width="900"
-                    height="1200"
+                    decoding="async"
+                    width="720"
+                    height="960"
                   >
                 {% elsif settings.logo != blank %}
                   <img
-                    src="{{ settings.logo | image_url: width: 600 }}"
+                    src="{{ settings.logo | image_url: width: 400 }}"
                     alt="{{ col.title | escape }}"
                     class="hbk-col-card__img"
                     style="object-fit:contain;padding:48px;background:#111;"
                     loading="lazy"
+                    decoding="async"
+                    width="256"
+                    height="256"
                   >
                 {% else %}
                   <img
@@ -100,6 +111,9 @@
                     class="hbk-col-card__img"
                     style="object-fit:contain;padding:48px;background:#111;"
                     loading="lazy"
+                    decoding="async"
+                    width="256"
+                    height="256"
                   >
                 {% endif %}
                 <div class="hbk-col-card__overlay"></div>

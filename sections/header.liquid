@@ -21,12 +21,12 @@
 
     <!-- Brand Logo (Left on Desktop, Center on Mobile) -->
     <div class="hbk-header__logo">
-      <a href="{{ routes.root_url }}" class="hbk-logo-link" aria-label="{{ shop.name | escape }}">
+      <a href="{{ routes.root_url }}" class="hbk-logo-link">
         <div class="hbk-logo-icon">
           {% if settings.logo != blank %}
-            <img src="{{ settings.logo | image_url: width: 160 }}" alt="{{ shop.name | escape }}" width="54" height="54">
+            <img src="{{ settings.logo | image_url: width: 160 }}" alt="" width="54" height="54" decoding="async">
           {% else %}
-            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="54" height="54">
+            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="54" height="54" decoding="async">
           {% endif %}
         </div>
         <div class="hbk-logo-text">
@@ -140,7 +140,7 @@
 
       <button type="button" class="hbk-icon-btn hbk-cart-trigger js-toggle-cart" aria-label="Open cart drawer" id="HbkCartBtn">
         {% render 'icon-cart' %}
-        <span class="hbk-cart-badge" id="HbkCartCount">{{ cart.item_count | default: 0 }}</span>
+        <span class="hbk-cart-badge" id="HbkCartCount" aria-hidden="true">{{ cart.item_count | default: 0 }}</span>
       </button>
     </div>
   </div>
@@ -153,9 +153,9 @@
     <div class="hbk-mobile-drawer__header">
       <div class="hbk-mobile-drawer__brand">
         {% if settings.logo != blank %}
-          <img src="{{ settings.logo | image_url: width: 120 }}" alt="{{ shop.name | escape }}" width="42" height="42">
+          <img src="{{ settings.logo | image_url: width: 120 }}" alt="" width="42" height="42" loading="lazy" decoding="async">
         {% else %}
-          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="42" height="42">
+          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="42" height="42" loading="lazy" decoding="async">
         {% endif %}
         <span>{{ brand_title | escape }}</span>
       </div>

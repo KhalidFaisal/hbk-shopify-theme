@@ -19,6 +19,27 @@
   {%- assign is_minimal_cover = true -%}
 {%- endif -%}
 
+{%- if has_video == false and primary_img != blank -%}
+  {%- if mobile_img != blank -%}
+    <link
+      rel="preload"
+      as="image"
+      media="(max-width: 768px)"
+      imagesrcset="{{ mobile_img | image_url: width: 420 }} 420w, {{ mobile_img | image_url: width: 600 }} 600w, {{ mobile_img | image_url: width: 750 }} 750w, {{ mobile_img | image_url: width: 900 }} 900w, {{ mobile_img | image_url: width: 1200 }} 1200w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    >
+  {%- endif -%}
+  <link
+    rel="preload"
+    as="image"
+    media="(min-width: 769px)"
+    imagesrcset="{{ primary_img | image_url: width: 900 }} 900w, {{ primary_img | image_url: width: 1440 }} 1440w, {{ primary_img | image_url: width: 1920 }} 1920w, {{ primary_img | image_url: width: 2400 }} 2400w"
+    imagesizes="100vw"
+    fetchpriority="high"
+  >
+{%- endif -%}
+
 <section class="hbk-hero{% if is_minimal_cover %} hbk-hero--minimal{% endif %}{% if primary_img != blank or has_video %} hbk-hero--has-image{% endif %}{% if has_video %} hbk-hero--has-video{% endif %}" id="HbkHero">
   <!-- Responsive Hero Cover Media (Video or Desktop + Mobile Images) -->
   <div class="hbk-hero__bg js-video-container">
@@ -39,7 +60,7 @@
         {% if mobile_img != blank %}
           <source
             media="(max-width: 768px)"
-            srcset="{{ mobile_img | image_url: width: 600 }} 600w, {{ mobile_img | image_url: width: 900 }} 900w, {{ mobile_img | image_url: width: 1200 }} 1200w"
+            srcset="{{ mobile_img | image_url: width: 420 }} 420w, {{ mobile_img | image_url: width: 600 }} 600w, {{ mobile_img | image_url: width: 750 }} 750w, {{ mobile_img | image_url: width: 900 }} 900w, {{ mobile_img | image_url: width: 1200 }} 1200w"
             sizes="100vw"
           >
         {% endif %}

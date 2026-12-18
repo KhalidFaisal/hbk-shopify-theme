@@ -14,6 +14,7 @@
   
   /* Vibrant Streetwear Accents */
   --hbk-red: #FF2A4D;
+  --hbk-red-btn: #E0183A;
   --hbk-red-glow: rgba(255, 42, 77, 0.45);
   --hbk-lime: #D7FE03;
   --hbk-lime-glow: rgba(215, 254, 3, 0.4);
@@ -22,7 +23,7 @@
   /* Typography Tokens */
   --hbk-text: #FFFFFF;
   --hbk-text-muted: #8E8E93;
-  --hbk-text-dim: #636366;
+  --hbk-text-dim: #8A8A92;
   
   --font-display: 'Syne', sans-serif;
   --font-heading: 'Syne', sans-serif;
@@ -177,13 +178,13 @@ button {
 }
 
 .hbk-btn--primary {
-  background: var(--hbk-red);
+  background: var(--hbk-red-btn);
   color: #FFFFFF;
   box-shadow: none;
 }
 
 .hbk-btn--primary:hover {
-  background: #E61E40;
+  background: #C91433;
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
@@ -253,7 +254,7 @@ button {
 }
 
 .hbk-tag--drop {
-  background: var(--hbk-red);
+  background: var(--hbk-red-btn);
   color: #FFFFFF;
 }
 
@@ -604,7 +605,7 @@ button {
   position: absolute;
   top: 2px;
   right: 0px;
-  background: var(--hbk-red);
+  background: var(--hbk-red-btn);
   color: #FFFFFF;
   font-size: 0.7rem;
   font-weight: 700;
@@ -1292,7 +1293,7 @@ button {
 }
 
 .hbk-tab-btn.active, .hbk-tab-btn:hover {
-  background: var(--hbk-red);
+  background: var(--hbk-red-btn);
   color: #FFFFFF;
 }
 
@@ -1723,33 +1724,53 @@ button {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 2px;
+  gap: 2px;
+  margin-top: 0;
+  margin-left: -4px;
 }
 
 .hbk-swatch-dot {
+  position: relative;
   display: inline-block;
-  width: 14px;
-  height: 14px;
-  padding: 0;
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  box-sizing: border-box;
+  background-clip: content-box;
   flex-shrink: 0;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: none;
   appearance: none;
   -webkit-appearance: none;
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  transition: transform var(--transition-fast);
   cursor: pointer;
 }
 
+.hbk-swatch-dot::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
 .hbk-swatch-dot:hover {
-  transform: scale(1.18);
+  transform: scale(1.12);
+}
+
+.hbk-swatch-dot:hover::after {
   border-color: #FFFFFF;
 }
 
 .hbk-swatch-dot--active {
+  transform: scale(1.06);
+}
+
+.hbk-swatch-dot--active::after {
   border-color: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 0 2px var(--hbk-surface-card, #141418), 0 0 0 3.5px #FFFFFF;
-  transform: scale(1.08);
+  box-shadow: 0 0 0 1.5px var(--hbk-surface-card, #141418), 0 0 0 3px #FFFFFF;
 }
 
 @media (max-width: 768px) {
@@ -1831,8 +1852,13 @@ button {
   }
 
   .hbk-swatch-dot {
-    width: 13px;
-    height: 13px;
+    width: 24px;
+    height: 24px;
+    padding: 5.5px;
+  }
+
+  .hbk-swatch-dot::after {
+    inset: 4.5px;
   }
 }
 
@@ -3648,15 +3674,15 @@ button {
 }
 
 .hbk-size-pill.selected {
-  background: var(--hbk-red);
-  border-color: var(--hbk-red);
+  background: var(--hbk-red-btn);
+  border-color: var(--hbk-red-btn);
   color: #FFFFFF;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hbk-size-pill:hover {
-    background: var(--hbk-red);
-    border-color: var(--hbk-red);
+    background: var(--hbk-red-btn);
+    border-color: var(--hbk-red-btn);
     color: #FFFFFF;
     transform: translateY(-2px);
   }
@@ -4128,9 +4154,9 @@ button {
 }
 
 .hbk-pill.active {
-  background: var(--hbk-red);
+  background: var(--hbk-red-btn);
   color: #fff;
-  border-color: var(--hbk-red);
+  border-color: var(--hbk-red-btn);
   box-shadow: none;
 }
 
@@ -5841,7 +5867,7 @@ html.hbk-intro-locked body {
   font-size: 0.72rem;
   font-weight: 700;
   color: #fff;
-  background: var(--hbk-red);
+  background: var(--hbk-red-btn);
   border-radius: 999px;
 }
 
@@ -6108,8 +6134,8 @@ html.hbk-intro-locked body {
 }
 
 .hbk-filter-size.is-active {
-  background: var(--hbk-red);
-  border-color: var(--hbk-red);
+  background: var(--hbk-red-btn);
+  border-color: var(--hbk-red-btn);
   color: #fff;
 }
 
@@ -6466,4 +6492,16 @@ html.hbk-intro-locked body {
   .hbk-lightbox__nav--next {
     right: 8px;
   }
+}
+
+
+/* ==========================================================================
+   BELOW-THE-FOLD RENDERING OPTIMIZATION (CONTENT-VISIBILITY)
+   ========================================================================== */
+.hbk-promo,
+.hbk-story,
+.hbk-ugc,
+.hbk-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }

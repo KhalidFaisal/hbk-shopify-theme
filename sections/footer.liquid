@@ -16,7 +16,7 @@
       <div class="hbk-footer__newsletter-box" id="HbkSubscribe">
         <div class="hbk-footer__newsletter-info">
           <span class="hbk-tag hbk-tag--lime">{{ section.settings.newsletter_tag | default: 'FIRST-TIME ORDER OFFER' | escape }}</span>
-          <h3 class="hbk-footer__newsletter-title">{{ section.settings.newsletter_heading | default: 'GET 25% OFF YOUR FIRST ORDER' | escape }}</h3>
+          <h2 class="hbk-footer__newsletter-title">{{ section.settings.newsletter_heading | default: 'GET 25% OFF YOUR FIRST ORDER' | escape }}</h2>
           <p class="hbk-footer__newsletter-sub">{{ section.settings.newsletter_subtext | default: 'Subscribe for 25% off your first order, plus secret drop dates and early restock alerts.' | escape }}</p>
         </div>
 
@@ -51,9 +51,9 @@
       <div class="hbk-footer__col hbk-footer__col--brand">
         <div class="hbk-footer__brand-header">
           {% if settings.logo != blank %}
-            <img src="{{ settings.logo | image_url: width: 120 }}" alt="{{ shop.name | escape }}" width="52" height="52">
+            <img src="{{ settings.logo | image_url: width: 120 }}" alt="" width="52" height="52" loading="lazy" decoding="async">
           {% else %}
-            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="52" height="52">
+            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="52" height="52" loading="lazy" decoding="async">
           {% endif %}
           <div>
             <strong>{{ brand_title | escape }}</strong>
@@ -92,7 +92,7 @@
       <!-- Col 2: Shop Navigation (Dynamic Menu or Live Collections) -->
       {%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
       <div class="hbk-footer__col">
-        <h4 class="hbk-footer__heading">{{ section.settings.shop_heading | default: 'SHOP DROPS' | escape }}</h4>
+        <h3 class="hbk-footer__heading">{{ section.settings.shop_heading | default: 'SHOP DROPS' | escape }}</h3>
         <ul class="hbk-footer__links">
           {% if shop_menu != blank and shop_menu.links.size > 0 %}
             {% for link in shop_menu.links %}
@@ -117,7 +117,7 @@
 
       <!-- Col 3: Brand & Support (Dynamic Menu or Core Store Pages) -->
       <div class="hbk-footer__col">
-        <h4 class="hbk-footer__heading">{{ section.settings.support_heading | default: 'EXPLORE & CARE' | escape }}</h4>
+        <h3 class="hbk-footer__heading">{{ section.settings.support_heading | default: 'EXPLORE & CARE' | escape }}</h3>
         <ul class="hbk-footer__links">
           {% if support_menu != blank and support_menu.links.size > 0 %}
             {% for link in support_menu.links %}
@@ -138,7 +138,7 @@
 
       <!-- Col 4: Official Shopify Store Policies (100% Dynamic from shop.policies) -->
       <div class="hbk-footer__col">
-        <h4 class="hbk-footer__heading">{{ section.settings.policies_heading | default: 'PEACE OF MIND' | escape }}</h4>
+        <h3 class="hbk-footer__heading">{{ section.settings.policies_heading | default: 'PEACE OF MIND' | escape }}</h3>
         <ul class="hbk-footer__links">
           {% if shop.policies.size > 0 %}
             {% for policy in shop.policies %}
