@@ -1,0 +1,146 @@
+{% comment %}
+  Dynamic Product Recommendations Section (PDP)
+  Fetches complementary/related items via Shopify's native /recommendations/products API,
+  with a same-collection fallback that always excludes the currently viewed product.
+{% endcomment %}
+
+{%- assign prod_limit = section.settings.products_to_show | default: 4 -%}
+{%- assign rec_intent = section.settings.intent | default: 'related' -%}
+{%- assign current_prod_id = product.id -%}
+{%- assign emitted_cards = 0 -%}
+
+{%- capture rec_cards_html -%}
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    {%- for rec_prod in recommendations.products -%}
+      {%- if rec_prod.id == current_prod_id -%}{%- continue -%}{%- endif -%}
+      {%- assign slots_left = prod_limit | minus: emitted_cards -%}
+      {%- if slots_left <= 0 -%}{%- break -%}{%- endif -%}
+      {%- capture cards_html -%}
+        {% render 'product-card-grid-item', product: rec_prod, max_cards: slots_left %}
+      {%- endcapture -%}
+      {%- assign cards_added = cards_html | split: 'data-hbk-card="1"' | size | minus: 1 -%}
+      {%- assign emitted_cards = emitted_cards | plus: cards_added -%}
+      {{ cards_html }}
+    {%- endfor -%}
+  {%- else -%}
+    {%- comment -%} Same-collection fallback (excludes current product) {%- endcomment -%}
+    {%- assign fallback_col = nil -%}
+    {%- for c in product.collections -%}
+      {%- assign ch = c.handle | downcase -%}
+      {%- if ch != 'all' and ch != 'frontpage' and c.products_count > 1 -%}
+        {%- assign fallback_col = c -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if fallback_col == nil -%}
+      {%- assign fallback_col = collections['new-arrivals'] | default: collections.all -%}
+    {%- endif -%}
+
+    {%- if fallback_col and fallback_col.products.size > 0 -%}
+      {%- for fb_prod in fallback_col.products limit: 16 -%}
+        {%- if fb_prod.id == current_prod_id -%}{%- continue -%}{%- endif -%}
+        {%- assign slots_left = prod_limit | minus: emitted_cards -%}
+        {%- if slots_left <= 0 -%}{%- break -%}{%- endif -%}
+        {%- capture cards_html -%}
+          {% render 'product-card-grid-item', product: fb_prod, max_cards: slots_left %}
+        {%- endcapture -%}
+        {%- assign cards_added = cards_html | split: 'data-hbk-card="1"' | size | minus: 1 -%}
+        {%- assign emitted_cards = emitted_cards | plus: cards_added -%}
+        {{ cards_html }}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+<section
+  class="hbk-section hbk-section--products hbk-recommendations"
+  id="HbkProductRecommendations"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ prod_limit }}&intent={{ rec_intent }}"
+  data-performed="{{ recommendations.performed | default: false }}"
+>
+  <div class="hbk-container">
+    <div class="hbk-section-header hbk-flex-between">
+      <div>
+        {% if section.settings.tag != blank %}
+          <div class="hbk-section-tag">{{ section.settings.tag | escape }}</div>
+        {% endif %}
+        <h2 class="hbk-section-title">{{ section.settings.title | default: 'PAIR WITH THESE DROPS' | escape }}</h2>
+      </div>
+    </div>
+
+    <div class="hbk-products-grid" id="HbkRecommendationsGrid">
+      {{ rec_cards_html }}
+    </div>
+
+    {% if section.settings.view_all_text != blank %}
+      <div class="hbk-center-cta">
+        <a href="{{ section.settings.view_all_link | default: routes.all_products_collection_url }}" class="hbk-btn hbk-btn--outline hbk-btn--wide">
+          {{ section.settings.view_all_text | escape }} &rarr;
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product Recommendations",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Section tag",
+      "default": "COMPLETE THE FIT"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section title",
+      "default": "PAIR WITH THESE DROPS"
+    },
+    {
+      "type": "select",
+      "id": "intent",
+      "label": "Recommendation intent",
+      "default": "related",
+      "options": [
+        {
+          "value": "related",
+          "label": "Related products"
+        },
+        {
+          "value": "complementary",
+          "label": "Complementary products"
+        }
+      ],
+      "info": "Configure complementary products in Shopify Search & Discovery."
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 4,
+      "max": 12,
+      "step": 4,
+      "default": 4,
+      "label": "Cards to show"
+    },
+    {
+      "type": "text",
+      "id": "view_all_text",
+      "label": "View all button text",
+      "default": "VIEW FULL CATALOG"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View all button link",
+      "info": "Defaults to All Products if left blank."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Recommendations"
+    }
+  ]
+}
+{% endschema %}

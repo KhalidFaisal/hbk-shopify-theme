@@ -86,74 +86,162 @@
       {% endif %}
     </div>
 
-    <!-- Dynamic Discounted Product Upsell Module (1 Compact Item, Pulled Directly from Shopify) -->
+    <!-- Dynamic Product Upsell Module (Sale-First with Fallback Collection & Variant Picker) -->
     {% if upsells_enabled != false %}
       {%- assign cart_product_ids = cart.items | map: 'product_id' -%}
-      {%- assign discounted_count = 0 -%}
-      {%- capture discounted_items_html -%}
-        {%- for prod in collections.all.products limit: 50 -%}
-          {%- if prod.available and prod.compare_at_price > prod.price -%}
-            {%- unless cart_product_ids contains prod.id -%}
-              {%- assign upsell_variant = prod.selected_or_first_available_variant -%}
-              {%- if upsell_variant and upsell_variant.available -%}
-                {%- assign discounted_count = discounted_count | plus: 1 -%}
-                {%- assign pct_off = prod.compare_at_price | minus: prod.price | times: 100 | divided_by: prod.compare_at_price -%}
-                <div class="hbk-cart-upsell__item">
-                  <a href="{{ prod.url }}" class="hbk-cart-upsell__thumb">
-                    {% if prod.featured_media %}
-                      <img src="{{ prod.featured_media | image_url: width: 120 }}" alt="{{ prod.title | escape }}" width="52" height="60" loading="lazy">
-                    {% elsif settings.logo != blank %}
-                      <img src="{{ settings.logo | image_url: width: 120 }}" alt="{{ prod.title | escape }}" width="52" height="60" loading="lazy">
-                    {% else %}
-                      <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ prod.title | escape }}" width="52" height="60" loading="lazy">
-                    {% endif %}
-                  </a>
-                  <div class="hbk-cart-upsell__info">
-                    <a href="{{ prod.url }}" class="hbk-cart-upsell__name">{{ prod.title | escape }}</a>
-                    <span class="hbk-cart-upsell__prices">
-                      {{ upsell_variant.price | money }}
-                      <s class="hbk-text-muted">{{ prod.compare_at_price | money }}</s>
-                      {% if pct_off > 0 %}
-                        <span class="hbk-cart-upsell__save">-{{ pct_off }}%</span>
-                      {% endif %}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    class="hbk-btn hbk-btn--sm hbk-btn--lime js-add-upsell"
-                    data-variant-id="{{ upsell_variant.id }}"
-                    data-product-title="{{ prod.title | escape }}"
-                    data-variant-title="{{ upsell_variant.title | escape }}"
-                    data-price="{{ upsell_variant.price | money }}"
-                    data-img="{% if prod.featured_media %}{{ prod.featured_media | image_url: width: 200 }}{% endif %}"
-                  >
-                    + ADD
-                  </button>
-                </div>
-                {%- break -%}
-              {%- endif -%}
-            {%- endunless -%}
-          {%- endif -%}
-        {%- endfor -%}
-      {%- endcapture -%}
+      {%- assign upsell_prod = nil -%}
+      {%- assign upsell_is_sale = false -%}
 
-      {% if discounted_count > 0 %}
-        <div class="hbk-cart-upsell" id="HbkCartUpsell">
-          <div class="hbk-cart-upsell__title">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-            </svg>
-            <span>{{ section.settings.upsell_heading | default: 'ON SALE NOW — SPECIAL OFFER' | escape }}</span>
+      {%- for prod in collections.all.products limit: 50 -%}
+        {%- if prod.available and prod.compare_at_price > prod.price -%}
+          {%- unless cart_product_ids contains prod.id -%}
+            {%- if prod.selected_or_first_available_variant and prod.selected_or_first_available_variant.available -%}
+              {%- assign upsell_prod = prod -%}
+              {%- assign upsell_is_sale = true -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- if upsell_prod == nil -%}
+        {%- assign fb_upsell_col = collections[section.settings.upsell_fallback_collection] | default: collections['new-arrivals'] | default: collections.all -%}
+        {%- if fb_upsell_col and fb_upsell_col.products.size > 0 -%}
+          {%- for prod in fb_upsell_col.products limit: 30 -%}
+            {%- if prod.available -%}
+              {%- unless cart_product_ids contains prod.id -%}
+                {%- if prod.selected_or_first_available_variant and prod.selected_or_first_available_variant.available -%}
+                  {%- assign upsell_prod = prod -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endif -%}
+
+      <div class="hbk-cart-upsell-wrap" id="HbkCartUpsellWrap">
+        {% if upsell_prod != nil %}
+          {%- assign upsell_variant = upsell_prod.selected_or_first_available_variant -%}
+          {%- assign upsell_avail_count = 0 -%}
+          {%- for v in upsell_prod.variants -%}
+            {%- if v.available -%}
+              {%- assign upsell_avail_count = upsell_avail_count | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- assign pct_off = 0 -%}
+          {%- if upsell_variant.compare_at_price > upsell_variant.price -%}
+            {%- assign pct_off = upsell_variant.compare_at_price | minus: upsell_variant.price | times: 100 | divided_by: upsell_variant.compare_at_price -%}
+          {%- endif -%}
+
+          <div class="hbk-cart-upsell" id="HbkCartUpsell">
+            <div class="hbk-cart-upsell__title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>
+                {% if upsell_is_sale %}
+                  {{ section.settings.upsell_heading | default: 'ON SALE NOW — SPECIAL OFFER' | escape }}
+                {% else %}
+                  {{ section.settings.upsell_fallback_heading | default: 'COMPLETE YOUR FIT' | escape }}
+                {% endif %}
+              </span>
+            </div>
+            <div class="hbk-cart-upsell__list">
+              <div class="hbk-cart-upsell__item">
+                <a href="{{ upsell_prod.url }}" class="hbk-cart-upsell__thumb">
+                  {% if upsell_prod.featured_media %}
+                    <img src="{{ upsell_prod.featured_media | image_url: width: 120 }}" alt="{{ upsell_prod.title | escape }}" width="52" height="60" loading="lazy">
+                  {% elsif settings.logo != blank %}
+                    <img src="{{ settings.logo | image_url: width: 120 }}" alt="{{ upsell_prod.title | escape }}" width="52" height="60" loading="lazy">
+                  {% else %}
+                    <img src="{{ 'hbk-logo.png' | asset_url }}" alt="{{ upsell_prod.title | escape }}" width="52" height="60" loading="lazy">
+                  {% endif %}
+                </a>
+                <div class="hbk-cart-upsell__info">
+                  <a href="{{ upsell_prod.url }}" class="hbk-cart-upsell__name">{{ upsell_prod.title | escape }}</a>
+                  <span class="hbk-cart-upsell__prices">
+                    <span class="js-upsell-price">{{ upsell_variant.price | money }}</span>
+                    {% if upsell_variant.compare_at_price > upsell_variant.price %}
+                      <s class="hbk-text-muted js-upsell-compare">{{ upsell_variant.compare_at_price | money }}</s>
+                    {% else %}
+                      <s class="hbk-text-muted js-upsell-compare" hidden></s>
+                    {% endif %}
+                    {% if pct_off > 0 %}
+                      <span class="hbk-cart-upsell__save js-upsell-save">-{{ pct_off }}%</span>
+                    {% else %}
+                      <span class="hbk-cart-upsell__save js-upsell-save" hidden></span>
+                    {% endif %}
+                  </span>
+                  <div class="hbk-cart-upsell__controls">
+                    {% if upsell_avail_count > 1 %}
+                      <select
+                        class="hbk-cart-upsell__select js-upsell-variant-select"
+                        aria-label="Select option for {{ upsell_prod.title | escape }}"
+                      >
+                        {% for v in upsell_prod.variants %}
+                          {% if v.available %}
+                            {%- assign v_pct = 0 -%}
+                            {%- if v.compare_at_price > v.price -%}
+                              {%- assign v_pct = v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price -%}
+                            {%- endif -%}
+                            <option
+                              value="{{ v.id }}"
+                              data-variant-title="{{ v.title | escape }}"
+                              data-price="{{ v.price | money }}"
+                              data-compare-price="{% if v.compare_at_price > v.price %}{{ v.compare_at_price | money }}{% endif %}"
+                              data-pct-off="{{ v_pct }}"
+                              {% if v.id == upsell_variant.id %}selected{% endif %}
+                            >
+                              {{ v.title | escape }}
+                            </option>
+                          {% endif %}
+                        {% endfor %}
+                      </select>
+                    {% endif %}
+                    <button
+                      type="button"
+                      class="hbk-btn hbk-btn--sm hbk-btn--lime js-add-upsell"
+                      data-variant-id="{{ upsell_variant.id }}"
+                      data-product-title="{{ upsell_prod.title | escape }}"
+                      data-variant-title="{{ upsell_variant.title | escape }}"
+                      data-price="{{ upsell_variant.price | money }}"
+                      data-img="{% if upsell_prod.featured_media %}{{ upsell_prod.featured_media | image_url: width: 200 }}{% endif %}"
+                    >
+                      + ADD
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="hbk-cart-upsell__list">
-            {{ discounted_items_html }}
-          </div>
-        </div>
-      {% endif %}
+        {% endif %}
+      </div>
     {% endif %}
 
     <!-- Drawer Footer -->
     <div class="hbk-cart-drawer__footer">
+      {% if section.settings.enable_order_note != false %}
+        <details class="hbk-cart-note" id="HbkCartNoteDetails"{% if cart.note != blank %} open{% endif %}>
+          <summary class="hbk-cart-note__summary">
+            <span>ORDER / GIFT NOTE</span>
+            <svg class="hbk-cart-note__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="hbk-cart-note__body">
+            <label for="HbkCartNote" class="visually-hidden">Order or gift note</label>
+            <textarea
+              id="HbkCartNote"
+              class="hbk-cart-note__input"
+              rows="2"
+              placeholder="Add delivery instructions or a gift message..."
+            >{{ cart.note | escape }}</textarea>
+            <span class="hbk-cart-note__status" id="HbkCartNoteStatus" aria-live="polite"></span>
+          </div>
+        </details>
+      {% endif %}
+
       <div class="hbk-cart-subtotal-row">
         <span>SUBTOTAL</span>
         <span class="hbk-cart-subtotal-val" id="HbkCartSubtotal">{{ cart.total_price | money }}</span>
@@ -163,6 +251,7 @@
       </div>
       <div class="hbk-cart-actions">
         <form action="{{ routes.cart_url }}" method="post" id="HbkCheckoutForm">
+          <input type="hidden" name="note" id="HbkCheckoutNoteHidden" value="{{ cart.note | escape }}">
           <button type="submit" name="checkout" class="hbk-btn hbk-btn--primary hbk-btn--full hbk-btn--glow">
             {{ section.settings.checkout_label | default: 'CHECKOUT NOW' | escape }} &rarr;
           </button>
@@ -214,13 +303,32 @@
     {
       "type": "url",
       "id": "empty_button_link",
-      "label": "Empty Cart Button Link (defaults to All Products)"
+      "label": "Empty cart button link",
+      "info": "Defaults to All Products if left blank."
     },
     {
       "type": "text",
       "id": "upsell_heading",
-      "label": "Discounted Upsell Heading",
+      "label": "Discounted upsell heading",
       "default": "ON SALE NOW — SPECIAL OFFER"
+    },
+    {
+      "type": "collection",
+      "id": "upsell_fallback_collection",
+      "label": "Fallback upsell collection",
+      "info": "Used when no discounted items are available. Defaults to New Arrivals / All."
+    },
+    {
+      "type": "text",
+      "id": "upsell_fallback_heading",
+      "label": "Fallback upsell heading",
+      "default": "COMPLETE YOUR FIT"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_order_note",
+      "label": "Show order / gift note",
+      "default": true
     },
     {
       "type": "text",

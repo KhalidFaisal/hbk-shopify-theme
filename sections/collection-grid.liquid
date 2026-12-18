@@ -15,6 +15,26 @@
 {%- endfor -%}
 {%- assign default_sort_val = relevant_sort_value | default: collection.default_sort_by -%}
 {%- assign current_sort = collection.sort_by | default: default_sort_val -%}
+{%- assign facets_enabled = false -%}
+{%- if section.settings.enable_facet_filters != false and collection.filters.size > 0 -%}
+  {%- assign facets_enabled = true -%}
+{%- endif -%}
+{%- assign active_filter_count = 0 -%}
+{%- if facets_enabled -%}
+  {%- for filter in collection.filters -%}
+    {%- if filter.type == 'price_range' -%}
+      {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+        {%- assign active_filter_count = active_filter_count | plus: 1 -%}
+      {%- endif -%}
+    {%- else -%}
+      {%- assign active_filter_count = active_filter_count | plus: filter.active_values.size -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign clear_filters_url = collection.url -%}
+{%- if collection.sort_by != blank -%}
+  {%- assign clear_filters_url = collection.url | append: '?sort_by=' | append: collection.sort_by -%}
+{%- endif -%}
 
 <section class="hbk-section hbk-collection-page" id="HbkCollectionGrid">
   <div class="hbk-container">
@@ -57,37 +77,84 @@
         {% endif %}
       </div>
 
-      {% if collection.sort_options.size > 0 %}
-        <form method="get" action="{{ collection.url }}" class="hbk-sort-wrap" id="HbkSortForm">
-          <label for="HbkSortBy" class="hbk-sort-label">SORT:</label>
-          <select
-            id="HbkSortBy"
-            name="sort_by"
-            class="hbk-sort-select"
-            data-collection-url="{{ collection.url }}"
-            aria-label="Sort products"
+      <div class="hbk-collection-toolbar__controls">
+        {% if facets_enabled %}
+          <button
+            type="button"
+            class="hbk-filter-toggle-btn js-open-filter-drawer{% if active_filter_count > 0 %} has-active{% endif %}"
+            aria-controls="HbkFilterDrawer"
+            aria-expanded="false"
           >
-            {% if relevant_sort_value != blank %}
-              {% for option in collection.sort_options %}
-                {% if option.value == relevant_sort_value %}
-                  <option value="{{ option.value | escape }}" {% if option.value == current_sort %}selected{% endif %}>
-                    {{ option.name | escape }}
-                  </option>
-                {% endif %}
-              {% endfor %}
-            {% endif %}
-            {% for option in collection.sort_options %}
-              {% if relevant_sort_value != blank and option.value == relevant_sort_value %}
-                {% continue %}
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span>FILTERS</span>
+            <span class="hbk-filter-toggle-btn__count" id="HbkFilterActiveCount"{% if active_filter_count == 0 %} hidden{% endif %}>
+              {{ active_filter_count }}
+            </span>
+          </button>
+        {% endif %}
+
+        {% if collection.sort_options.size > 0 %}
+          <form method="get" action="{{ collection.url }}" class="hbk-sort-wrap" id="HbkSortForm">
+            <label for="HbkSortBy" class="hbk-sort-label">SORT:</label>
+            <select
+              id="HbkSortBy"
+              name="sort_by"
+              class="hbk-sort-select"
+              data-collection-url="{{ collection.url }}"
+              aria-label="Sort products"
+            >
+              {% if relevant_sort_value != blank %}
+                {% for option in collection.sort_options %}
+                  {% if option.value == relevant_sort_value %}
+                    <option value="{{ option.value | escape }}" {% if option.value == current_sort %}selected{% endif %}>
+                      {{ option.name | escape }}
+                    </option>
+                  {% endif %}
+                {% endfor %}
               {% endif %}
-              <option value="{{ option.value | escape }}" {% if option.value == current_sort %}selected{% endif %}>
-                {{ option.name | escape }}
-              </option>
-            {% endfor %}
-          </select>
-        </form>
-      {% endif %}
+              {% for option in collection.sort_options %}
+                {% if relevant_sort_value != blank and option.value == relevant_sort_value %}
+                  {% continue %}
+                {% endif %}
+                <option value="{{ option.value | escape }}" {% if option.value == current_sort %}selected{% endif %}>
+                  {{ option.name | escape }}
+                </option>
+              {% endfor %}
+            </select>
+          </form>
+        {% endif %}
+      </div>
     </div>
+
+    {% if facets_enabled %}
+      <!-- Active Filter Chips -->
+      <div class="hbk-active-filters" id="HbkActiveFilters"{% if active_filter_count == 0 %} hidden{% endif %}>
+        {% for filter in collection.filters %}
+          {% if filter.type == 'price_range' %}
+            {% if filter.min_value.value != nil or filter.max_value.value != nil %}
+              <a href="{{ filter.url_to_remove }}" class="hbk-active-chip js-filter-remove">
+                <span>{{ filter.label | escape }}: {{ filter.min_value.value | default: 0 | money }} &ndash; {{ filter.max_value.value | default: filter.range_max | money }}</span>
+                <span class="hbk-active-chip__x" aria-hidden="true">&times;</span>
+              </a>
+            {% endif %}
+          {% else %}
+            {% for val in filter.active_values %}
+              <a href="{{ val.url_to_remove }}" class="hbk-active-chip js-filter-remove">
+                <span>{{ filter.label | escape }}: {{ val.label | escape }}</span>
+                <span class="hbk-active-chip__x" aria-hidden="true">&times;</span>
+              </a>
+            {% endfor %}
+          {% endif %}
+        {% endfor %}
+        {% if active_filter_count > 0 %}
+          <a href="{{ clear_filters_url }}" class="hbk-active-filters__clear js-filter-remove">CLEAR ALL</a>
+        {% endif %}
+      </div>
+    {% endif %}
 
     {% paginate collection.products by section.settings.products_per_page %}
       <!-- Product Grid -->
@@ -103,11 +170,19 @@
               </svg>
             </div>
             <h3>NO PRODUCTS FOUND</h3>
-            <p>Check back soon or explore our other collections and drops.</p>
-            <div class="hbk-no-products__actions">
-              <a href="{{ routes.all_products_collection_url }}" class="hbk-btn hbk-btn--primary">VIEW ALL DROPS</a>
-              <a href="/collections" class="hbk-btn hbk-btn--outline">BROWSE ALL CATEGORIES</a>
-            </div>
+            {% if active_filter_count > 0 %}
+              <p>No items match your active filters. Try removing a filter or clearing all.</p>
+              <div class="hbk-no-products__actions">
+                <a href="{{ clear_filters_url }}" class="hbk-btn hbk-btn--primary js-filter-remove">CLEAR ALL FILTERS</a>
+                <a href="/collections" class="hbk-btn hbk-btn--outline">BROWSE ALL CATEGORIES</a>
+              </div>
+            {% else %}
+              <p>Check back soon or explore our other collections and drops.</p>
+              <div class="hbk-no-products__actions">
+                <a href="{{ routes.all_products_collection_url }}" class="hbk-btn hbk-btn--primary">VIEW ALL DROPS</a>
+                <a href="/collections" class="hbk-btn hbk-btn--outline">BROWSE ALL CATEGORIES</a>
+              </div>
+            {% endif %}
           </div>
         {% endfor %}
       </div>
@@ -116,6 +191,183 @@
       {% render 'pagination', paginate: paginate %}
     {% endpaginate %}
   </div>
+
+  {% if facets_enabled %}
+    <!-- Slide-Out Collection Filter Drawer -->
+    <div class="hbk-filter-drawer" id="HbkFilterDrawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Filter products">
+      <div class="hbk-filter-drawer__overlay js-close-filter-drawer"></div>
+      <div class="hbk-filter-drawer__panel">
+        <div class="hbk-filter-drawer__header">
+          <div class="hbk-filter-drawer__title-wrap">
+            <h2 class="hbk-filter-drawer__title">FILTERS</h2>
+            <span class="hbk-badge hbk-badge--dark" id="HbkFilterDrawerCount">
+              {{ collection.products_count | default: 0 }} {{ collection.products_count | pluralize: 'ITEM', 'ITEMS' }}
+            </span>
+          </div>
+          <button type="button" class="hbk-icon-btn js-close-filter-drawer" aria-label="Close filters">
+            {% render 'icon-close' %}
+          </button>
+        </div>
+
+        <form method="get" action="{{ collection.url }}" class="hbk-filter-drawer__form" id="HbkFilterForm" data-collection-url="{{ collection.url }}">
+          {% if collection.sort_by != blank %}
+            <input type="hidden" name="sort_by" value="{{ collection.sort_by | escape }}">
+          {% endif %}
+
+          <div class="hbk-filter-drawer__body">
+            {% for filter in collection.filters %}
+              {%- assign filter_label_lc = filter.label | downcase -%}
+              {%- assign is_color_filter = false -%}
+              {%- assign is_size_filter = false -%}
+              {%- if filter_label_lc contains 'color' or filter_label_lc contains 'colour' -%}
+                {%- assign is_color_filter = true -%}
+              {%- elsif filter_label_lc contains 'size' -%}
+                {%- assign is_size_filter = true -%}
+              {%- endif -%}
+
+              <details class="hbk-filter-group" open>
+                <summary class="hbk-filter-group__summary">
+                  <span>{{ filter.label | upcase | escape }}</span>
+                  <svg class="hbk-filter-group__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </summary>
+
+                <div class="hbk-filter-group__content">
+                  {% if filter.type == 'price_range' %}
+                    {%- assign max_price_num = filter.range_max | money_without_currency | replace: ',', '' -%}
+                    {%- assign min_val_str = '' -%}
+                    {%- assign max_val_str = '' -%}
+                    {%- if filter.min_value.value != nil -%}
+                      {%- assign min_val_str = filter.min_value.value | money_without_currency | replace: ',', '' -%}
+                    {%- endif -%}
+                    {%- if filter.max_value.value != nil -%}
+                      {%- assign max_val_str = filter.max_value.value | money_without_currency | replace: ',', '' -%}
+                    {%- endif -%}
+                    <div class="hbk-filter-price">
+                      <div class="hbk-filter-price__field">
+                        <label for="HbkPriceMin-{{ forloop.index }}">MIN</label>
+                        <div class="hbk-filter-price__input-wrap">
+                          <span>{{ cart.currency.symbol | default: '$' }}</span>
+                          <input
+                            id="HbkPriceMin-{{ forloop.index }}"
+                            type="number"
+                            name="{{ filter.min_value.param_name }}"
+                            value="{{ min_val_str }}"
+                            min="0"
+                            max="{{ max_price_num }}"
+                            step="1"
+                            placeholder="0"
+                            class="hbk-filter-price__input js-filter-price-input"
+                            inputmode="decimal"
+                          >
+                        </div>
+                      </div>
+                      <span class="hbk-filter-price__dash">&ndash;</span>
+                      <div class="hbk-filter-price__field">
+                        <label for="HbkPriceMax-{{ forloop.index }}">MAX</label>
+                        <div class="hbk-filter-price__input-wrap">
+                          <span>{{ cart.currency.symbol | default: '$' }}</span>
+                          <input
+                            id="HbkPriceMax-{{ forloop.index }}"
+                            type="number"
+                            name="{{ filter.max_value.param_name }}"
+                            value="{{ max_val_str }}"
+                            min="0"
+                            max="{{ max_price_num }}"
+                            step="1"
+                            placeholder="{{ max_price_num }}"
+                            class="hbk-filter-price__input js-filter-price-input"
+                            inputmode="decimal"
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  {% elsif is_color_filter %}
+                    <div class="hbk-filter-swatches">
+                      {% for val in filter.values %}
+                        {%- assign val_disabled = false -%}
+                        {%- if val.count == 0 and val.active == false -%}
+                          {%- assign val_disabled = true -%}
+                        {%- endif -%}
+                        {%- capture swatch_hex -%}{% render 'color-swatch-value', value: val.label %}{%- endcapture -%}
+                        {%- assign swatch_hex = swatch_hex | strip -%}
+                        <label class="hbk-filter-swatch{% if val.active %} is-active{% endif %}{% if val_disabled %} is-disabled{% endif %}">
+                          <input
+                            type="checkbox"
+                            name="{{ val.param_name }}"
+                            value="{{ val.value | escape }}"
+                            class="js-filter-input"
+                            {% if val.active %}checked{% endif %}
+                            {% if val_disabled %}disabled{% endif %}
+                          >
+                          <span class="hbk-filter-swatch__dot" style="background: {{ swatch_hex }};" aria-hidden="true"></span>
+                          <span class="hbk-filter-swatch__name">{{ val.label | escape }}</span>
+                          <span class="hbk-filter-swatch__count">({{ val.count }})</span>
+                        </label>
+                      {% endfor %}
+                    </div>
+                  {% elsif is_size_filter %}
+                    <div class="hbk-filter-sizes">
+                      {% for val in filter.values %}
+                        {%- assign val_disabled = false -%}
+                        {%- if val.count == 0 and val.active == false -%}
+                          {%- assign val_disabled = true -%}
+                        {%- endif -%}
+                        <label class="hbk-filter-size{% if val.active %} is-active{% endif %}{% if val_disabled %} is-disabled{% endif %}">
+                          <input
+                            type="checkbox"
+                            name="{{ val.param_name }}"
+                            value="{{ val.value | escape }}"
+                            class="js-filter-input"
+                            {% if val.active %}checked{% endif %}
+                            {% if val_disabled %}disabled{% endif %}
+                          >
+                          <span class="hbk-filter-size__label">{{ val.label | escape }}</span>
+                          <span class="hbk-filter-size__count">{{ val.count }}</span>
+                        </label>
+                      {% endfor %}
+                    </div>
+                  {% else %}
+                    <div class="hbk-filter-list">
+                      {% for val in filter.values %}
+                        {%- assign val_disabled = false -%}
+                        {%- if val.count == 0 and val.active == false -%}
+                          {%- assign val_disabled = true -%}
+                        {%- endif -%}
+                        <label class="hbk-filter-check{% if val.active %} is-active{% endif %}{% if val_disabled %} is-disabled{% endif %}">
+                          <input
+                            type="checkbox"
+                            name="{{ val.param_name }}"
+                            value="{{ val.value | escape }}"
+                            class="js-filter-input"
+                            {% if val.active %}checked{% endif %}
+                            {% if val_disabled %}disabled{% endif %}
+                          >
+                          <span class="hbk-filter-check__box" aria-hidden="true"></span>
+                          <span class="hbk-filter-check__label">{{ val.label | escape }}</span>
+                          <span class="hbk-filter-check__count">({{ val.count }})</span>
+                        </label>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </details>
+            {% endfor %}
+          </div>
+
+          <div class="hbk-filter-drawer__footer">
+            <a href="{{ clear_filters_url }}" class="hbk-btn hbk-btn--outline js-filter-remove">
+              CLEAR ALL
+            </a>
+            <button type="button" class="hbk-btn hbk-btn--primary js-close-filter-drawer" id="HbkFilterApplyBtn">
+              VIEW {{ collection.products_count | default: 0 }} {{ collection.products_count | pluralize: 'ITEM', 'ITEMS' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% endif %}
 </section>
 
 {% schema %}
@@ -133,6 +385,13 @@
       "id": "filter_menu",
       "label": "Filter pills menu",
       "info": "Optional. Auto-lists live store collections if left blank."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_facet_filters",
+      "label": "Enable collection filters",
+      "default": true,
+      "info": "Configure Size, Color, Availability, and Price in Shopify Search & Discovery."
     },
     {
       "type": "range",

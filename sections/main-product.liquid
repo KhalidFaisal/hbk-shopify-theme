@@ -187,6 +187,11 @@
   {%- endif -%}
 {%- endfor -%}
 
+{%- assign zoom_enabled = true -%}
+{%- if section.settings.enable_image_zoom == false -%}
+  {%- assign zoom_enabled = false -%}
+{%- endif -%}
+
 <section class="hbk-section hbk-pdp" id="HbkProductDetail" data-product-id="{{ product.id }}">
   <div class="hbk-container">
     {% render 'breadcrumbs' %}
@@ -198,6 +203,7 @@
         data-filter-by-color="{{ filter_gallery_by_color }}"
         data-color-opt-index="{{ pdp_color_opt_index }}"
         data-active-color="{{ active_pdp_color | escape }}"
+        data-zoom-enabled="{{ zoom_enabled }}"
         tabindex="0"
       >
         {%- assign initial_is_video = false -%}
@@ -209,16 +215,34 @@
             <img
               id="HbkMainProductImg"
               src="{{ initial_media | image_url: width: 1000 }}"
+              data-zoom-src="{{ initial_media | image_url: width: 1800 }}"
               srcset="{{ initial_media | image_url: width: 400 }} 400w, {{ initial_media | image_url: width: 600 }} 600w, {{ initial_media | image_url: width: 800 }} 800w, {{ initial_media | image_url: width: 1000 }} 1000w, {{ initial_media | image_url: width: 1400 }} 1400w"
               sizes="(max-width: 992px) 100vw, 55vw"
               alt="{{ initial_media.alt | default: product.title | escape }}"
-              class="hbk-pdp__main-img"
+              class="hbk-pdp__main-img{% if zoom_enabled %} is-zoomable{% endif %}"
               width="{{ initial_media.preview_image.width | default: 1000 }}"
               height="{{ initial_media.preview_image.height | default: 1200 }}"
               loading="eager"
               fetchpriority="high"
               {% if initial_is_video %}hidden{% endif %}
             >
+          {% endif %}
+
+          {% if zoom_enabled and initial_media %}
+            <button
+              type="button"
+              class="hbk-pdp__zoom-btn js-pdp-zoom-open"
+              id="HbkPdpZoomBtn"
+              aria-label="Zoom product image"
+              {% if initial_is_video %}hidden{% endif %}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="11" y1="8" x2="11" y2="14"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+            </button>
           {% endif %}
 
           <div class="hbk-pdp__video-stage js-video-container" id="HbkPdpVideoStage" {% unless initial_is_video %}hidden{% endunless %}>
@@ -284,6 +308,7 @@
                 data-media-type="{{ media.media_type }}"
                 data-media-color="{{ m_group | escape }}"
                 data-img-src="{{ media | image_url: width: 1000 }}"
+                data-zoom-src="{{ media | image_url: width: 1800 }}"
                 data-img-alt="{{ media.alt | default: product.title | escape }}"
                 aria-label="View {% if is_video_thumb %}video{% else %}image{% endif %} {{ forloop.index }} of {{ product.title | escape }}"
                 {% unless is_thumb_visible %}hidden{% endunless %}
@@ -690,6 +715,46 @@
       </div>
     </div>
   </div>
+
+  {% if zoom_enabled %}
+    <!-- Fullscreen High-Res Product Image Lightbox -->
+    <div class="hbk-lightbox" id="HbkPdpLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Product image viewer">
+      <div class="hbk-lightbox__backdrop js-lightbox-close"></div>
+      <div class="hbk-lightbox__topbar">
+        <div class="hbk-lightbox__counter" id="HbkLightboxCounter" aria-live="polite">1 / 1</div>
+        <div class="hbk-lightbox__actions">
+          <button type="button" class="hbk-lightbox__btn js-lightbox-zoom" id="HbkLightboxZoomToggle" aria-label="Toggle 2x zoom" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+            <span class="js-lightbox-zoom-label">2&times;</span>
+          </button>
+          <button type="button" class="hbk-lightbox__btn js-lightbox-close" aria-label="Close image viewer">
+            {% render 'icon-close' %}
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="hbk-lightbox__nav hbk-lightbox__nav--prev js-lightbox-prev" aria-label="Previous image">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <div class="hbk-lightbox__stage" id="HbkLightboxStage">
+        <img id="HbkLightboxImg" class="hbk-lightbox__img" src="" alt="{{ product.title | escape }}">
+      </div>
+
+      <button type="button" class="hbk-lightbox__nav hbk-lightbox__nav--next js-lightbox-next" aria-label="Next image">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  {% endif %}
 </section>
 
 {% schema %}
@@ -727,6 +792,13 @@
         }
       ],
       "info": "Place each color's extra photos right after its variant image in Shopify Admin, or include the color name in image Alt Text."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_image_zoom",
+      "label": "Enable image zoom lightbox",
+      "default": true,
+      "info": "Opens a fullscreen high-resolution image viewer when shoppers click or tap a product photo."
     },
     {
       "type": "header",

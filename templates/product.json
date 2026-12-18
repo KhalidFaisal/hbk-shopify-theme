@@ -5,10 +5,13 @@
       "settings": {}
     },
     "recommendations": {
-      "type": "product-grid",
+      "type": "product-recommendations",
       "settings": {
+        "tag": "COMPLETE THE FIT",
         "title": "PAIR WITH THESE DROPS",
-        "products_to_show": 4
+        "intent": "related",
+        "products_to_show": 4,
+        "view_all_text": "VIEW FULL CATALOG"
       }
     }
   },

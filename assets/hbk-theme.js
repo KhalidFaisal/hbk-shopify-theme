@@ -18,6 +18,7 @@
       cart: '/cart',
       cartAdd: '/cart/add',
       cartChange: '/cart/change',
+      cartUpdate: '/cart/update',
       search: '/search',
       predictiveSearch: '/search/suggest',
       allProducts: '/collections/all'
@@ -44,9 +45,27 @@
     return CONFIG.currencySymbol + (cents / 100).toFixed(2);
   }
 
+  // --- Helper: Sync Wishlist Heart States Inside Any Container ---
+  function syncWishlistHearts(rootEl) {
+    if (!rootEl) return;
+    try {
+      const raw = localStorage.getItem('hbk_wishlist_v1');
+      const favs = new Set(raw ? JSON.parse(raw) : []);
+      rootEl.querySelectorAll('.js-card-wishlist').forEach((btn) => {
+        const key = btn.dataset.wishlistKey;
+        if (!key) return;
+        const isFav = favs.has(key);
+        btn.classList.toggle('active', isFav);
+        btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+      });
+    } catch (err) {}
+  }
+
   // --- Cart Drawer Controller ---
   const CartDrawer = {
     isOpen: false,
+    lastUpsellProductSig: null,
+    noteSaveTimer: null,
 
     open() {
       if (!DOM.cartDrawer) return;
@@ -253,6 +272,23 @@
       // Update Shipping Bar
       this.updateShippingMeter(cart.total_price);
 
+      // Sync Order / Gift Note when not actively typing
+      const noteInput = document.getElementById('HbkCartNote');
+      const noteHidden = document.getElementById('HbkCheckoutNoteHidden');
+      if (typeof cart.note === 'string') {
+        if (noteInput && document.activeElement !== noteInput) {
+          noteInput.value = cart.note;
+        }
+        if (noteHidden) {
+          noteHidden.value = cart.note;
+        }
+      }
+
+      // Refresh upsell card when cart product set changes (rotates to next non-cart item)
+      if (cart !== this.localCart) {
+        this.refreshUpsell(cart);
+      }
+
       // Render Items
       if (!DOM.cartItemsContainer) return;
 
@@ -300,6 +336,51 @@
       itemsHtml += '</div>';
 
       DOM.cartItemsContainer.innerHTML = itemsHtml;
+    },
+
+    // Refresh Cart Upsell Slot via Shopify Section Rendering API
+    async refreshUpsell(cart) {
+      const wrap = document.getElementById('HbkCartUpsellWrap');
+      if (!wrap) return;
+      const ids = Array.isArray(cart.items)
+        ? Array.from(new Set(cart.items.map(i => String(i.product_id || '')))).filter(Boolean).sort()
+        : [];
+      const sig = ids.join(',');
+      if (this.lastUpsellProductSig === null) {
+        this.lastUpsellProductSig = sig;
+        return;
+      }
+      if (sig === this.lastUpsellProductSig) return;
+      this.lastUpsellProductSig = sig;
+
+      try {
+        const root = CONFIG.routes.root.endsWith('/') ? CONFIG.routes.root : `${CONFIG.routes.root}/`;
+        const res = await fetch(`${root}?section_id=cart-drawer`);
+        if (!res.ok) return;
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const nextWrap = doc.getElementById('HbkCartUpsellWrap');
+        if (nextWrap) {
+          wrap.innerHTML = nextWrap.innerHTML;
+        }
+      } catch (err) {}
+    },
+
+    // Persist Order / Gift Note to Shopify Cart API
+    async saveNote(noteText) {
+      const statusEl = document.getElementById('HbkCartNoteStatus');
+      const noteHidden = document.getElementById('HbkCheckoutNoteHidden');
+      if (noteHidden) noteHidden.value = noteText;
+      try {
+        const res = await fetch(`${CONFIG.routes.cartUpdate}.js`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ note: noteText })
+        });
+        if (res.ok && statusEl) {
+          statusEl.textContent = noteText.trim() ? 'Note saved' : '';
+        }
+      } catch (err) {}
     },
 
     // Local simulation fallback for interactive previewing
@@ -661,6 +742,77 @@
       syncPdpQtyState(false);
     }
 
+    // 7b. Cart Drawer Upsell Variant Picker & Order Note Persistence
+    document.addEventListener('change', (e) => {
+      const upsellSelect = e.target.closest('.js-upsell-variant-select');
+      if (!upsellSelect) return;
+      const itemEl = upsellSelect.closest('.hbk-cart-upsell__item');
+      const opt = upsellSelect.options[upsellSelect.selectedIndex];
+      if (!itemEl || !opt) return;
+
+      const addBtn = itemEl.querySelector('.js-add-upsell');
+      if (addBtn) {
+        addBtn.dataset.variantId = opt.value;
+        addBtn.dataset.variantTitle = opt.dataset.variantTitle || '';
+        addBtn.dataset.price = opt.dataset.price || '';
+      }
+
+      const priceEl = itemEl.querySelector('.js-upsell-price');
+      if (priceEl && opt.dataset.price) {
+        priceEl.textContent = opt.dataset.price;
+      }
+
+      const compareEl = itemEl.querySelector('.js-upsell-compare');
+      if (compareEl) {
+        if (opt.dataset.comparePrice) {
+          compareEl.textContent = opt.dataset.comparePrice;
+          compareEl.hidden = false;
+        } else {
+          compareEl.textContent = '';
+          compareEl.hidden = true;
+        }
+      }
+
+      const saveEl = itemEl.querySelector('.js-upsell-save');
+      if (saveEl) {
+        const pct = parseInt(opt.dataset.pctOff || '0', 10);
+        if (pct > 0) {
+          saveEl.textContent = `-${pct}%`;
+          saveEl.hidden = false;
+        } else {
+          saveEl.textContent = '';
+          saveEl.hidden = true;
+        }
+      }
+    });
+
+    const cartNoteInput = document.getElementById('HbkCartNote');
+    if (cartNoteInput) {
+      cartNoteInput.addEventListener('input', () => {
+        const statusEl = document.getElementById('HbkCartNoteStatus');
+        if (statusEl) statusEl.textContent = 'Saving...';
+        clearTimeout(CartDrawer.noteSaveTimer);
+        CartDrawer.noteSaveTimer = setTimeout(() => {
+          CartDrawer.saveNote(cartNoteInput.value);
+        }, 500);
+      });
+      cartNoteInput.addEventListener('blur', () => {
+        clearTimeout(CartDrawer.noteSaveTimer);
+        CartDrawer.saveNote(cartNoteInput.value);
+      });
+    }
+
+    const checkoutForm = document.getElementById('HbkCheckoutForm');
+    if (checkoutForm) {
+      checkoutForm.addEventListener('submit', () => {
+        const noteEl = document.getElementById('HbkCartNote');
+        const hiddenEl = document.getElementById('HbkCheckoutNoteHidden');
+        if (noteEl && hiddenEl) {
+          hiddenEl.value = noteEl.value;
+        }
+      });
+    }
+
     // Close on Escape Key
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -884,9 +1036,11 @@
 
     const thumbsWrap = document.getElementById('HbkPdpThumbs') || galleryEl.querySelector('.hbk-pdp__thumbs');
     const counterEl = document.getElementById('HbkPdpGalleryCounter');
+    const zoomBtn = document.getElementById('HbkPdpZoomBtn');
     const prevBtn = galleryEl.querySelector('.js-pdp-gallery-prev');
     const nextBtn = galleryEl.querySelector('.js-pdp-gallery-next');
     const allThumbs = thumbsWrap ? Array.from(thumbsWrap.querySelectorAll('.hbk-pdp__thumb-btn')) : [];
+    let lastSwipeAt = 0;
 
     let colorOptIndex = parseInt(galleryEl.dataset.colorOptIndex || '0', 10);
     if (!colorOptIndex) {
@@ -1060,6 +1214,7 @@
           videoStage.appendChild(tpl.content.cloneNode(true));
           mainImg.hidden = true;
           videoStage.hidden = false;
+          if (zoomBtn) zoomBtn.hidden = true;
           const mountedVid = videoStage.querySelector('video');
           if (mountedVid) {
             mountedVid.muted = true;
@@ -1068,7 +1223,9 @@
         } else {
           videoStage.hidden = true;
           mainImg.hidden = false;
+          if (zoomBtn) zoomBtn.hidden = false;
           setMainImage(thumb.dataset.imgSrc, thumb.dataset.imgAlt || thumb.querySelector('img')?.alt);
+          if (thumb.dataset.zoomSrc) mainImg.dataset.zoomSrc = thumb.dataset.zoomSrc;
         }
       } else {
         if (videoStage) {
@@ -1080,7 +1237,9 @@
           videoStage.hidden = true;
         }
         mainImg.hidden = false;
+        if (zoomBtn) zoomBtn.hidden = false;
         setMainImage(thumb.dataset.imgSrc, thumb.dataset.imgAlt || thumb.querySelector('img')?.alt);
+        if (thumb.dataset.zoomSrc) mainImg.dataset.zoomSrc = thumb.dataset.zoomSrc;
       }
 
       if (counterEl && visible.length > 0) {
@@ -1216,9 +1375,37 @@
         const dx = e.changedTouches[0].clientX - touchStartX;
         const dy = e.changedTouches[0].clientY - touchStartY;
         if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          lastSwipeAt = Date.now();
           step(dx < 0 ? 1 : -1);
         }
       }, { passive: true });
+    }
+
+    function getVisibleImageSlides() {
+      const visible = getVisibleThumbs();
+      const imgThumbs = visible.filter(btn => {
+        const t = btn.dataset.mediaType || 'image';
+        return t !== 'video' && t !== 'external_video';
+      });
+      if (imgThumbs.length > 0) {
+        return imgThumbs.map(btn => ({
+          src: btn.dataset.imgSrc || btn.querySelector('img')?.src || '',
+          zoomSrc: btn.dataset.zoomSrc || btn.dataset.imgSrc || btn.querySelector('img')?.src || '',
+          alt: btn.dataset.imgAlt || btn.querySelector('img')?.alt || mainImg.alt || '',
+          mediaId: btn.dataset.mediaId || '',
+          isActive: btn.classList.contains('active')
+        }));
+      }
+      if (!mainImg.hidden && mainImg.src) {
+        return [{
+          src: mainImg.src,
+          zoomSrc: mainImg.dataset.zoomSrc || mainImg.src,
+          alt: mainImg.alt || '',
+          mediaId: '',
+          isActive: true
+        }];
+      }
+      return [];
     }
 
     return {
@@ -1227,8 +1414,176 @@
       computedClientGroups,
       filterByColor,
       selectByMediaId,
-      step
+      step,
+      getVisibleImageSlides,
+      wasJustSwiped: () => (Date.now() - lastSwipeAt) < 400
     };
+  }
+
+  // --- PDP Fullscreen High-Res Image Lightbox (#7) ---
+  function initPdpLightbox(pdpGallery) {
+    const lightbox = document.getElementById('HbkPdpLightbox');
+    const galleryEl = document.getElementById('HbkPdpGallery');
+    const mainImg = document.getElementById('HbkMainProductImg');
+    if (!lightbox || !galleryEl || !mainImg || !pdpGallery) return;
+    if (galleryEl.dataset.zoomEnabled === 'false') return;
+
+    const lbImg = document.getElementById('HbkLightboxImg');
+    const lbStage = document.getElementById('HbkLightboxStage');
+    const lbCounter = document.getElementById('HbkLightboxCounter');
+    const lbZoomBtn = document.getElementById('HbkLightboxZoomToggle');
+    const lbPrevBtn = lightbox.querySelector('.js-lightbox-prev');
+    const lbNextBtn = lightbox.querySelector('.js-lightbox-next');
+
+    let slides = [];
+    let activeIdx = 0;
+    let isZoomed = false;
+    let lastTriggerEl = null;
+
+    function setZoomState(zoomed) {
+      isZoomed = Boolean(zoomed);
+      lightbox.classList.toggle('is-zoomed', isZoomed);
+      if (lbStage) lbStage.classList.toggle('is-zoomed', isZoomed);
+      if (lbImg) {
+        lbImg.style.transformOrigin = '50% 50%';
+      }
+      if (lbZoomBtn) {
+        lbZoomBtn.setAttribute('aria-pressed', isZoomed ? 'true' : 'false');
+        const lbl = lbZoomBtn.querySelector('.js-lightbox-zoom-label');
+        if (lbl) lbl.textContent = isZoomed ? '1×' : '2×';
+      }
+      if (isZoomed && lbStage) {
+        requestAnimationFrame(() => {
+          lbStage.scrollLeft = Math.max(0, (lbStage.scrollWidth - lbStage.clientWidth) / 2);
+          lbStage.scrollTop = Math.max(0, (lbStage.scrollHeight - lbStage.clientHeight) / 2);
+        });
+      }
+    }
+
+    function renderSlide(idx) {
+      if (!slides.length || !lbImg) return;
+      activeIdx = ((idx % slides.length) + slides.length) % slides.length;
+      const slide = slides[activeIdx];
+      setZoomState(false);
+      lbImg.src = slide.zoomSrc || slide.src;
+      lbImg.alt = slide.alt || '';
+      if (lbCounter) {
+        lbCounter.textContent = `${activeIdx + 1} / ${slides.length}`;
+        lbCounter.hidden = slides.length <= 1;
+      }
+      if (lbPrevBtn) lbPrevBtn.hidden = slides.length <= 1;
+      if (lbNextBtn) lbNextBtn.hidden = slides.length <= 1;
+    }
+
+    function openLightbox(triggerEl) {
+      if (mainImg.hidden) return;
+      slides = pdpGallery.getVisibleImageSlides();
+      if (!slides.length) return;
+      const startIdx = Math.max(0, slides.findIndex(s => s.isActive));
+      lastTriggerEl = triggerEl || document.activeElement;
+      renderSlide(startIdx);
+      lightbox.classList.add('active');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      const closeBtn = lightbox.querySelector('.js-lightbox-close[aria-label]');
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeLightbox() {
+      if (!lightbox.classList.contains('active')) return;
+      setZoomState(false);
+      lightbox.classList.remove('active');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+        try { lastTriggerEl.focus(); } catch (err) {}
+      }
+    }
+
+    mainImg.addEventListener('click', () => {
+      if (pdpGallery.wasJustSwiped()) return;
+      openLightbox(mainImg);
+    });
+
+    galleryEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.js-pdp-zoom-open');
+      if (!btn) return;
+      e.preventDefault();
+      openLightbox(btn);
+    });
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target.closest('.js-lightbox-close')) {
+        e.preventDefault();
+        closeLightbox();
+        return;
+      }
+      if (e.target.closest('.js-lightbox-prev')) {
+        e.preventDefault();
+        renderSlide(activeIdx - 1);
+        return;
+      }
+      if (e.target.closest('.js-lightbox-next')) {
+        e.preventDefault();
+        renderSlide(activeIdx + 1);
+        return;
+      }
+      if (e.target.closest('.js-lightbox-zoom')) {
+        e.preventDefault();
+        setZoomState(!isZoomed);
+        return;
+      }
+      if (e.target === lbImg) {
+        setZoomState(!isZoomed);
+      }
+    });
+
+    // Desktop fine-pointer cursor panning while zoomed
+    if (lbStage && lbImg) {
+      lbStage.addEventListener('mousemove', (e) => {
+        if (!isZoomed) return;
+        if (window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        const rect = lbStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+        const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+        lbImg.style.transformOrigin = `${xPct.toFixed(1)}% ${yPct.toFixed(1)}%`;
+      });
+
+      // Touch swipe between images when unzoomed
+      let lbTouchX = 0;
+      let lbTouchY = 0;
+      let lbTracking = false;
+      lbStage.addEventListener('touchstart', (e) => {
+        if (isZoomed || !e.touches || e.touches.length !== 1) return;
+        lbTouchX = e.touches[0].clientX;
+        lbTouchY = e.touches[0].clientY;
+        lbTracking = true;
+      }, { passive: true });
+      lbStage.addEventListener('touchend', (e) => {
+        if (!lbTracking || isZoomed || !e.changedTouches || !e.changedTouches.length) return;
+        lbTracking = false;
+        const dx = e.changedTouches[0].clientX - lbTouchX;
+        const dy = e.changedTouches[0].clientY - lbTouchY;
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          renderSlide(activeIdx + (dx < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('active')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        renderSlide(activeIdx - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        renderSlide(activeIdx + 1);
+      }
+    });
   }
 
   // --- Dynamic Shopify Multi-Option Variant Resolver (PDP) ---
@@ -2314,39 +2669,64 @@
   }
 
   // =========================================================================
-  // 9. COLLECTION SORTING (AJAX GRID SWAP WITH FULL-PAGE FALLBACK)
+  // 9. COLLECTION FACET FILTERS & SORTING (UNIFIED AJAX SWAP + FALLBACK)
   // =========================================================================
-  function initCollectionSort() {
-    const sortSelect = document.getElementById('HbkSortBy');
-    if (!sortSelect) return;
+  function initCollectionFiltersAndSort() {
+    const gridSection = document.getElementById('HbkCollectionGrid');
+    if (!gridSection) return;
 
-    let activeSortController = null;
+    const filterDrawer = document.getElementById('HbkFilterDrawer');
+    let activeController = null;
+    let priceDebounce = null;
 
-    sortSelect.addEventListener('change', async () => {
-      const sortValue = sortSelect.value;
-      if (!sortValue) return;
+    function openFilterDrawer() {
+      if (!filterDrawer) return;
+      filterDrawer.classList.add('active');
+      filterDrawer.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      const trigger = gridSection.querySelector('.js-open-filter-drawer');
+      if (trigger) trigger.setAttribute('aria-expanded', 'true');
+    }
 
-      const baseUrl = sortSelect.dataset.collectionUrl || window.location.pathname;
+    function closeFilterDrawer() {
+      if (!filterDrawer || !filterDrawer.classList.contains('active')) return;
+      filterDrawer.classList.remove('active');
+      filterDrawer.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      const trigger = gridSection.querySelector('.js-open-filter-drawer');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function buildUrlFromForm() {
+      const form = document.getElementById('HbkFilterForm');
+      const sortSelect = document.getElementById('HbkSortBy');
+      const baseUrl = form?.dataset.collectionUrl || sortSelect?.dataset.collectionUrl || window.location.pathname;
       const targetUrl = new URL(baseUrl, window.location.origin);
 
-      // Preserve any active query params (e.g. filters/preview), reset pagination, set sort_by
-      const currentParams = new URLSearchParams(window.location.search);
-      currentParams.forEach((val, key) => {
-        if (key !== 'page' && key !== 'sort_by') {
-          targetUrl.searchParams.set(key, val);
+      if (form) {
+        const fd = new FormData(form);
+        for (const [key, val] of fd.entries()) {
+          const str = String(val || '').trim();
+          if (key === 'page' || key === 'sort_by' || !str) continue;
+          targetUrl.searchParams.append(key, str);
         }
-      });
-      targetUrl.searchParams.set('sort_by', sortValue);
+      }
 
-      const gridSection = document.getElementById('HbkCollectionGrid');
-      const gridEl = gridSection ? gridSection.querySelector('.hbk-products-grid') : null;
-      if (!gridSection || !gridEl) {
+      if (sortSelect && sortSelect.value) {
+        targetUrl.searchParams.set('sort_by', sortSelect.value);
+      }
+      return targetUrl;
+    }
+
+    async function applyCollectionUrl(targetUrl, pushHistory = true) {
+      const gridEl = gridSection.querySelector('.hbk-products-grid');
+      if (!gridEl) {
         window.location.assign(targetUrl.toString());
         return;
       }
 
-      if (activeSortController) activeSortController.abort();
-      activeSortController = new AbortController();
+      if (activeController) activeController.abort();
+      activeController = new AbortController();
 
       gridEl.style.opacity = '0.45';
       gridEl.style.pointerEvents = 'none';
@@ -2354,19 +2734,20 @@
 
       try {
         const res = await fetch(targetUrl.toString(), {
-          signal: activeSortController.signal,
+          signal: activeController.signal,
           headers: { 'X-Requested-With': 'XMLHttpRequest' }
         });
-        if (!res.ok) throw new Error('Sort fetch failed');
+        if (!res.ok) throw new Error('Collection fetch failed');
 
         const htmlText = await res.text();
         const doc = new DOMParser().parseFromString(htmlText, 'text/html');
         const nextSection = doc.getElementById('HbkCollectionGrid');
         const nextGrid = nextSection ? nextSection.querySelector('.hbk-products-grid') : null;
-        if (!nextGrid) throw new Error('Sorted grid not found');
+        if (!nextGrid) throw new Error('Updated collection grid not found');
 
         gridEl.innerHTML = nextGrid.innerHTML;
 
+        // Swap pagination
         const curPagination = gridSection.querySelector('.hbk-pagination');
         const nextPagination = nextSection.querySelector('.hbk-pagination');
         if (curPagination && nextPagination) {
@@ -2377,22 +2758,65 @@
           gridEl.insertAdjacentElement('afterend', nextPagination);
         }
 
-        // Sync wishlist heart states on newly inserted cards
-        try {
-          const raw = localStorage.getItem('hbk_wishlist_v1');
-          const favs = new Set(raw ? JSON.parse(raw) : []);
-          gridEl.querySelectorAll('.js-card-wishlist').forEach((btn) => {
-            const key = btn.dataset.wishlistKey;
-            if (!key) return;
-            const isFav = favs.has(key);
-            btn.classList.toggle('active', isFav);
-            btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
-          });
-        } catch (err) {}
+        // Update item count banner
+        const curCount = gridSection.querySelector('.hbk-collection-banner__count');
+        const nextCount = nextSection.querySelector('.hbk-collection-banner__count');
+        if (curCount && nextCount) {
+          curCount.textContent = nextCount.textContent;
+        }
 
-        try {
-          window.history.replaceState({}, '', targetUrl.toString());
-        } catch (err) {}
+        // Update Active Filter Chips bar
+        const curChips = document.getElementById('HbkActiveFilters');
+        const nextChips = doc.getElementById('HbkActiveFilters');
+        if (curChips && nextChips) {
+          curChips.innerHTML = nextChips.innerHTML;
+          curChips.hidden = nextChips.hidden;
+        }
+
+        // Update Filter Drawer trigger count & active state
+        const curTrigger = gridSection.querySelector('.js-open-filter-drawer');
+        const nextTrigger = nextSection.querySelector('.js-open-filter-drawer');
+        if (curTrigger && nextTrigger) {
+          curTrigger.classList.toggle('has-active', nextTrigger.classList.contains('has-active'));
+          const curBadge = document.getElementById('HbkFilterActiveCount');
+          const nextBadge = doc.getElementById('HbkFilterActiveCount');
+          if (curBadge && nextBadge) {
+            curBadge.textContent = nextBadge.textContent;
+            curBadge.hidden = nextBadge.hidden;
+          }
+        }
+
+        // Update Drawer header count & form options while preserving open/closed accordion states
+        const curDrawerCount = document.getElementById('HbkFilterDrawerCount');
+        const nextDrawerCount = doc.getElementById('HbkFilterDrawerCount');
+        if (curDrawerCount && nextDrawerCount) {
+          curDrawerCount.textContent = nextDrawerCount.textContent;
+        }
+
+        const curForm = document.getElementById('HbkFilterForm');
+        const nextForm = doc.getElementById('HbkFilterForm');
+        if (curForm && nextForm) {
+          const openStates = Array.from(curForm.querySelectorAll('.hbk-filter-group')).map(d => d.open);
+          curForm.innerHTML = nextForm.innerHTML;
+          Array.from(curForm.querySelectorAll('.hbk-filter-group')).forEach((d, idx) => {
+            if (typeof openStates[idx] === 'boolean') d.open = openStates[idx];
+          });
+        }
+
+        // Sync Sort dropdown
+        const curSort = document.getElementById('HbkSortBy');
+        const nextSort = doc.getElementById('HbkSortBy');
+        if (curSort && nextSort) {
+          curSort.value = nextSort.value;
+        }
+
+        syncWishlistHearts(gridEl);
+
+        if (pushHistory) {
+          try {
+            window.history.pushState({ hbkCollection: true }, '', targetUrl.toString());
+          } catch (err) {}
+        }
 
         gridEl.style.opacity = '';
         gridEl.style.pointerEvents = '';
@@ -2400,7 +2824,122 @@
         if (err && err.name === 'AbortError') return;
         window.location.assign(targetUrl.toString());
       }
+    }
+
+    // Delegated clicks for Filter Drawer open/close & active chip removal
+    gridSection.addEventListener('click', (e) => {
+      if (e.target.closest('.js-open-filter-drawer')) {
+        e.preventDefault();
+        openFilterDrawer();
+        return;
+      }
+      if (e.target.closest('.js-close-filter-drawer')) {
+        e.preventDefault();
+        closeFilterDrawer();
+        return;
+      }
+      const removeLink = e.target.closest('.js-filter-remove');
+      if (removeLink && removeLink.href) {
+        e.preventDefault();
+        const url = new URL(removeLink.href, window.location.origin);
+        applyCollectionUrl(url, true);
+      }
     });
+
+    // Live AJAX filter changes inside Filter Drawer
+    gridSection.addEventListener('change', (e) => {
+      if (e.target.matches('.js-filter-input')) {
+        applyCollectionUrl(buildUrlFromForm(), true);
+        return;
+      }
+      if (e.target.matches('.js-filter-price-input')) {
+        clearTimeout(priceDebounce);
+        applyCollectionUrl(buildUrlFromForm(), true);
+        return;
+      }
+      if (e.target.id === 'HbkSortBy') {
+        const sortSelect = e.target;
+        const sortValue = sortSelect.value;
+        if (!sortValue) return;
+        const baseUrl = sortSelect.dataset.collectionUrl || window.location.pathname;
+        const targetUrl = new URL(baseUrl, window.location.origin);
+        // Preserve ALL active filter params (including multi-value params via append), reset pagination
+        const currentParams = new URLSearchParams(window.location.search);
+        currentParams.forEach((val, key) => {
+          if (key !== 'page' && key !== 'sort_by') {
+            targetUrl.searchParams.append(key, val);
+          }
+        });
+        targetUrl.searchParams.set('sort_by', sortValue);
+        applyCollectionUrl(targetUrl, true);
+      }
+    });
+
+    gridSection.addEventListener('input', (e) => {
+      if (!e.target.matches('.js-filter-price-input')) return;
+      clearTimeout(priceDebounce);
+      priceDebounce = setTimeout(() => {
+        applyCollectionUrl(buildUrlFromForm(), true);
+      }, 450);
+    });
+
+    gridSection.addEventListener('submit', (e) => {
+      if (e.target.id === 'HbkFilterForm') {
+        e.preventDefault();
+        applyCollectionUrl(buildUrlFromForm(), true);
+        closeFilterDrawer();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeFilterDrawer();
+      }
+    });
+
+    window.addEventListener('popstate', () => {
+      applyCollectionUrl(new URL(window.location.href), false);
+    });
+  }
+
+  // =========================================================================
+  // 9b. DYNAMIC PDP PRODUCT RECOMMENDATIONS (#3)
+  // =========================================================================
+  function initProductRecommendations() {
+    const recSection = document.getElementById('HbkProductRecommendations');
+    if (!recSection || !recSection.dataset.url) return;
+    if (recSection.dataset.performed === 'true') return;
+
+    let loaded = false;
+    async function loadRecommendations() {
+      if (loaded) return;
+      loaded = true;
+      try {
+        const res = await fetch(recSection.dataset.url);
+        if (!res.ok) return;
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const nextGrid = doc.getElementById('HbkRecommendationsGrid');
+        const curGrid = document.getElementById('HbkRecommendationsGrid');
+        if (!nextGrid || !curGrid) return;
+        if (!nextGrid.querySelector('[data-hbk-card="1"]')) return;
+        curGrid.innerHTML = nextGrid.innerHTML;
+        recSection.dataset.performed = 'true';
+        syncWishlistHearts(curGrid);
+      } catch (err) {}
+    }
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          obs.disconnect();
+          loadRecommendations();
+        }
+      }, { rootMargin: '250px' });
+      obs.observe(recSection);
+    } else {
+      loadRecommendations();
+    }
   }
 
   // =========================================================================
@@ -2501,9 +3040,11 @@
     initZipperIntro();
     initEvents();
     initProductCards();
-    initCollectionSort();
+    initCollectionFiltersAndSort();
+    initProductRecommendations();
     initSmartVideos();
     const pdpGallery = initPdpGallery();
+    initPdpLightbox(pdpGallery);
     initProductOptions(pdpGallery);
     initPredictiveSearch();
     initCountdown();

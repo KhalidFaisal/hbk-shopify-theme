@@ -40,10 +40,14 @@
       </div>
       <div class="hbk-promo__image-wrap">
         {% if promo_img != blank %}
-          <img 
-            src="{{ promo_img | image_url: width: 1200 }}" 
+          <img
+            src="{{ promo_img | image_url: width: 900 }}"
+            srcset="{{ promo_img | image_url: width: 400 }} 400w, {{ promo_img | image_url: width: 640 }} 640w, {{ promo_img | image_url: width: 900 }} 900w, {{ promo_img | image_url: width: 1200 }} 1200w"
+            sizes="(max-width: 992px) 100vw, 45vw"
             alt="{{ section.settings.heading | default: shop.name | escape }}"
             class="hbk-promo__img"
+            width="{{ promo_img.width | default: 1200 }}"
+            height="{{ promo_img.height | default: 900 }}"
             loading="lazy"
           >
         {% endif %}
@@ -71,28 +75,31 @@
     {
       "type": "textarea",
       "id": "description",
-      "label": "Description (blank auto-fills with active Promo Code)"
+      "label": "Description",
+      "info": "Leave blank to auto-fill with the active Promo Code."
     },
     {
       "type": "text",
       "id": "promo_code",
-      "label": "Promo Code Override (blank uses global Promo Code setting)"
+      "label": "Promo code override",
+      "info": "Leave blank to use the global Promo Code setting."
     },
     {
       "type": "text",
       "id": "button_text",
-      "label": "Button Text",
+      "label": "Button text",
       "default": "SHOP NOW"
     },
     {
       "type": "url",
       "id": "button_link",
-      "label": "Button Link"
+      "label": "Button link"
     },
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Campaign Image (blank uses store collection photo)"
+      "label": "Campaign image",
+      "info": "Leave blank to use a store collection photo."
     }
   ],
   "presets": [
