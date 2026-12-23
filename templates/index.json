@@ -43,7 +43,39 @@
         "title": "EXPLORE THE ARCHIVE",
         "subtitle": "Shop iconic silhouettes and signature graphics across all collections.",
         "max_collections": 4
-      }
+      },
+      "blocks": {
+        "crewnecks_card": {
+          "type": "collection",
+          "settings": {
+            "collection": "crewnecks"
+          }
+        },
+        "hoodies_card": {
+          "type": "collection",
+          "settings": {
+            "collection": "hoodies"
+          }
+        },
+        "products_card": {
+          "type": "collection",
+          "settings": {
+            "collection": "all"
+          }
+        },
+        "kids_card": {
+          "type": "collection",
+          "settings": {
+            "collection": "kids"
+          }
+        }
+      },
+      "block_order": [
+        "crewnecks_card",
+        "hoodies_card",
+        "products_card",
+        "kids_card"
+      ]
     },
     "products": {
       "type": "product-grid",
