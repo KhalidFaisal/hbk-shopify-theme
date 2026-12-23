@@ -46,7 +46,9 @@
       {% if collection.description != blank %}
         <div class="hbk-collection-banner__desc">{{ collection.description }}</div>
       {% endif %}
+      {% unless collection.handle == 'all' %}
       <div class="hbk-collection-banner__count">{{ collection.products_count | default: 0 }} {{ collection.products_count | pluralize: 'ITEM', 'ITEMS' }} AVAILABLE</div>
+      {% endunless %}
     </div>
 
     <!-- Toolbar: Dynamic Collection Filter Pills & Native Shopify Sort Dropdown -->
