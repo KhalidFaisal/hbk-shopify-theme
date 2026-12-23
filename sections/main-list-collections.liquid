@@ -46,7 +46,10 @@
             {% endif %}
           {% endfor %}
         {% else %}
-          {% for col in collections limit: 20 %}
+          {%- assign nav_collections = collections | sort: "title" -%}
+          {%- assign kids_nav = nav_collections | where: "handle", "kids" -%}
+          {%- assign nav_collections = nav_collections | reject: "handle", "kids" | concat: kids_nav -%}
+          {% for col in nav_collections limit: 20 %}
             {%- assign col_handle_lc = col.handle | downcase -%}
             {% unless hidden_cols contains col_handle_lc %}
               {% if section.settings.filter_empty == false or col.all_products_count > 0 %}
@@ -138,6 +141,8 @@
             else
               assign sorted_collections = collections
           endcase
+          assign kids_collections = sorted_collections | where: "handle", "kids"
+          assign sorted_collections = sorted_collections | reject: "handle", "kids" | concat: kids_collections
         -%}
 
         <div class="hbk-collections-grid" style="--col-desktop: {{ section.settings.columns_desktop | default: 4 }};">
