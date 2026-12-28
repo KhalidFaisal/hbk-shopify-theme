@@ -97,7 +97,8 @@
         "description": "",
         "promo_code": "",
         "button_text": "SHOP NOW",
-        "button_link": ""
+        "button_link": "",
+        "image": "shopify://shop_images/MG_8479.jpg"
       }
     },
     "story": {
@@ -113,7 +114,8 @@
         "stat_2_num": "50K+",
         "stat_2_label": "PIECES SHIPPED",
         "stat_3_num": "100%",
-        "stat_3_label": "INDEPENDENT HUSTLE"
+        "stat_3_label": "INDEPENDENT HUSTLE",
+        "image": "shopify://shop_images/MG_8552.jpg"
       }
     },
     "lookbook": {
