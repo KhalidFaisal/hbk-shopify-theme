@@ -97,7 +97,7 @@
         "description": "",
         "promo_code": "",
         "button_text": "SHOP NOW",
-        "button_link": "",
+        "button_link": "/collections/all",
         "image": "shopify://shop_images/MG_8479.jpg"
       }
     },
