@@ -7371,3 +7371,43 @@ html.hbk-intro-locked body {
   .hbk-pdp--conversion .hbk-pdp__title {font-size:1.55rem}
   .hbk-pdp--conversion .hbk-pdp__intro {font-size:.94rem}
 }
+
+/* Haze conversion pilot v2: match the approved product-led mobile concept. */
+.hbk-pdp--conversion .hbk-pdp__badge-row {margin:0}
+.hbk-pdp--conversion .hbk-pdp__badge-row .hbk-tag {display:none}
+.hbk-pdp--conversion .hbk-pdp__sku:not([hidden]) {margin-bottom:6px}
+.hbk-pdp--conversion .hbk-pdp__intro {margin-bottom:12px}
+.hbk-pdp--conversion .hbk-pdp__scarcity {background:transparent;border:0;padding:0;margin:0 0 8px;font-size:.78rem}
+.hbk-pdp--conversion .hbk-pdp__option-block[data-option-group="1"] {display:none}
+.hbk-pdp--conversion .hbk-pdp__option-block .hbk-flex-between {margin-bottom:4px!important}
+.hbk-pdp--conversion .hbk-size-pills {margin-bottom:8px}
+.hbk-pdp--conversion .hbk-pdp__qty-row {margin:4px 0 12px;gap:8px}
+.hbk-pdp--conversion .hbk-pdp__submit-row {gap:8px}
+.hbk-pdp--conversion .hbk-pdp__installments {margin:0;padding:4px 0}
+.hbk-pdp--conversion .hbk-pdp__thumb-btn {position:relative;border-radius:4px;aspect-ratio:4 / 5;flex:0 0 72px}
+.hbk-pdp--conversion .hbk-pdp__thumb-btn[data-pilot-view] {aspect-ratio:auto;min-height:92px;padding-bottom:19px}
+.hbk-pdp--conversion .hbk-pdp__thumb-btn[data-pilot-view] img {height:72px;object-fit:contain}
+.hbk-pdp--conversion .hbk-pdp__thumb-label {position:absolute;bottom:0;left:0;right:0;line-height:19px;font-size:11px;font-weight:700;color:var(--hbk-text);background:var(--hbk-bg);text-align:center}
+.hbk-pdp--conversion .hbk-pdp__fit-note {font-size:.8rem;color:var(--hbk-text-muted);margin:8px 0 0}
+.hbk-pdp--conversion .hbk-pdp__nav-btn {background:var(--hbk-bg);color:var(--hbk-text);filter:none;border:1px solid var(--hbk-border);border-radius:50%;width:38px;height:38px}
+@media(max-width:768px){
+  .hbk-pdp--conversion .hbk-pdp__main-image-wrap {aspect-ratio:10 / 9;border-radius:4px}
+  .hbk-pdp--conversion .hbk-pdp__thumbs {gap:8px;margin-top:7px;padding-bottom:0}
+  .hbk-pdp--conversion .hbk-pdp__thumb-btn[data-pilot-view] {flex:0 0 calc((100% - 16px) / 3);width:calc((100% - 16px) / 3);height:78px;min-height:78px}
+  .hbk-pdp--conversion .hbk-pdp__thumb-btn[data-pilot-view] img {height:58px}
+  .hbk-pdp--conversion .hbk-pdp__thumb-btn:not([data-pilot-view]) {flex:0 0 58px;width:58px;height:78px}
+  .hbk-pdp--conversion .hbk-pdp__layout {gap:12px}
+  .hbk-pdp--conversion .hbk-pdp__title {font-size:1.35rem;margin-bottom:5px}
+  .hbk-pdp--conversion .hbk-pdp__price {font-size:1.35rem}
+  .hbk-pdp--conversion .hbk-pdp__price-wrap {margin-bottom:5px}
+  .hbk-pdp--conversion .hbk-pdp__intro {font-size:.85rem;margin-bottom:4px}
+  .hbk-pdp--conversion .hbk-size-guide-trigger {min-height:36px}
+  .hbk-pdp--conversion .hbk-pdp__qty-row {margin-bottom:8px}
+  .hbk-pdp--conversion .hbk-pdp__trust-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:16px}
+  .hbk-pdp--conversion .hbk-trust-item {padding:9px 5px}
+  .hbk-pdp--conversion .hbk-trust-title {font-size:.68rem}
+  .hbk-pdp--conversion .hbk-trust-sub {font-size:.62rem}
+}
+@media(max-width:768px){
+  .hbk-pdp--conversion .hbk-pdp__thumb-btn[data-pilot-view] {flex:0 0 calc((100% - 24px) / 4);width:calc((100% - 24px) / 4)}
+}
