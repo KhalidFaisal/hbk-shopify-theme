@@ -1,20 +1,20 @@
 {% comment %}
   Free Shipping Progress Bar Snippet
   Accepts:
-  - threshold: number in dollars (default: settings.free_shipping_threshold or 75)
+  - threshold: number in dollars (default: settings.free_shipping_threshold or 70)
 {% endcomment %}
-{% assign limit = settings.free_shipping_threshold | default: 75 | times: 100 %}
+{% assign limit = settings.free_shipping_threshold | default: 70 | times: 100 %}
 {% assign cart_total = cart.total_price | default: 0 %}
 
 <div class="hbk-shipping-meter" data-threshold="{{ limit }}" id="HbkShippingMeter">
   <div class="hbk-shipping-meter__text" id="HbkShippingText">
     {% if cart_total >= limit %}
       <span class="hbk-shipping-meter__unlocked">
-        <span class="hbk-badge hbk-badge--glow">UNLOCKED</span> You earned <strong>FREE Express Shipping</strong>!
+        <span class="hbk-badge hbk-badge--glow">UNLOCKED</span> You qualify for <strong>FREE Standard U.S. Shipping</strong>!
       </span>
     {% else %}
       {% assign remaining = limit | minus: cart_total | money %}
-      <span>Add <strong>{{ remaining }}</strong> more for <strong>FREE Express Shipping</strong>!</span>
+      <span>Add <strong>{{ remaining }}</strong> more for <strong>FREE Standard U.S. Shipping</strong>!</span>
     {% endif %}
   </div>
   <div class="hbk-shipping-meter__track">

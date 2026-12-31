@@ -82,7 +82,7 @@
         "type": "number",
         "id": "free_shipping_threshold",
         "label": "Free Shipping Threshold",
-        "default": 75
+        "default": 70
       },
       {
         "type": "text",
@@ -172,8 +172,14 @@
         "id": "zipper_intro_scope",
         "label": "Show Intro On",
         "options": [
-          { "value": "home_only", "label": "Homepage Only (Recommended)" },
-          { "value": "all_pages", "label": "All Pages (First Visit)" }
+          {
+            "value": "home_only",
+            "label": "Homepage Only (Recommended)"
+          },
+          {
+            "value": "all_pages",
+            "label": "All Pages (First Visit)"
+          }
         ],
         "default": "home_only"
       },
@@ -182,9 +188,18 @@
         "id": "zipper_intro_frequency",
         "label": "Repeat Frequency",
         "options": [
-          { "value": "session", "label": "Once Per Browser Session (Recommended)" },
-          { "value": "daily", "label": "Once Per Day" },
-          { "value": "always", "label": "Every Load (Testing Mode)" }
+          {
+            "value": "session",
+            "label": "Once Per Browser Session (Recommended)"
+          },
+          {
+            "value": "daily",
+            "label": "Once Per Day"
+          },
+          {
+            "value": "always",
+            "label": "Every Load (Testing Mode)"
+          }
         ],
         "default": "session"
       },
@@ -193,10 +208,22 @@
         "id": "zipper_intro_colorway",
         "label": "Hoodie Colorway Preset",
         "options": [
-          { "value": "stealth_black", "label": "Stealth Black Fleece" },
-          { "value": "monster_pink", "label": "HBK Monster Pink" },
-          { "value": "monster_mint", "label": "Monster Mint Green" },
-          { "value": "custom", "label": "Custom Fleece Color" }
+          {
+            "value": "stealth_black",
+            "label": "Stealth Black Fleece"
+          },
+          {
+            "value": "monster_pink",
+            "label": "HBK Monster Pink"
+          },
+          {
+            "value": "monster_mint",
+            "label": "Monster Mint Green"
+          },
+          {
+            "value": "custom",
+            "label": "Custom Fleece Color"
+          }
         ],
         "default": "stealth_black"
       },

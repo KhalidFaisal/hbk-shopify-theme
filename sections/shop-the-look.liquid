@@ -1,6 +1,6 @@
 <section class="hbk-section hbk-editorial" id="ShopTheLook-{{ section.id }}" aria-labelledby="HBKLookTitle-{{ section.id }}">
   <div class="hbk-container">
-    <header class="hbk-section-header">
+    <header class="hbk-section-header" id="shop-the-look" style="scroll-margin-top:110px">
       {% if section.settings.tag != blank %}<p class="hbk-section-tag">{{ section.settings.tag | escape }}</p>{% endif %}
       <h2 id="HBKLookTitle-{{ section.id }}" class="hbk-section-title">{{ section.settings.title | escape }}</h2>
       {% if section.settings.subtitle != blank %}<p class="hbk-section-sub">{{ section.settings.subtitle | escape }}</p>{% endif %}

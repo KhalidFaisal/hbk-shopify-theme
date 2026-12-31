@@ -67,7 +67,7 @@
   <script>
     window.HBK_CONFIG = {
       shopName: {{ shop.name | json }},
-      freeShippingThresholdCents: {{ settings.free_shipping_threshold | default: 75 | times: 100 }},
+      freeShippingThresholdCents: {{ settings.free_shipping_threshold | default: 70 | times: 100 }},
       currencySymbol: {{ cart.currency.symbol | default: '$' | json }},
       promoCode: {{ settings.promo_code | default: '' | json }},
       zipperIntro: {

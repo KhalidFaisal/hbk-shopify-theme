@@ -9,7 +9,7 @@
 
 {%- assign current_variant = product.selected_or_first_available_variant -%}
 {%- assign size_chart_page = section.settings.size_chart_page | default: pages['size-chart'] -%}
-{%- assign free_ship_amt = settings.free_shipping_threshold | default: 75 -%}
+{%- assign free_ship_amt = settings.free_shipping_threshold | default: 70 -%}
 {%- assign currency_sym = cart.currency.symbol | default: '$' -%}
 
 {%- comment -%}
@@ -621,7 +621,7 @@
                 <ul style="margin: 6px 0 14px 18px; line-height: 1.7;">
                   <li><strong>Order Processing:</strong> 3&ndash;5 business days to verify, pack, and hand off your order.</li>
                   <li><strong>Shipping Transit:</strong> 5&ndash;7 business days after your order ships via carrier.</li>
-                  <li><strong>Estimated Total Delivery:</strong> 8&ndash;12 business days total from order date. Free standard US shipping on orders over {{ currency_sym }}{{ free_ship_amt }}.</li>
+                  <li><strong>Estimated Total Delivery:</strong> 8&ndash;12 business days total from order date. Free standard US shipping on orders of {{ currency_sym }}{{ free_ship_amt }} or more.</li>
                 </ul>
                 <p><strong>Returns &amp; Refunds:</strong> You have <strong>30 days from delivery</strong> to request a return on eligible items.</p>
               {% endif %}

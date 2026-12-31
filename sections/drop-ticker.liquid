@@ -3,9 +3,9 @@
   Continuous scrolling hype marquee with dynamic logo and configurable messages.
 {% endcomment %}
 
-{%- assign threshold = settings.free_shipping_threshold | default: 75 -%}
+{%- assign threshold = settings.free_shipping_threshold | default: 70 -%}
 {%- assign currency_sym = cart.currency.symbol | default: '$' -%}
-{%- capture default_shipping_msg -%}FREE US SHIPPING OVER {{ currency_sym }}{{ threshold }}{%- endcapture -%}
+{%- capture default_shipping_msg -%}FREE STANDARD US SHIPPING {{ currency_sym }}{{ threshold }}+{%- endcapture -%}
 {%- assign item_1 = section.settings.text_1 | default: 'LONG ISLAND ORIGINALS' -%}
 {%- assign item_2 = section.settings.text_2 | default: 'LIMITED RUN DROPS' -%}
 {%- assign item_3 = section.settings.text_3 | default: 'AUTHENTIC STREETWEAR' -%}

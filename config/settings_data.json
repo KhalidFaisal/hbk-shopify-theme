@@ -17,7 +17,7 @@
     "color_secondary_accent": "#242424",
     "color_text_primary": "#151515",
     "color_text_muted": "#5A5A5A",
-    "free_shipping_threshold": 75,
+    "free_shipping_threshold": 70,
     "promo_code": "",
     "promo_description": "25% Off First Order After Subscribing",
     "enable_cart_drawer": true,

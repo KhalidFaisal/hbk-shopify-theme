@@ -10,7 +10,7 @@
   const RAW_CFG = window.HBK_CONFIG || {};
   const CONFIG = {
     shopName: RAW_CFG.shopName || 'Store',
-    freeShippingThresholdCents: Number(RAW_CFG.freeShippingThresholdCents) || 7500,
+    freeShippingThresholdCents: Number(RAW_CFG.freeShippingThresholdCents) || 7000,
     currencySymbol: RAW_CFG.currencySymbol || '$',
     promoCode: RAW_CFG.promoCode || '',
     routes: Object.assign({
@@ -245,13 +245,13 @@
       if (totalCents >= limit) {
         DOM.shippingText.innerHTML = `
           <span class="hbk-shipping-meter__unlocked">
-            <span class="hbk-tag hbk-tag--lime">UNLOCKED</span> You earned <strong>FREE Express Shipping</strong>!
+            <span class="hbk-tag hbk-tag--lime">UNLOCKED</span> You qualify for <strong>FREE Standard U.S. Shipping</strong>!
           </span>
         `;
       } else {
         const remaining = formatMoney(limit - totalCents);
         DOM.shippingText.innerHTML = `
-          <span>Add <strong>${remaining}</strong> more for <strong>FREE Express Shipping</strong>!</span>
+          <span>Add <strong>${remaining}</strong> more for <strong>FREE Standard U.S. Shipping</strong>!</span>
         `;
       }
     },
@@ -451,6 +451,9 @@
       }
 
       // 3. Search Modal Toggle
+      if (e.target.closest('.hbk-mobile-nav__link[href*="#shop-the-look"]')) {
+        DOM.mobileDrawer?.classList.remove('active');
+      }
       if (e.target.closest('.js-toggle-search')) {
         e.preventDefault();
         if (DOM.searchModal) {

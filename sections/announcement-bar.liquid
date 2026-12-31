@@ -4,9 +4,9 @@
 {% endcomment %}
 
 {% if section.settings.show_announcement %}
-  {%- assign threshold = settings.free_shipping_threshold | default: 75 -%}
+  {%- assign threshold = settings.free_shipping_threshold | default: 70 -%}
   {%- assign currency_sym = cart.currency.symbol | default: '$' -%}
-  {%- capture default_msg_1 -%}FREE US SHIPPING ON ALL ORDERS OVER {{ currency_sym }}{{ threshold }}{%- endcapture -%}
+  {%- capture default_msg_1 -%}FREE STANDARD US SHIPPING ON ORDERS {{ currency_sym }}{{ threshold }}+{%- endcapture -%}
   {%- assign msg_1 = section.settings.text_1 | default: default_msg_1 -%}
   {%- assign msg_2 = section.settings.text_2 | default: 'NEW DROP IS LIVE — LIMITED RUNS' -%}
   {%- if section.settings.text_3 != blank -%}
