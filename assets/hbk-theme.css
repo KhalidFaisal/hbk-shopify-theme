@@ -7320,3 +7320,26 @@ html.hbk-intro-locked body {
 .hbk-light #HbkHeader .hbk-logo-icon {width:60px;height:60px}
 @media(max-width:768px){.hbk-light #HbkHeader .hbk-logo-icon{width:50px;height:50px}.hbk-light #HbkHeader .hbk-logo-link{gap:6px}}
 @media(max-width:380px){.hbk-light #HbkHeader .hbk-logo-icon{width:46px;height:46px}}
+
+/* Editorial story watermark: no card or background over the photograph. */
+.hbk-light .hbk-story__badge-float {
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  color:#151515;
+}
+.hbk-light .hbk-story__badge-float > div {
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  line-height:1.1;
+}
+.hbk-light .hbk-story__badge-float strong,
+.hbk-light .hbk-story__badge-float span {
+  display:block;
+  margin:0;
+  padding:0;
+  line-height:1.1;
+}
