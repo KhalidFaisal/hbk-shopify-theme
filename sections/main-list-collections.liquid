@@ -4,15 +4,6 @@
 {% endcomment %}
 
 {%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
-{%- assign visible_col_count = 0 -%}
-{%- for col in collections -%}
-  {%- assign col_handle_lc = col.handle | downcase -%}
-  {%- unless hidden_cols contains col_handle_lc -%}
-    {%- if section.settings.filter_empty == false or col.all_products_count > 0 -%}
-      {%- assign visible_col_count = visible_col_count | plus: 1 -%}
-    {%- endif -%}
-  {%- endunless -%}
-{%- endfor -%}
 
 <section class="hbk-section hbk-collection-page hbk-list-collections-page" id="HbkListCollections">
   <div class="hbk-container">
@@ -23,13 +14,6 @@
       {% if section.settings.description != blank %}
         <div class="hbk-collection-banner__desc">{{ section.settings.description }}</div>
       {% endif %}
-      <div class="hbk-collection-banner__count">
-        {% if section.settings.display_type == 'selected' and section.blocks.size > 0 %}
-          {{ section.blocks.size }} CURATED {{ section.blocks.size | pluralize: 'COLLECTION', 'COLLECTIONS' }}
-        {% else %}
-          {{ visible_col_count }} {{ visible_col_count | pluralize: 'COLLECTION', 'COLLECTIONS' }} AVAILABLE
-        {% endif %}
-      </div>
     </div>
 
     <!-- Quick Navigation Toolbar (Dynamic Live Collections) -->
