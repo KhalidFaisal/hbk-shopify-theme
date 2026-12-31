@@ -1707,7 +1707,7 @@
 
       if (addBtn) {
         addBtn.disabled = !variant.available;
-        addBtn.innerHTML = variant.available ? 'ADD TO STASH &rarr;' : 'SOLD OUT';
+        addBtn.innerHTML = variant.available ? 'ADD TO CART &rarr;' : 'SOLD OUT';
       }
 
       // Sync PDP Quantity Stepper max cap with selected variant's live Shopify stock
