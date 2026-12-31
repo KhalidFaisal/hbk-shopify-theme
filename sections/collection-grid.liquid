@@ -43,7 +43,7 @@
     <div class="hbk-collection-banner">
       <div class="hbk-section-tag">{{ section.settings.tag | default: 'ARCHIVE // DROP CATALOG' | escape }}</div>
       <h1 class="hbk-collection-banner__title">{{ collection.title | default: 'ALL DROPS' | escape }}</h1>
-      {% if collection.description != blank %}
+      {%- assign description_text = collection.description | strip_html | replace: '&nbsp;', '' | strip -%}{% if description_text != blank %}
         <div class="hbk-collection-banner__desc">{{ collection.description }}</div>
       {% endif %}
     </div>
