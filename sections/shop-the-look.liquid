@@ -1,0 +1,288 @@
+<section class="hbk-section hbk-editorial" id="ShopTheLook-{{ section.id }}" aria-labelledby="HBKLookTitle-{{ section.id }}">
+  <div class="hbk-container">
+    <header class="hbk-section-header">
+      {% if section.settings.tag != blank %}<p class="hbk-section-tag">{{ section.settings.tag | escape }}</p>{% endif %}
+      <h2 id="HBKLookTitle-{{ section.id }}" class="hbk-section-title">{{ section.settings.title | escape }}</h2>
+      {% if section.settings.subtitle != blank %}<p class="hbk-section-sub">{{ section.settings.subtitle | escape }}</p>{% endif %}
+    </header>
+    <div class="hbk-editorial__lead">
+      {% if section.settings.hero_image != blank %}
+        <div class="hbk-editorial__lead-photo">
+          {% if section.settings.hero_product != blank %}<a href="{{ section.settings.hero_product.url }}" aria-label="Shop {{ section.settings.hero_product.title | escape }}">{% endif %}
+          {{ section.settings.hero_image | image_url: width: 1200 | image_tag: widths: '360,540,720,900,1200', sizes: '(max-width: 749px) 92vw, 42vw', loading: 'lazy', decoding: 'async', class: 'hbk-editorial__lead-image' }}
+          {% if section.settings.hero_product != blank %}</a>{% endif %}
+        </div>
+      {% endif %}
+      <div class="hbk-editorial__lead-copy">
+        <h3>{{ section.settings.hero_title | escape }}</h3>
+        {% if section.settings.hero_text != blank %}<p class="hbk-editorial__statement">{{ section.settings.hero_text | escape }}</p>{% endif %}
+        {% if section.settings.hero_caption != blank %}<p>{{ section.settings.hero_caption | escape }}</p>{% endif %}
+        <a class="hbk-btn hbk-btn--primary hbk-editorial__cta" href="#HBKLookGrid-{{ section.id }}">{{ section.settings.hero_cta | escape }}</a>
+      </div>
+    </div>
+    <div class="hbk-editorial__deck" id="HBKLookGrid-{{ section.id }}">
+      <div class="hbk-editorial__deck-head">
+        <h3>{{ section.settings.looks_title | escape }}</h3>
+        <div class="hbk-editorial__controls" hidden>
+          <button type="button" data-look-prev aria-label="Previous look" disabled>←</button>
+          <span data-look-counter aria-live="polite">1 / {{ section.blocks.size }}</span>
+          <button type="button" data-look-next aria-label="Next look">→</button>
+        </div>
+      </div>
+      <div class="hbk-editorial__track" data-look-track tabindex="0" role="region" aria-label="Styled looks">
+        {% for block in section.blocks %}
+          {% assign item = block.settings.product %}
+          {% assign link_one = item.url %}
+          {% assign link_two = item.url %}
+          {% for button_number in (1..2) %}
+            {% assign color_key = 'color_' | append: forloop.index %}
+            {% if forloop.index == 1 %}{% assign chosen_color = block.settings.color_one %}{% else %}{% assign chosen_color = block.settings.color_two %}{% endif %}
+            {% if chosen_color != blank and item != blank %}
+              {% assign color_variant = nil %}
+              {% for variant in item.variants %}
+                {% if variant.options contains chosen_color %}
+                  {% if color_variant == nil %}{% assign color_variant = variant %}{% endif %}
+                  {% if variant.available %}{% assign color_variant = variant %}{% break %}{% endif %}
+                {% endif %}
+              {% endfor %}
+              {% if color_variant != nil %}
+                {% if forloop.index == 1 %}{% assign link_one = color_variant.url %}{% else %}{% assign link_two = color_variant.url %}{% endif %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          <article class="hbk-editorial__card" data-look-card {{ block.shopify_attributes }}>
+            {% assign look_image = block.settings.image | default: item.featured_image %}
+            {% if look_image != blank %}
+              {% if item != blank %}<a class="hbk-editorial__photo" href="{{ link_one }}" aria-label="Shop {{ block.settings.title | escape }}">{% else %}<div class="hbk-editorial__photo">{% endif %}
+                {{ look_image | image_url: width: 1000 | image_tag: widths: '320,480,640,800,1000', sizes: '(max-width: 749px) 84vw, 30vw', loading: 'lazy', decoding: 'async', class: 'hbk-editorial__img' }}
+              {% if item != blank %}</a>{% else %}</div>{% endif %}
+            {% endif %}
+            <div class="hbk-editorial__card-body">
+              <h4>{{ block.settings.title | escape }}</h4>
+              <p class="hbk-editorial__desc">{{ block.settings.description | escape }}</p>
+              {% if item != blank %}
+                <p class="hbk-editorial__price">{% if item.price_varies %}From {% endif %}{{ item.price | money }}{% if block.settings.price_each %} each{% endif %}</p>
+                <div class="hbk-editorial__buttons">
+                  {% if block.settings.button_one != blank %}<a href="{{ link_one }}" class="hbk-btn hbk-btn--outline">{{ block.settings.button_one | escape }} <span aria-hidden="true">↗</span></a>{% endif %}
+                  {% if block.settings.button_two != blank %}<a href="{{ link_two }}" class="hbk-btn hbk-btn--outline">{{ block.settings.button_two | escape }} <span aria-hidden="true">↗</span></a>{% endif %}
+                </div>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      <div class="hbk-editorial__mobile-nav" hidden>
+        <p>{{ section.settings.swipe_label | escape }} <span aria-hidden="true">→</span></p>
+        <div class="hbk-editorial__thumbs" role="group" aria-label="Choose a look">
+        {% for block in section.blocks %}
+          {% if block.settings.image != blank %}
+            <button type="button" data-look-thumb="{{ forloop.index0 }}" aria-label="View {{ block.settings.title | escape }}"{% if forloop.first %} aria-current="true" hidden{% endif %}>
+              {{ block.settings.image | image_url: width: 240 | image_tag: widths: '120,180,240', sizes: '24vw', loading: 'lazy', class: 'hbk-editorial__thumb-image', alt: '' }}
+            </button>
+          {% endif %}
+        {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .hbk-editorial{background:var(--hbk-bg,#fff);color:var(--hbk-text,#111)}
+  .hbk-editorial__lead{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1fr);gap:clamp(26px,6vw,100px);align-items:center;margin:28px 0 54px}
+  .hbk-editorial__lead-photo{max-width:540px;width:100%;margin:auto}
+  .hbk-editorial__lead-photo a{display:block}
+  .hbk-editorial__lead-image{display:block;width:100%;height:auto;max-height:710px;object-fit:contain}
+  .hbk-editorial__lead-copy h3{font-size:clamp(32px,4.4vw,65px);line-height:1.05;max-width:13ch;margin:0 0 18px;font-weight:700;text-wrap:balance}
+  .hbk-editorial__lead-copy p{max-width:39ch;line-height:1.55;margin:0 0 9px;font-size:16px}
+  .hbk-editorial__statement{font-weight:700;font-size:20px!important}
+  .hbk-editorial__cta{margin-top:20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;background:#111;color:#fff;border:1px solid #111;padding:12px 22px}
+  .hbk-editorial__deck{border-top:1px solid #ddd;padding-top:25px;scroll-margin-top:110px}
+  .hbk-editorial__deck-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+  .hbk-editorial__deck-head h3{font-size:22px;font-weight:700;margin:0}
+  .hbk-editorial__track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 22px}
+  .hbk-editorial__card{min-width:0;display:flex;flex-direction:column}
+  .hbk-editorial__photo{display:block;aspect-ratio:4/5;background:#f5f5f5;overflow:hidden}
+  .hbk-editorial__img{display:block;width:100%;height:100%;object-fit:contain}
+  .hbk-editorial__card-body{padding-top:13px;display:flex;flex:1;flex-direction:column}
+  .hbk-editorial__card-body h4{margin:0 0 5px;font-size:clamp(17px,2vw,23px);line-height:1.16;font-weight:700}
+  .hbk-editorial__desc{margin:0 0 7px;line-height:1.4;font-size:14px}
+  .hbk-editorial__price{margin:0 0 12px;font-weight:700;font-size:16px}
+  .hbk-editorial__buttons{display:flex;gap:8px;margin-top:auto}
+  .hbk-editorial__buttons .hbk-btn{flex:1 1 0;min-width:0;padding:10px 6px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;line-height:1.15;text-align:center;white-space:normal;border:1px solid #222;color:#111;background:#fff}
+  .hbk-editorial__buttons .hbk-btn:hover{background:#111;color:#fff}
+  .hbk-editorial__controls,.hbk-editorial__mobile-nav{display:none}
+  .hbk-editorial a:focus-visible,.hbk-editorial button:focus-visible,.hbk-editorial__track:focus-visible{outline:2px solid #111;outline-offset:3px}
+  @media(max-width:749px){
+    .hbk-editorial__lead{grid-template-columns:1fr;gap:18px;margin:15px 0 26px}
+    .hbk-editorial__lead-photo{max-width:none}
+    .hbk-editorial__lead-image{width:100%;height:auto;max-height:none}
+    .hbk-editorial__lead-copy h3{font-size:30px;max-width:none;margin:0 0 9px}
+    .hbk-editorial__lead-copy p{font-size:14px}
+    .hbk-editorial__cta{width:100%;margin-top:12px}
+    .hbk-editorial__deck{padding-top:16px;scroll-margin-top:100px}
+    .hbk-editorial__deck-head h3{font-size:20px}
+    .hbk-editorial__track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#aaa transparent}
+    .hbk-editorial__card{flex:0 0 87%;scroll-snap-align:start}
+    .hbk-editorial__card:last-child{margin-right:13%}
+    .hbk-editorial__photo{aspect-ratio:4/5}
+    .hbk-editorial__card-body h4{font-size:22px}
+    .hbk-editorial__controls:not([hidden]){display:flex;gap:6px;align-items:center}
+    .hbk-editorial__controls button{background:transparent;border:1px solid #222;color:#111;width:44px;height:44px;font-size:20px;cursor:pointer}
+    .hbk-editorial__controls button:disabled{opacity:.35;cursor:default}
+    .hbk-editorial__controls span{font-size:12px;white-space:nowrap}
+    .hbk-editorial__mobile-nav:not([hidden]){display:block;margin-top:16px}
+    .hbk-editorial__mobile-nav p{font-size:13px;font-weight:700;margin:0 0 10px}
+    .hbk-editorial__thumbs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;padding:3px}
+    .hbk-editorial__thumbs button{flex:0 0 29%;aspect-ratio:4/5;border:1px solid #ccc;background:#f5f5f5;padding:0;overflow:hidden;cursor:pointer}
+    .hbk-editorial__thumbs button[hidden]{display:none}
+    .hbk-editorial__thumb-image{width:100%;height:100%;display:block;object-fit:contain}
+  }
+</style>
+<script>
+(function(){
+  var root=document.getElementById('ShopTheLook-{{ section.id }}');
+  if(!root||root.dataset.lookReady)return;root.dataset.lookReady='true';
+  var track=root.querySelector('[data-look-track]'),cards=Array.from(root.querySelectorAll('[data-look-card]')),prev=root.querySelector('[data-look-prev]'),next=root.querySelector('[data-look-next]'),count=root.querySelector('[data-look-counter]'),thumbs=Array.from(root.querySelectorAll('[data-look-thumb]'));
+  if(!track||!cards.length)return;
+  root.querySelector('.hbk-editorial__controls').hidden=false;
+  root.querySelector('.hbk-editorial__mobile-nav').hidden=false;
+  var current=0,frame=0;
+  function update(){var left=track.getBoundingClientRect().left;var closest=Infinity;cards.forEach(function(card,i){var delta=Math.abs(card.getBoundingClientRect().left-left);if(delta<closest){closest=delta;current=i;}});count.textContent=(current+1)+' / '+cards.length;prev.disabled=current===0;next.disabled=current===cards.length-1;thumbs.forEach(function(t,i){t.hidden=i===current;if(i===current)t.setAttribute('aria-current','true');else t.removeAttribute('aria-current');});}
+  function go(i){i=Math.max(0,Math.min(i,cards.length-1));track.scrollLeft+=cards[i].getBoundingClientRect().left-track.getBoundingClientRect().left;update();}
+  prev.addEventListener('click',function(){go(current-1);});next.addEventListener('click',function(){go(current+1);});thumbs.forEach(function(t){t.addEventListener('click',function(){go(Number(t.dataset.lookThumb));});});
+  track.addEventListener('scroll',function(){cancelAnimationFrame(frame);frame=requestAnimationFrame(update);},{passive:true});update();
+})();
+</script>
+{% schema %}
+{
+  "name": "Shop the Look",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Eyebrow",
+      "default": "THE EDITORIAL"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "SHOP THE LOOK"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Intro",
+      "default": "Your favorite HBK pieces, worn together."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Lead editorial photo"
+    },
+    {
+      "type": "product",
+      "id": "hero_product",
+      "label": "Featured product"
+    },
+    {
+      "type": "text",
+      "id": "hero_title",
+      "label": "Lead title",
+      "default": "TWO SIDES OF HBK."
+    },
+    {
+      "type": "text",
+      "id": "hero_text",
+      "label": "Lead subtitle",
+      "default": "One tee. Two sides."
+    },
+    {
+      "type": "textarea",
+      "id": "hero_caption",
+      "label": "Lead caption",
+      "default": "Explore the pieces from the latest studio and street editorials."
+    },
+    {
+      "type": "text",
+      "id": "hero_cta",
+      "label": "Explore button",
+      "default": "EXPLORE THE EDIT"
+    },
+    {
+      "type": "text",
+      "id": "looks_title",
+      "label": "Looks heading",
+      "default": "THE LOOKS"
+    },
+    {
+      "type": "text",
+      "id": "swipe_label",
+      "label": "Mobile swipe hint",
+      "default": "Swipe for more looks"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Editorial look",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Editorial photo"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Look title"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Garment caption"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "button_one",
+          "label": "First button label",
+          "default": "SHOP THE LOOK"
+        },
+        {
+          "type": "text",
+          "id": "color_one",
+          "label": "First button color (optional)"
+        },
+        {
+          "type": "text",
+          "id": "button_two",
+          "label": "Second button label (optional)"
+        },
+        {
+          "type": "text",
+          "id": "color_two",
+          "label": "Second button color (optional)"
+        },
+        {
+          "type": "checkbox",
+          "id": "price_each",
+          "label": "Show 'each' after price",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Shop the Look"
+    }
+  ]
+}
+{% endschema %}
+

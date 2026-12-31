@@ -127,6 +127,116 @@
         "button_text": "FOLLOW @HEARTBREAKKIDSAPPAREL",
         "button_url": ""
       }
+    },
+    "shop_the_look": {
+      "type": "shop-the-look",
+      "settings": {
+        "tag": "THE EDITORIAL",
+        "title": "SHOP THE LOOK",
+        "subtitle": "Your favorite HBK pieces, worn together.",
+        "hero_image": "shopify://shop_images/6e3e5f34-a731-40b3-a9f5-6a8e648f6ceb.jpg",
+        "hero_product": "heartbreak-blues-tee",
+        "hero_title": "TWO SIDES OF HBK.",
+        "hero_text": "One tee. Two sides.",
+        "hero_caption": "Explore the pieces from the latest studio and street editorials.",
+        "hero_cta": "EXPLORE THE EDIT",
+        "looks_title": "THE LOOKS",
+        "swipe_label": "Swipe for more looks"
+      },
+      "blocks": {
+        "after": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/f2cddbcb-f9ce-4f7d-8137-44209f8066c2.png",
+            "title": "AFTER HOURS",
+            "description": "Pink & black full-zip hoodies",
+            "product": "hbk-full-zip-up-monster-hoodie-pink",
+            "button_one": "SHOP PINK",
+            "button_two": "SHOP BLACK",
+            "color_one": "Pink",
+            "color_two": "Black",
+            "price_each": true
+          }
+        },
+        "haze": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/a5cde36f-70b6-43d0-83d6-9d21aad21b64.png",
+            "title": "HEARTBREAK HAZE",
+            "description": "HeartBreak Haze Monster Hoodie",
+            "product": "heartbreak-haze-monster-hoodie",
+            "button_one": "SHOP THE HOODIE",
+            "button_two": "",
+            "color_one": "",
+            "color_two": "",
+            "price_each": false
+          }
+        },
+        "motion": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/f08a9e01-dd90-4336-a5fd-73ec7c63f9d5.jpg",
+            "title": "COLOR IN MOTION",
+            "description": "90s Windbreaker",
+            "product": "90s-windbreaker",
+            "button_one": "SHOP WINDBREAKER",
+            "button_two": "",
+            "color_one": "",
+            "color_two": "",
+            "price_each": false
+          }
+        },
+        "matching": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/33a4c9ee-beca-42ee-beaa-46d4d75da814.jpg",
+            "title": "MATCHING ENERGY",
+            "description": "HBK Monster Sweatsuit",
+            "product": "hbk-sweatsuit-copy",
+            "button_one": "SHOP GRAY",
+            "button_two": "SHOP BLACK",
+            "color_one": "Gray",
+            "color_two": "Black",
+            "price_each": false
+          }
+        },
+        "blues": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/6cc89291-08c3-440e-9f8f-66a3000ea687.jpg",
+            "title": "TWO SIDES OF HBK",
+            "description": "HeartBreak Blues Tee",
+            "product": "heartbreak-blues-tee",
+            "button_one": "SHOP BLUES TEE",
+            "button_two": "",
+            "color_one": "",
+            "color_two": "",
+            "price_each": false
+          }
+        },
+        "monster": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/1306c553-f9f4-4bad-a322-887e94e02258.png",
+            "title": "THE MONSTER CLUB",
+            "description": "HBK Monster Tee",
+            "product": "hbk-monster-tee",
+            "button_one": "SHOP LIGHT PINK",
+            "button_two": "SHOP LIGHT BLUE",
+            "color_one": "Light Pink",
+            "color_two": "Light Blue",
+            "price_each": false
+          }
+        }
+      },
+      "block_order": [
+        "after",
+        "haze",
+        "motion",
+        "matching",
+        "blues",
+        "monster"
+      ]
     }
   },
   "order": [
@@ -134,6 +244,7 @@
     "ticker",
     "collections",
     "products",
+    "shop_the_look",
     "promo",
     "story",
     "lookbook"
