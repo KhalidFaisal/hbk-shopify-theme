@@ -7378,7 +7378,7 @@ html.hbk-intro-locked body {
 .hbk-pdp--conversion .hbk-pdp__sku:not([hidden]) {margin-bottom:6px}
 .hbk-pdp--conversion .hbk-pdp__intro {margin-bottom:12px}
 .hbk-pdp--conversion .hbk-pdp__scarcity {background:transparent;border:0;padding:0;margin:0 0 8px;font-size:.78rem}
-.hbk-pdp--conversion .hbk-pdp__option-block[data-option-group="1"] {display:none}
+.hbk-pdp--haze .hbk-pdp__option-block[data-option-group="1"] {display:none}
 .hbk-pdp--conversion .hbk-pdp__option-block .hbk-flex-between {margin-bottom:4px!important}
 .hbk-pdp--conversion .hbk-size-pills {margin-bottom:8px}
 .hbk-pdp--conversion .hbk-pdp__qty-row {margin:4px 0 12px;gap:8px}
@@ -7410,4 +7410,9 @@ html.hbk-intro-locked body {
 }
 @media(max-width:768px){
   .hbk-pdp--conversion .hbk-pdp__thumb-btn[data-pilot-view] {flex:0 0 calc((100% - 24px) / 4);width:calc((100% - 24px) / 4)}
+}
+/* Shared gallery: swipeable originals, with no editorial labels. */
+.hbk-pdp--conversion .hbk-pdp__thumb-btn {width:72px;flex:0 0 72px;aspect-ratio:4 / 5}
+@media(max-width:768px){
+  .hbk-pdp--conversion .hbk-pdp__thumb-btn {flex:0 0 calc((100% - 24px) / 4);width:calc((100% - 24px) / 4);height:76px;aspect-ratio:auto}
 }

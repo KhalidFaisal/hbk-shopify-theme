@@ -175,7 +175,8 @@
 
 {%- assign conversion_pilot = false -%} {%- if section.settings.conversion_pilot_product != blank and section.settings.conversion_pilot_product.id == product.id -%}   {%- assign conversion_pilot = true -%} {%- endif -%}
 {%- assign conversion_gallery = product.media -%} {%- if conversion_pilot -%} {%- assign conversion_front = product.media | where: "id", 56892186656900 -%} {%- assign conversion_sleeve = product.media | where: "id", 56892187345028 -%} {%- assign conversion_detail = product.media | where: "id", 56892187476100 -%} {%- assign conversion_full = product.media | where: "id", 56892187377796 -%} {%- assign conversion_priority = conversion_front | concat: conversion_sleeve | concat: conversion_detail | concat: conversion_full -%} {%- if conversion_priority.size == 4 -%} {%- assign conversion_gallery = conversion_priority -%} {%- for candidate in product.media -%} {%- unless candidate.id == 56892186656900 or candidate.id == 56892187345028 or candidate.id == 56892187476100 or candidate.id == 56892187377796 -%} {%- assign conversion_extra = product.media | where: "id", candidate.id -%} {%- assign conversion_gallery = conversion_gallery | concat: conversion_extra -%} {%- endunless -%} {%- endfor -%} {%- endif -%} {%- endif -%}
-<section class="hbk-section hbk-pdp{% if conversion_pilot %} hbk-pdp--conversion{% endif %}" id="HbkProductDetail" data-product-id="{{ product.id }}">
+{%- assign conversion_layout = conversion_pilot -%} {%- if section.settings.conversion_layout_all -%}{%- assign conversion_layout = true -%}{%- endif -%}
+<section class="hbk-section hbk-pdp{% if conversion_layout %} hbk-pdp--conversion{% endif %}{% if conversion_pilot %} hbk-pdp--haze{% endif %}" id="HbkProductDetail" data-product-id="{{ product.id }}">
   <div class="hbk-container">
     {% render 'breadcrumbs' %}
     <div class="hbk-pdp__layout">
@@ -263,7 +264,6 @@
                 type="button"
                 class="hbk-pdp__thumb-btn{% if is_video_thumb %} hbk-pdp__thumb-btn--video{% endif %} {% if initial_media != blank and media.id == initial_media.id %}active{% elsif initial_media == blank and forloop.first %}active{% endif %}"
                 data-media-id="{{ media.id }}"
-                {% if conversion_pilot %}{% case media.id %}{% when 56892186656900 %}data-pilot-view="front"{% when 56892187345028 %}data-pilot-view="sleeve"{% when 56892187476100 %}data-pilot-view="detail"{% when 56892187377796 %}data-pilot-view="full-fit"{% endcase %}{% endif %}
                 data-media-type="{{ media.media_type }}"
                 data-media-color="{{ m_group | escape }}"
                 data-img-src="{{ media | image_url: width: 1000 }}"
@@ -273,7 +273,6 @@
                 {% unless is_thumb_visible %}hidden{% endunless %}
               >
                 <img src="{{ media | image_url: width: 180 }}" alt="{{ media.alt | default: product.title | escape }}" width="72" height="90" loading="lazy">
-                {% if conversion_pilot %}{% case media.id %}{% when 56892186656900 %}<span class="hbk-pdp__thumb-label">Front</span>{% when 56892187345028 %}<span class="hbk-pdp__thumb-label">Sleeve</span>{% when 56892187476100 %}<span class="hbk-pdp__thumb-label">Detail</span>{% when 56892187377796 %}<span class="hbk-pdp__thumb-label">Full fit</span>{% endcase %}{% endif %}
                 {% if is_video_thumb %}
                   <span class="hbk-pdp__thumb-play" aria-hidden="true">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -353,7 +352,7 @@
           <input type="hidden" name="id" id="HbkVariantId" value="{{ current_variant.id }}">
 
           <!-- Official Shopify Shop Pay Installments -->
-          {% unless conversion_pilot %}
+          {% unless conversion_layout %}
           <div class="hbk-pdp__installments">
             {{ form | payment_terms }}
           </div>
@@ -375,7 +374,7 @@
                 <div class="hbk-pdp__option-block" data-option-group="{{ option.position }}">
                   <div class="hbk-flex-between" style="margin-bottom: 10px;">
                     <label class="hbk-option-label" style="margin-bottom: 0; display: inline-flex; align-items: center; gap: 7px;">
-                      {% if conversion_pilot and option_name_lower contains "size" %}<span>CHOOSE SIZE:</span>{% else %}<span>{{ option.name | upcase }}:</span>{% endif %}
+                      {% if conversion_layout and option_name_lower contains "size" %}<span>CHOOSE SIZE:</span>{% else %}<span>{{ option.name | upcase }}:</span>{% endif %}
                       {% if is_color_option %}
                         <span
                           class="hbk-selected-color-dot"
@@ -395,7 +394,7 @@
                           <path d="m8.5 6.5 2-2"></path>
                           <path d="m17.5 15.5 2-2"></path>
                         </svg>
-                        {% if conversion_pilot %}<span>FIT GUIDE</span>{% else %}<span>SIZE CHART</span>{% endif %}
+                        {% if conversion_layout %}<span>FIT GUIDE</span>{% else %}<span>SIZE CHART</span>{% endif %}
                       </button>
                     {% endif %}
                   </div>
@@ -491,7 +490,7 @@
               {% endif %}
             </button>
 
-            {% if conversion_pilot %}<div class="hbk-pdp__installments">{{ form | payment_terms }}</div>{% endif %}
+            {% if conversion_layout %}<div class="hbk-pdp__installments">{{ form | payment_terms }}</div>{% endif %}
             <div class="hbk-pdp__dynamic-checkout" id="HbkDynamicCheckout">
               {{ form | payment_button }}
             </div>
@@ -728,6 +727,7 @@
   "name": "Main Product",
   "settings": [
     {"type":"header","content":"Conversion pilot"},     {"type":"product","id":"conversion_pilot_product","label":"Product for editorial layout"},     {"type":"richtext","id":"conversion_pilot_intro","label":"Editorial product introduction"},
+    {"type":"checkbox","id":"conversion_layout_all","label":"Use compact editorial layout for all products","default":false},
     {"type":"richtext","id":"conversion_pilot_details","label":"Editorial product details"}, {"type":"textarea","id":"conversion_pilot_fit_note","label":"Product fit guide note"},
     {
       "type": "header",
