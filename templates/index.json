@@ -71,9 +71,9 @@
         }
       },
       "block_order": [
-        "crewnecks_card",
-        "hoodies_card",
         "products_card",
+        "hoodies_card",
+        "crewnecks_card",
         "kids_card"
       ]
     },
