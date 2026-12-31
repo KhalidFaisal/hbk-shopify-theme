@@ -7317,9 +7317,9 @@ html.hbk-intro-locked body {
 .hbk-light #HbkHeader .hbk-logo-text__subtitle {color:#000000;}
 
 /* High-resolution circular logo with additional room on mobile. */
-.hbk-light #HbkHeader .hbk-logo-icon {width:60px;height:60px}
-@media(max-width:768px){.hbk-light #HbkHeader .hbk-logo-icon{width:50px;height:50px}.hbk-light #HbkHeader .hbk-logo-link{gap:6px}}
-@media(max-width:380px){.hbk-light #HbkHeader .hbk-logo-icon{width:46px;height:46px}}
+.hbk-light #HbkHeader .hbk-logo-icon {width:54px;height:54px}
+@media(max-width:768px){.hbk-light #HbkHeader .hbk-logo-icon{width:46px;height:46px}.hbk-light #HbkHeader .hbk-logo-link{gap:6px}}
+@media(max-width:380px){.hbk-light #HbkHeader .hbk-logo-icon{width:43px;height:43px}}
 
 /* Editorial story watermark: no card or background over the photograph. */
 .hbk-light .hbk-story__badge-float {
