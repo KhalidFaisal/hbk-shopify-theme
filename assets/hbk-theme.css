@@ -7117,3 +7117,196 @@ html.hbk-intro-locked body {
   font-weight: 700;
   color: var(--hbk-text);
 }
+
+/* HBK LIGHT EDITION — same photography, identity and layout; light palette only. */
+.hbk-light {
+  color-scheme: light;
+  --hbk-surface-light: #ebebea;
+  --hbk-surface-card: #f6f6f5;
+  --hbk-border: rgba(21,21,21,.14);
+  --hbk-border-hover: rgba(21,21,21,.42);
+  --hbk-text-dim: #666666;
+  --hbk-red-btn: #C91433;
+  --hbk-red-glow: transparent;
+  --hbk-lime-glow: transparent;
+}
+.hbk-light .hbk-header, .hbk-light .hbk-announcement-bar,
+.hbk-light .hbk-mobile-dock, .hbk-light .hbk-dropdown,
+.hbk-light .hbk-footer, .hbk-light .hbk-story {
+  background:var(--hbk-bg); color:var(--hbk-text);
+}
+.hbk-light .hbk-announcement-bar {border-bottom:1px solid var(--hbk-border)}
+.hbk-light .hbk-ticker {background:var(--hbk-surface);color:var(--hbk-text);border-color:var(--hbk-border)}
+.hbk-light .hbk-ticker__track,.hbk-light .hbk-logo-text__title,
+.hbk-light .hbk-dropdown-link:hover,.hbk-light .hbk-footer__heading,
+.hbk-light .hbk-footer__links a:hover,.hbk-light .hbk-card__title,
+.hbk-light .hbk-card__price,.hbk-light .hbk-pdp__price,
+.hbk-light .hbk-cart-item__price,.hbk-light .hbk-cart-page__item-title,
+.hbk-light .hbk-blog-card__title,.hbk-light .hbk-article__title,
+.hbk-light .hbk-breadcrumbs__link:hover,.hbk-light .hbk-breadcrumbs__item--current,
+.hbk-light .hbk-inline-link:hover,.hbk-light .hbk-size-guide-trigger:hover,
+.hbk-light .hbk-qty-input,.hbk-light .hbk-shipping-meter__text,
+.hbk-light .hbk-search-input,.hbk-light .hbk-newsletter-input,
+.hbk-light .hbk-search-clear:hover,.hbk-light .hbk-search-submit-hint:hover,
+.hbk-light .hbk-search-modal__quick-tags a:hover,
+.hbk-light .hbk-pagination .hbk-pagination__item:hover {
+  color:var(--hbk-text);
+}
+.hbk-light .hbk-promo__card {background:var(--hbk-surface)}
+.hbk-light .hbk-newsletter-form__field,.hbk-light .hbk-newsletter-input,
+.hbk-light .hbk-search-input-wrap,.hbk-light .hbk-predictive__thumb,
+.hbk-light .hbk-card__media-wrap,.hbk-light .hbk-cart-item__media,
+.hbk-light .hbk-cart-upsell__thumb,.hbk-light .hbk-cart-page__media,
+.hbk-light .hbk-blog-card__media,.hbk-light .hbk-event-card__media,
+.hbk-light .hbk-ugc__media {background:var(--hbk-surface)}
+.hbk-light .hbk-card__quick-add {background:#fffffff5}
+.hbk-light .hbk-size-btn,.hbk-light .hbk-size-pill,
+.hbk-light .hbk-card__quick-close:hover,.hbk-light .hbk-cart-notice,
+.hbk-light .hbk-card__add-btn,.hbk-light .hbk-color-pill:hover,
+.hbk-light .hbk-color-pill.selected {color:var(--hbk-text)}
+.hbk-light .hbk-size-btn.is-selected,.hbk-light .hbk-size-pill.selected,
+.hbk-light .hbk-card__add-btn.is-ready:not(:disabled),
+.hbk-light .hbk-tab-btn.active,.hbk-light .hbk-tab-btn:hover,
+.hbk-light .hbk-pill.active,.hbk-light .hbk-pagination .current {
+  color:#fff; background:var(--hbk-red-btn);
+}
+.hbk-light .hbk-color-pill:hover,.hbk-light .hbk-color-pill.selected {
+  background:color-mix(in srgb,var(--swatch-ring,var(--swatch-color,#C91433)) 13%,white);
+}
+.hbk-light .hbk-btn--outline {border-color:#767676;color:var(--hbk-text)}
+.hbk-light .hbk-btn--outline:hover {background:#151515;color:#fff;border-color:#151515}
+.hbk-light .hbk-btn--glass {background:#fff;border-color:#767676;color:#151515}
+.hbk-light .hbk-btn--glass:hover {background:#151515;color:#fff;border-color:#151515}
+.hbk-light .hbk-btn--lime,.hbk-light .hbk-tag--lime,
+.hbk-light .hbk-cart-upsell__save,.hbk-light .hbk-event-card__status--upcoming {
+  background:var(--hbk-lime);color:#fff;
+}
+.hbk-light .hbk-btn--lime:hover {background:#151515}
+.hbk-light .hbk-search-modal__quick-tags a,.hbk-light .hbk-search-submit-hint,
+.hbk-light .hbk-dropdown-link:hover,.hbk-light .hbk-pill:hover,
+.hbk-light .hbk-size-table th,.hbk-light .hbk-page__rte th,
+.hbk-light .hbk-filter-toggle-btn:hover,.hbk-light .hbk-shipping-meter__track {
+  background:var(--hbk-surface-light);
+}
+.hbk-light .hbk-swatch-dot:hover::after,.hbk-light .hbk-swatch-dot--active::after,
+.hbk-light .hbk-color-pill.selected .hbk-color-pill__swatch {border-color:#151515}
+.hbk-light .hbk-form-alert--error {color:#A10C28}
+.hbk-light .hbk-story__badge-float {
+  background:#ffffffed;color:var(--hbk-text);border:1px solid var(--hbk-border);
+}
+/* Maintain image-on-dark contrast: never alter the actual photos or original logos. */
+.hbk-light .hbk-hero,.hbk-light .hbk-col-card__content {
+  --hbk-text:#fff;--hbk-text-muted:#e6e6e6;--hbk-lime:#fff;color:#fff;
+}
+.hbk-light .hbk-hero .hbk-btn--glass {background:#151515b3;color:#fff;border-color:#ffffffb3}
+.hbk-light .hbk-hero .hbk-btn--glass:hover {background:#fff;color:#151515}
+.hbk-light .hbk-ugc__ig-badge,.hbk-light .hbk-video-mute-btn {color:#fff}
+.hbk-light .hbk-logo-icon {background:transparent;box-shadow:none}
+.hbk-light .hbk-card__size-chip {background:#fff;color:#151515;border:1px solid #d1d1d1}
+.hbk-light .hbk-pdp__dynamic-checkout .shopify-payment-button__more-options:hover,
+.hbk-light .shopify-policy__body .rte a:hover {color:#151515!important}
+.hbk-light .hbk-mobile-drawer__promo,.hbk-light .hbk-mobile-nav__link:hover {background:var(--hbk-surface)}
+.hbk-light .hbk-code-highlight {background:#ededeb}
+.hbk-light .hbk-ugc__product-tag:hover {color:#151515}
+.hbk-light .hbk-card__wishlist {background:rgba(255,255,255,.94);color:#242424;border:1px solid #d1d1d1}
+.hbk-light .hbk-card__wishlist.active {background:#fff;color:var(--hbk-red)}
+.hbk-light .hbk-color-pill.selected,.hbk-light .hbk-color-pill:hover,
+.hbk-light .hbk-color-pill__name {color:#151515}
+.hbk-light .hbk-qty-stepper {background:var(--hbk-surface);border-color:#b5b5b5}
+.hbk-light .hbk-qty-btn {color:#151515}
+.hbk-light .hbk-pdp__installments {background-color:var(--hbk-bg)}
+.hbk-light .hbk-size-pill:not(.hbk-color-pill):hover {color:#fff;background:var(--hbk-red-btn)}
+
+/* Editorial monochrome lettering: keep original artwork, indicators and CTA fills. */
+.hbk-light .hbk-section-tag,
+.hbk-light .hbk-logo-text__subtitle,
+.hbk-light .hbk-stat__num,
+.hbk-light .hbk-story__badge-float span,
+.hbk-light .hbk-nav-link.active,
+.hbk-light .hbk-mobile-nav__link:hover,
+.hbk-light .hbk-mobile-nav__link.active,
+.hbk-light .hbk-dock-item.active,
+.hbk-light .hbk-dock-item:hover,
+.hbk-light .hbk-card.is-size-prompt-open .hbk-card__quick-title,
+.hbk-light .hbk-card__title a:hover,
+.hbk-light .hbk-ugc__handle:hover,
+.hbk-light .hbk-ugc__product-tag:hover span,
+.hbk-light .hbk-cart-item__remove:hover,
+.hbk-light .hbk-cart-upsell__name:hover,
+.hbk-light .hbk-size-guide-trigger,
+.hbk-light .hbk-pdp__qty-note,
+.hbk-light .hbk-page__rte a,
+.hbk-light .hbk-inline-link,
+.hbk-light .hbk-form-alert--error,
+.hbk-light .hbk-blog-card__title a:hover,
+.hbk-light .hbk-active-filters__clear,
+.hbk-light .hbk-page-pillar__num,
+.hbk-light .hbk-track-step__num,
+.hbk-light .shopify-policy__title::before,
+.hbk-light .shopify-policy__body .rte li::marker {
+  color:var(--hbk-text);
+}
+.hbk-light .shopify-policy__body .rte a {color:var(--hbk-text)!important;text-decoration:underline}
+.hbk-light .hbk-col-card__link {color:#fff}
+.hbk-light .hbk-page__rte a,.hbk-light .hbk-inline-link {text-decoration:underline;text-underline-offset:3px}
+.hbk-light .hbk-footer__newsletter-box form p[style*="#ff6b81"] {color:var(--hbk-text)!important}
+
+/* Fully monochrome HBK UI — brand imagery and actual garment swatches remain original. */
+.hbk-light {--hbk-red-btn:#151515;--hbk-red-glow:transparent;--hbk-cyan:#242424}
+.hbk-light .hbk-btn--primary:hover {background:#323232;color:#fff}
+.hbk-light .hbk-tag--sale {color:#fff}
+.hbk-light .hbk-col-card:hover,.hbk-light .hbk-ugc__post:hover,
+.hbk-light .hbk-predictive__item:hover,
+.hbk-light .hbk-pagination .hbk-pagination__item:hover {
+  border-color:#777;
+}
+.hbk-light .hbk-card__add-btn {
+  background:#151515;border:1px solid #151515;color:#fff;
+}
+.hbk-light .hbk-card__add-btn:hover,
+.hbk-light .hbk-card__add-btn.is-ready:not(:disabled) {background:#333;border-color:#333;color:#fff}
+.hbk-light .hbk-card__add-btn--soldout,.hbk-light .hbk-card__add-btn--soldout:hover {
+  background:#ededed;border-color:#c9c9c9;color:#5a5a5a;
+}
+.hbk-light .hbk-cart-notice,.hbk-light .hbk-pdp__scarcity,
+.hbk-light .hbk-form-alert--error {
+  background:#f0f0ef;border-color:#b5b5b5;color:#151515;
+}
+.hbk-light .hbk-trust-icon {
+  background:#efefee;border-color:#d3d3d3;color:#151515;
+}
+.hbk-light .hbk-filter-swatch.is-active,.hbk-light .hbk-active-chip:hover {
+  background:#ededed;border-color:#151515;
+}
+.hbk-light .hbk-search-page__input-wrap:focus-within,
+.hbk-light .hbk-form-input:focus,
+.hbk-light .hbk-tracking-embed input:not([type="button"]):not([type="submit"]):focus {
+  box-shadow:0 0 0 3px rgba(21,21,21,.15)!important;
+}
+.hbk-light .hbk-tracking-embed button:hover {background:#333!important}
+.hbk-light .hbk-social-link:hover,
+.hbk-light .hbk-social-link[aria-label="Instagram"]:hover,
+.hbk-light .hbk-social-link[aria-label="TikTok"]:hover,
+.hbk-light .hbk-social-link[aria-label="Facebook"]:hover,
+.hbk-light .hbk-social-link[aria-label="Pinterest"]:hover {
+  background:#151515;border-color:#151515;color:#fff;box-shadow:none;
+}
+.hbk-light .hbk-social-link[aria-label="TikTok"]:hover svg {filter:none}
+.hbk-light .hbk-color-pill:hover,.hbk-light .hbk-color-pill.selected {
+  background:#f3f3f2;border-color:#151515;box-shadow:0 0 0 1px #151515;
+}
+.hbk-light .hbk-hero {--hbk-red:#151515;--hbk-red-btn:#151515}
+.hbk-light .hbk-hero .hbk-btn--primary {border:1px solid #fff;}
+/* Product color chips are intentionally accurate to the merchandise, not monochrome. */
+
+/* Authentic HBK story badge lives in the quiet upper-right image area. */
+.hbk-light .hbk-story__badge-float {top:20px;right:20px;bottom:auto;left:auto}
+@media(max-width:768px) {
+  .hbk-light .hbk-story__badge-float {
+    top:8px;right:8px;bottom:auto;left:auto;
+    border-radius:7px;padding:5px 8px;gap:5px;
+  }
+  .hbk-light .hbk-story__badge-float img {width:28px;height:28px;object-fit:contain}
+  .hbk-light .hbk-story__badge-float strong {font-size:.66rem;line-height:1.2}
+  .hbk-light .hbk-story__badge-float span {font-size:.53rem;line-height:1.2}
+}

@@ -112,7 +112,7 @@
   {{ content_for_header }}
 </head>
 
-<body class="hbk-body template-{{ template.name | handle }}">
+<body class="hbk-body template-{{ template.name | handle }}{% assign hbk_bg_brightness = settings.color_bg | color_brightness %}{% if hbk_bg_brightness > 170 %} hbk-light{% endif %}">
   {% render 'zipper-intro' %}
   <a class="hbk-skip-link visually-hidden" href="#MainContent">Skip to content</a>
 
