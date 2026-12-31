@@ -78,7 +78,7 @@
             {% if settings.logo != blank %}
               <img src="{{ settings.logo | image_url: width: 120 }}" alt="" width="52" height="52" loading="lazy" decoding="async">
             {% else %}
-              <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="52" height="52" loading="lazy" decoding="async">
+              <img src="{{ 'hbk-logo-light-hd.png' | asset_url }}" alt="" width="52" height="52" loading="lazy" decoding="async">
             {% endif %}
             <div>
               <strong>{{ section.settings.badge_title | default: 'AUTHENTIC HBK' | escape }}</strong>
