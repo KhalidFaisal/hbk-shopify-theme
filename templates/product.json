@@ -1,8 +1,20 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
       "type": "main-product",
-      "settings": {}
+      "settings": {
+        "conversion_pilot_product": "heartbreak-haze-monster-hoodie",
+        "conversion_pilot_intro": "<p>A mint-green pullover with the signature HBK monster chest patch and broken-heart sleeve graphics. A statement piece built around the Heartbreak Kids identity.</p>"
+      }
     },
     "recommendations": {
       "type": "product-recommendations",

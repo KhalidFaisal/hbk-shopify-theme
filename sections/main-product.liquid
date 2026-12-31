@@ -173,7 +173,8 @@
   {%- assign zoom_enabled = false -%}
 {%- endif -%}
 
-<section class="hbk-section hbk-pdp" id="HbkProductDetail" data-product-id="{{ product.id }}">
+{%- assign conversion_pilot = false -%} {%- if section.settings.conversion_pilot_product != blank and section.settings.conversion_pilot_product.id == product.id -%}   {%- assign conversion_pilot = true -%} {%- endif -%}
+<section class="hbk-section hbk-pdp{% if conversion_pilot %} hbk-pdp--conversion{% endif %}" id="HbkProductDetail" data-product-id="{{ product.id }}">
   <div class="hbk-container">
     {% render 'breadcrumbs' %}
     <div class="hbk-pdp__layout">
@@ -328,6 +329,7 @@
           </span>
         </div>
 
+        {% if conversion_pilot and section.settings.conversion_pilot_intro != blank %}           <div class="hbk-pdp__intro">{{ section.settings.conversion_pilot_intro }}</div>         {% endif %} 
         <!-- Real Shopify Stock / Availability Status -->
         <div class="hbk-pdp__scarcity" id="HbkPdpStock">
           {% if current_variant.available %}
@@ -717,6 +719,7 @@
 {
   "name": "Main Product",
   "settings": [
+    {"type":"header","content":"Conversion pilot"},     {"type":"product","id":"conversion_pilot_product","label":"Product for editorial layout"},     {"type":"richtext","id":"conversion_pilot_intro","label":"Editorial product introduction"},
     {
       "type": "header",
       "content": "Product Gallery"

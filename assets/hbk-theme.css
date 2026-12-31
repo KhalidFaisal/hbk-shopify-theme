@@ -7343,3 +7343,31 @@ html.hbk-intro-locked body {
   padding:0;
   line-height:1.1;
 }
+
+/* Conversion pilot: original product photography, editorial buy box. */
+.hbk-pdp--conversion .hbk-pdp__layout {gap:clamp(28px,4vw,60px)}
+.hbk-pdp--conversion .hbk-pdp__main-image-wrap {
+  aspect-ratio:2 / 3;
+  max-height:none;
+  background:var(--hbk-surface);
+}
+.hbk-pdp--conversion .hbk-pdp__main-img {object-fit:contain;object-position:center}
+.hbk-pdp--conversion .hbk-pdp__thumb-btn {aspect-ratio:2 / 3;opacity:.85}
+.hbk-pdp--conversion .hbk-pdp__thumb-btn.active {opacity:1;border-color:var(--hbk-text)}
+.hbk-pdp--conversion .hbk-pdp__thumb-btn img {object-fit:contain}
+.hbk-pdp--conversion .hbk-pdp__intro {font-size:1rem;line-height:1.5;color:var(--hbk-text);margin:0 0 16px}
+.hbk-pdp--conversion .hbk-pdp__intro p {margin:0}
+.hbk-pdp--conversion .hbk-pdp__title {margin-bottom:8px;line-height:1.08}
+.hbk-pdp--conversion .hbk-pdp__price-wrap {margin-bottom:10px}
+.hbk-pdp--conversion .hbk-size-guide-trigger {min-height:44px}
+@media (min-width:993px) {
+  .hbk-pdp--conversion .hbk-pdp__gallery {position:static;width:min(100%,460px);margin-inline:auto}
+}
+@media (max-width:768px) {
+  .hbk-pdp--conversion {padding-top:12px}
+  .hbk-pdp--conversion .hbk-pdp__layout {gap:18px}
+  .hbk-pdp--conversion .hbk-pdp__main-image-wrap {aspect-ratio:4 / 5}
+  .hbk-pdp--conversion .hbk-pdp__thumb-btn {flex-basis:50px;width:50px}
+  .hbk-pdp--conversion .hbk-pdp__title {font-size:1.55rem}
+  .hbk-pdp--conversion .hbk-pdp__intro {font-size:.94rem}
+}
