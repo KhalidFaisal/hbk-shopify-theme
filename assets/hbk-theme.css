@@ -7311,3 +7311,7 @@ html.hbk-intro-locked body {
   .hbk-light .hbk-story__badge-float span {font-size:.53rem;line-height:1.2}
 }
 
+
+/* Black header wordmark on the white storefront; preserve the separate logo asset. */
+.hbk-light #HbkHeader .hbk-logo-text__title,
+.hbk-light #HbkHeader .hbk-logo-text__subtitle {color:#000000;}

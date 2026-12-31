@@ -9,6 +9,9 @@
 {%- assign hidden_cols = settings.hidden_collection_handles | default: 'hbk-accessories,accessories' | downcase | remove: ' ' | split: ',' -%}
 {%- assign brand_title = settings.brand_name | default: shop.name -%}
 {%- assign brand_sub = settings.brand_location -%}
+{%- assign hbk_header_logo_asset = 'hbk-logo.png' -%}
+{%- assign hbk_header_bg_brightness = settings.color_bg | color_brightness -%}
+{%- if hbk_header_bg_brightness > 170 -%}{%- assign hbk_header_logo_asset = 'hbk-logo-light.svg' -%}{%- endif -%}
 
 <header class="hbk-header" id="HbkHeader">
   <div class="hbk-container hbk-header__inner">
@@ -26,7 +29,7 @@
           {% if settings.logo != blank %}
             <img src="{{ settings.logo | image_url: width: 160 }}" alt="" width="54" height="54" decoding="async">
           {% else %}
-            <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="54" height="54" decoding="async">
+            <img src="{{ hbk_header_logo_asset | asset_url }}" alt="" width="54" height="54" decoding="async">
           {% endif %}
         </div>
         <div class="hbk-logo-text">
@@ -156,7 +159,7 @@
         {% if settings.logo != blank %}
           <img src="{{ settings.logo | image_url: width: 120 }}" alt="" width="42" height="42" loading="lazy" decoding="async">
         {% else %}
-          <img src="{{ 'hbk-logo.png' | asset_url }}" alt="" width="42" height="42" loading="lazy" decoding="async">
+          <img src="{{ hbk_header_logo_asset | asset_url }}" alt="" width="42" height="42" loading="lazy" decoding="async">
         {% endif %}
         <span>{{ brand_title | escape }}</span>
       </div>
